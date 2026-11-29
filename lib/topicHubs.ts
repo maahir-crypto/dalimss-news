@@ -1,3 +1,8 @@
+import {
+  CITY_TODAY_STORY_LIMIT,
+  buildCityTodayBlock,
+  type CityTodayBlock,
+} from "@/lib/cityToday";
 import { latestStories, type LatestStory } from "@/lib/latestStories";
 import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { applyListingPins } from "@/lib/listingPins";
@@ -28,6 +33,11 @@ export type TopicHubConfig = {
   intro?: string;
   /** One text link rendered under the intro. */
   introLink?: { label: string; href: string };
+  /**
+   * Opt-in city name for the compact newest-stories block.
+   * Only the Varanasi and Gurugram hubs set this.
+   */
+  cityTodayName?: string;
   canonicalPath: string;
   feedPath?: string;
   keywords: string[];
@@ -40,6 +50,8 @@ export type TopicHubProps = {
   articles: Article[];
   latestUpdate: string | null;
   latestArticles: LatestStory[];
+  /** Null on hubs that do not opt in, and when that city has no stories. */
+  cityToday: CityTodayBlock | null;
   page: number;
   totalPages: number;
 };
@@ -47,6 +59,7 @@ export type TopicHubProps = {
 export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
   varanasi: {
     slug: "varanasi",
+    cityTodayName: "Varanasi",
     title: "Varanasi News",
     titleHi: "वाराणसी समाचार",
     seoTitle: "Varanasi News Today: Latest Varanasi News | Dalimss News",
@@ -88,6 +101,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
   },
   gurugram: {
     slug: "gurugram",
+    cityTodayName: "Gurugram",
     title: "Gurugram News",
     titleHi: "गुरुग्राम समाचार",
     seoTitle: "Gurugram News Today: Latest Gurugram (Gurgaon) News | Dalimss News",
@@ -324,7 +338,16 @@ export function makeTopicHubServerSideProps(
       // Fetch a small buffer on page 1 so expired soft-pins can be dropped
       // without leaving holes, then trim back to the page size.
       const fetchTake = page === 1 ? take + 8 : take;
-      const [articles, latestRows, newest] = await Promise.all([
+      const requestedAt = new Date();
+      const cityTodayRowsPromise = hub.cityTodayName
+        ? prisma.article.findMany({
+            where: articleWhere,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: CITY_TODAY_STORY_LIMIT,
+            select: { slug: true, title: true, createdAt: true },
+          })
+        : Promise.resolve([]);
+      const [articles, latestRows, newest, cityTodayRows] = await Promise.all([
         prisma.article.findMany({
           where: articleWhere,
           // Publication order: do not let a re-edit of an old festival guide
@@ -371,7 +394,20 @@ export function makeTopicHubServerSideProps(
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           select: { createdAt: true, updatedAt: true },
         }),
+        cityTodayRowsPromise,
       ]);
+
+      const cityToday = hub.cityTodayName
+        ? buildCityTodayBlock({
+            cityName: hub.cityTodayName,
+            now: requestedAt,
+            stories: cityTodayRows.map((row) => ({
+              slug: row.slug,
+              title: cleanHubListingTitle(row.title),
+              publishedAt: row.createdAt,
+            })),
+          })
+        : null;
 
       const ordered =
         page === 1 ? applyListingPins(articles).slice(0, take) : articles;
@@ -414,6 +450,7 @@ export function makeTopicHubServerSideProps(
             slug,
             title: cleanHubListingTitle(title),
           })),
+          cityToday,
           page,
           totalPages,
         },
@@ -428,6 +465,7 @@ export function makeTopicHubServerSideProps(
           articles: [],
           latestUpdate: null,
           latestArticles: [],
+          cityToday: null,
           page: 1,
           totalPages: 0,
         },

@@ -86,6 +86,17 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-nov28-traffic-bus-diversions-bhu-timings-2026",
   "gurugram-university-event-agencies-december-3-bid-november-26":
     "gurugram-university-event-contract-bids-december-3-nov26",
+  // 29 Nov 2026 Gurugram and Varanasi desk same-event merges
+  "gurugram-smartworks-creditor-hearing-february23-notice-nov28":
+    "gurugram-smartworks-385-crore-hearing-notice-nov28",
+  "gurugram-housing-society-energy-award-deadline-december-23":
+    "gurugram-housing-societies-energy-awards-december23-nov27",
+  "gurugram-parking-176421-challans-police-update-november-27":
+    "gurugram-parking-challans-45-day-review-november-27",
+  "varanasi-ayurveda-spark-awareness-closed-deadline-nov29-2026":
+    "varanasi-spark-reminder-nov16-cutoff-nov29-2026",
+  "varanasi-biennale-public-opening-nov28-2026":
+    "varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

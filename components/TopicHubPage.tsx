@@ -24,6 +24,7 @@ export default function TopicHubPage({
   articles,
   latestUpdate,
   latestArticles,
+  cityToday,
   page,
   totalPages,
 }: TopicHubProps) {
@@ -170,6 +171,38 @@ export default function TopicHubPage({
             )}
           </p>
         </header>
+
+        {cityToday && cityToday.items.length > 0 ? (
+          <section aria-labelledby="city-today-heading" className="mb-8">
+            <h2
+              id="city-today-heading"
+              className="mb-3 border-b border-red-600 pb-2 font-serif text-lg font-bold text-gray-900"
+            >
+              {cityToday.heading}
+            </h2>
+            <ol className="m-0 list-none space-y-2 p-0">
+              {cityToday.items.map((item) => (
+                <li
+                  key={item.slug}
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"
+                >
+                  <Link
+                    href={articlePath(item.slug)}
+                    className="font-semibold text-gray-900 hover:text-red-700"
+                  >
+                    {decodeEntities(item.title)}
+                  </Link>
+                  <time
+                    dateTime={item.dateTime}
+                    className="whitespace-nowrap text-xs text-gray-500"
+                  >
+                    {item.label}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
 
         <LatestStories stories={latestArticles} />
 

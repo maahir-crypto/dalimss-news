@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import nextConfig from "../next.config.mjs";
 import {
   DUPLICATE_ARTICLE_CANONICALS,
   MERGED_ARTICLE_REDIRECTS,
@@ -27,7 +29,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 25);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 30);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -116,6 +118,47 @@ import {
     ),
     "gurugram-university-event-contract-bids-december-3-nov26"
   );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "gurugram-smartworks-creditor-hearing-february23-notice-nov28"
+    ),
+    "gurugram-smartworks-385-crore-hearing-notice-nov28"
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "gurugram-housing-society-energy-award-deadline-december-23"
+    ),
+    "gurugram-housing-societies-energy-awards-december23-nov27"
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "gurugram-parking-176421-challans-police-update-november-27"
+    ),
+    "gurugram-parking-challans-45-day-review-november-27"
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "varanasi-ayurveda-spark-awareness-closed-deadline-nov29-2026"
+    ),
+    "varanasi-spark-reminder-nov16-cutoff-nov29-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-biennale-public-opening-nov28-2026"),
+    "varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026"
+  );
+}
+
+{
+  const sitemap = readFileSync(
+    new URL("../pages/sitemap.xml.ts", import.meta.url),
+    "utf8"
+  );
+  const newsSitemap = readFileSync(
+    new URL("../pages/news-sitemap.xml.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(sitemap, /isDuplicateArticleCopy\(article\.slug\)/);
+  assert.match(newsSitemap, /isDuplicateArticleCopy\(article\.slug\)/);
 }
 
 {
@@ -159,4 +202,19 @@ import {
   assert.equal(wantsSameEventOverride({}), false);
 }
 
-console.log("duplicateArticles.test.ts ok");
+const loadRedirects = nextConfig.redirects;
+assert.ok(loadRedirects);
+loadRedirects()
+  .then((redirects) => {
+    for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
+      const rule = redirects.find((item) => item.source === `/articles/${copy}`);
+      assert.ok(rule, copy);
+      assert.equal(rule.destination, `/articles/${main}`);
+      assert.equal(rule.permanent, true);
+    }
+    console.log("duplicateArticles.test.ts ok");
+  })
+  .catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
