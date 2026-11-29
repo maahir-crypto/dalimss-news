@@ -302,6 +302,41 @@ const nextConfig = {
           "/articles/gurugram-university-event-contract-bids-december-3-nov26",
         permanent: true,
       },
+      // 29 Nov 2026 Gurugram and Varanasi desk same-event merges.
+      {
+        source:
+          "/articles/gurugram-smartworks-creditor-hearing-february23-notice-nov28",
+        destination:
+          "/articles/gurugram-smartworks-385-crore-hearing-notice-nov28",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-housing-society-energy-award-deadline-december-23",
+        destination:
+          "/articles/gurugram-housing-societies-energy-awards-december23-nov27",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-parking-176421-challans-police-update-november-27",
+        destination:
+          "/articles/gurugram-parking-challans-45-day-review-november-27",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-ayurveda-spark-awareness-closed-deadline-nov29-2026",
+        destination:
+          "/articles/varanasi-spark-reminder-nov16-cutoff-nov29-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-biennale-public-opening-nov28-2026",
+        destination:
+          "/articles/varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026",
+        permanent: true,
+      },
     ];
   },
 
