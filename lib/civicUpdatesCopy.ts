@@ -32,6 +32,13 @@ export const CIVIC_UPDATES_INTRO =
 export const CIVIC_UPDATES_TRACKER_LABEL = "Varanasi civic updates tracker";
 export const CIVIC_UPDATES_MORE_LABEL = "More Varanasi news";
 
+/**
+ * Anchor on a civic Varanasi article, beside the city hub link.
+ * No Hindi constant exists, so Hindi stories use this English label.
+ */
+export const CIVIC_UPDATES_ARTICLE_LABEL =
+  "Varanasi civic updates: traffic, power, water, schools";
+
 export const CIVIC_UPDATES_LLMS_LINE =
   "Varanasi civic updates: traffic diversions, police transfers, school notices, power and water updates, collected from official orders.";
 
