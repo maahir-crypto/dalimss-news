@@ -7,6 +7,7 @@ import { trimTitleAtWordBoundary, metaDescription, SITE_URL } from "./seo";
 import { TOPIC_HUBS } from "./topicHubs";
 import {
   CIVIC_UPDATE_GROUPS,
+  CIVIC_UPDATES_ARTICLE_LABEL,
   CIVIC_UPDATES_DESCRIPTION,
   CIVIC_UPDATES_H1,
   CIVIC_UPDATES_INDEX_MIN,
@@ -21,6 +22,7 @@ import {
   CIVIC_UPDATES_TRACKER_LABEL,
   civicGroupForStory,
   civicLastUpdatedLabel,
+  civicUpdatesArticleLink,
   civicUpdatesPathForArticle,
   civicUpdatesRobots,
   formatCivicPublishedAt,
@@ -423,6 +425,121 @@ function labelsOf(stories: CivicStorySource[]) {
     ).items.length,
     0
   );
+}
+
+{
+  const link = {
+    href: CIVIC_UPDATES_PATH,
+    label: CIVIC_UPDATES_ARTICLE_LABEL,
+  };
+  assert.equal(
+    CIVIC_UPDATES_ARTICLE_LABEL,
+    "Varanasi civic updates: traffic, power, water, schools"
+  );
+  assert.equal(CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2014"), false);
+  assert.equal(CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2013"), false);
+
+  assert.deepEqual(
+    civicUpdatesArticleLink({
+      slug: "varanasi-22-ward-sewer-workers-road-repair-nov28-2026",
+      title: "Varanasi sewer review: more workers, road repair orders",
+      category: "India, Uttar Pradesh, Varanasi, Civic",
+      tags: "Varanasi, Nagar Nigam, sewer works, road repairs",
+    }),
+    link
+  );
+  assert.deepEqual(
+    civicUpdatesArticleLink({
+      slug: "varanasi-22-wards-work-power-cuts-review-nov28-2026",
+      title: "Varanasi water supply review: faster work in 22 wards",
+      category: "Varanasi",
+      tags: "water supply, electricity supply",
+    }),
+    link
+  );
+  assert.deepEqual(
+    civicUpdatesArticleLink({
+      slug: "varanasi-sanitation-gap-review-rishi-mandvi-nov28-2026",
+      title: "Varanasi civic review seeks Rishi Mandvi waste facility",
+      category: "Varanasi",
+      tags: "Nagar Nigam, sewer works",
+    }),
+    link
+  );
+  assert.deepEqual(
+    civicUpdatesArticleLink({
+      slug: "varanasi-school-chhutti",
+      title: "वाराणसी में स्कूल की छुट्टी",
+    }),
+    link
+  );
+
+  assert.equal(
+    civicUpdatesArticleLink({
+      slug: "varanasi-ghat-aarti-evening",
+      title: "Evening aarti on the ghats",
+      category: "Varanasi",
+      content: "A cultural report from Banaras and Kashi.",
+      tags: "Varanasi, ghats, aarti",
+    }),
+    null
+  );
+  assert.equal(
+    civicUpdatesArticleLink({
+      slug: "delhi-power-supply-cut",
+      title: "Power supply cut across Delhi",
+      category: "India",
+      content: "A utilities notice for the capital.",
+      tags: "Delhi, electricity supply",
+    }),
+    null
+  );
+}
+
+{
+  const title = TOPIC_HUBS.gurugram.seoTitle || "";
+  assert.equal(title, "Gurugram News Today: Latest Gurgaon News | Dalimss News");
+  assert.equal(title.length, 55);
+  assert.ok(title.length <= 60);
+  assert.equal(title.includes("Gurugram News"), true);
+  assert.equal(title.includes("Gurgaon"), true);
+  assert.equal(title.includes("\u2014"), false);
+  assert.equal(title.includes("\u2013"), false);
+  assert.equal(TOPIC_HUBS.gurugram.h1, "Gurugram News Today: Latest Gurgaon News");
+  assert.equal(title, `${TOPIC_HUBS.gurugram.h1} | Dalimss News`);
+  assert.equal(
+    TOPIC_HUBS.varanasi.seoTitle,
+    `${TOPIC_HUBS.varanasi.h1} | Dalimss News`
+  );
+  const hubPage = readFileSync(
+    new URL("../components/TopicHubPage.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(hubPage.includes("hub.seoTitle ||"));
+  assert.ok(hubPage.includes('property="og:title" content={pageTitle}'));
+  assert.ok(hubPage.includes('name="twitter:title" content={pageTitle}'));
+  assert.ok(hubPage.includes("{heading}"));
+}
+
+{
+  const src = readFileSync(
+    new URL("../pages/articles/[slug].tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(src.includes("civicUpdatesLink: civicUpdatesArticleLink(article)"));
+  const paragraphStart = src.indexOf("moreCityNews || civicUpdatesLink");
+  const paragraphEnd = src.indexOf("</p>", paragraphStart);
+  const paragraph = src.slice(paragraphStart, paragraphEnd);
+  assert.ok(paragraphStart > src.lastIndexOf("</ReactMarkdown>"));
+  assert.ok(paragraph.includes("href={moreCityNews.href}"));
+  assert.ok(paragraph.includes("href={civicUpdatesLink.href}"));
+  assert.ok(paragraph.includes("{civicUpdatesLink.label}"));
+  assert.equal(paragraph.includes("<AdSlot"), false);
+  assert.equal(paragraph.includes("PartnerSponsored"), false);
+  assert.equal(paragraph.includes("\u2014"), false);
+  assert.equal(paragraph.includes("\u2013"), false);
+  const below = src.indexOf('name="below-article"');
+  assert.ok(paragraphEnd > 0 && paragraphEnd < below);
 }
 
 console.log("civicUpdates.test.ts ok");

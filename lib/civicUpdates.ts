@@ -10,6 +10,7 @@ import { decodeEntities } from "@/lib/decodeEntities";
 import { canonicalArticleSlug } from "@/lib/seo";
 import { TOPIC_HUBS } from "@/lib/topicHubs";
 import {
+  CIVIC_UPDATES_ARTICLE_LABEL,
   CIVIC_UPDATES_GROUP_LIMIT,
   CIVIC_UPDATES_INDEX_MIN,
   CIVIC_UPDATES_PATH,
@@ -25,6 +26,7 @@ export {
   CIVIC_UPDATES_INTRO,
   CIVIC_UPDATES_LLMS_BULLET,
   CIVIC_UPDATES_LLMS_LINE,
+  CIVIC_UPDATES_ARTICLE_LABEL,
   CIVIC_UPDATES_MORE_LABEL,
   CIVIC_UPDATES_PATH,
   CIVIC_UPDATES_ROBOTS_INDEX,
@@ -267,6 +269,23 @@ export function civicUpdatesPathForArticle(article: {
   if (!articleMatchesVaranasiHub(article)) return null;
   if (!civicGroupForStory(article)) return null;
   return CIVIC_UPDATES_PATH;
+}
+
+/**
+ * Plain text link for a Varanasi story that falls in a civic group.
+ * City match and group match are the tracker functions. Null otherwise.
+ */
+export function civicUpdatesArticleLink(article: {
+  slug?: string | null;
+  title?: string | null;
+  content?: string | null;
+  category?: string | null;
+  tags?: string | null;
+  focusKeyword?: string | null;
+}): { href: string; label: string } | null {
+  const href = civicUpdatesPathForArticle(article);
+  if (!href) return null;
+  return { href, label: CIVIC_UPDATES_ARTICLE_LABEL };
 }
 
 function publishedMillis(value: Date | string): number | null {

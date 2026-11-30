@@ -104,8 +104,8 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     cityTodayName: "Gurugram",
     title: "Gurugram News",
     titleHi: "गुरुग्राम समाचार",
-    seoTitle: "Gurugram News Today: Latest Gurugram (Gurgaon) News | Dalimss News",
-    h1: "Gurugram News Today: Latest Gurugram (Gurgaon) News",
+    seoTitle: "Gurugram News Today: Latest Gurgaon News | Dalimss News",
+    h1: "Gurugram News Today: Latest Gurgaon News",
     description:
       "Latest Gurugram (Gurgaon) news today from Dalimss News: verified civic, traffic, real estate, corporate, neighbourhood and Haryana reporting.",
     intro:

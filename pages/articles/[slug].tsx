@@ -108,6 +108,11 @@ interface Props {
     language?: string | null;
     published?: boolean;
   }[] | null;
+  /**
+   * Civic tracker link for a Varanasi story in a civic group.
+   * Chosen in getStaticProps so the anchor is in the first HTML.
+   */
+  civicUpdatesLink?: { href: string; label: string } | null;
 }
 
 import Head from "next/head";
@@ -120,6 +125,7 @@ import { DealDisclosure } from "@/components/DealDisclosure";
 import { AuthorBox } from "@/components/AuthorBox";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { findArticleRedirectSlug } from "@/lib/legacySlug";
+import { civicUpdatesArticleLink } from "@/lib/civicUpdates";
 import {
   articlePath,
   cityHubMoreNewsLink,
@@ -210,6 +216,7 @@ const ArticlePage: React.FC<Props> = ({
   sponsoredEndMode = null,
   devDeepawaliVaranasi = null,
   translationArticles = null,
+  civicUpdatesLink = null,
 }) => {
   const { data: session } = useSession();
   
@@ -849,14 +856,25 @@ const ArticlePage: React.FC<Props> = ({
         )}
       </div>
 
-      {moreCityNews && (
+      {(moreCityNews || civicUpdatesLink) && (
         <p className="mt-6 mb-4 leading-[1.75] md:text-[1.125rem] text-gray-800">
-          <a
-            href={moreCityNews.href}
-            className="text-blue-700 underline underline-offset-2 decoration-1 hover:decoration-2"
-          >
-            {moreCityNews.label}
-          </a>
+          {moreCityNews && (
+            <a
+              href={moreCityNews.href}
+              className="text-blue-700 underline underline-offset-2 decoration-1 hover:decoration-2"
+            >
+              {moreCityNews.label}
+            </a>
+          )}
+          {moreCityNews && civicUpdatesLink ? " " : null}
+          {civicUpdatesLink && (
+            <a
+              href={civicUpdatesLink.href}
+              className="text-blue-700 underline underline-offset-2 decoration-1 hover:decoration-2"
+            >
+              {civicUpdatesLink.label}
+            </a>
+          )}
         </p>
       )}
 
@@ -1191,6 +1209,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       sponsoredEndMode: sponsoredEndModeForStory(article, partnerNow),
       devDeepawaliVaranasi: showDevDeepawaliVaranasiPartner(article, partnerNow),
       translationArticles,
+      civicUpdatesLink: civicUpdatesArticleLink(article),
     },
     // Regenerate at 00:00 IST when a partner window expires or a guide starts, else hourly.
     revalidate: partnerPageRevalidateSeconds(
