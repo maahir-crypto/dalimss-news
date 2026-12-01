@@ -126,6 +126,7 @@ import { AuthorBox } from "@/components/AuthorBox";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { findArticleRedirectSlug } from "@/lib/legacySlug";
 import { civicUpdatesArticleLink } from "@/lib/civicUpdates";
+import { civicArticleHubLink } from "@/lib/civicUpdatesCopy";
 import {
   articlePath,
   cityHubMoreNewsLink,
@@ -256,8 +257,9 @@ const ArticlePage: React.FC<Props> = ({
 
   const categories = getCategoriesByDbValue(article.category);
   const breadcrumbCategory = pickBreadcrumbCategory(categories);
-  const moreCityNews = cityHubMoreNewsLink(
-    breadcrumbCategory?.slug,
+  const moreCityNews = civicArticleHubLink(
+    cityHubMoreNewsLink(breadcrumbCategory?.slug, article.language),
+    civicUpdatesLink,
     article.language
   );
   const isOpinion = categories.some((category) => category.slug === "opinion");

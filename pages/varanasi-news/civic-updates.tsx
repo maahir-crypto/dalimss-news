@@ -3,9 +3,16 @@ import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { loadCivicUpdates } from "@/lib/civicUpdatesData";
 import {
   CIVIC_UPDATES_CANONICAL,
+  CIVIC_UPDATES_CITATION,
+  CIVIC_UPDATES_CITE_HEADING,
+  CIVIC_UPDATES_CITE_TEXT,
+  CIVIC_UPDATES_DATASET_LABEL,
+  CIVIC_UPDATES_DATASET_URL,
   CIVIC_UPDATES_DESCRIPTION,
   CIVIC_UPDATES_H1,
   CIVIC_UPDATES_INTRO,
+  CIVIC_UPDATES_METHOD_HEADING,
+  CIVIC_UPDATES_METHOD_TEXT,
   CIVIC_UPDATES_MORE_LABEL,
   CIVIC_UPDATES_PATH,
   CIVIC_UPDATES_TITLE,
@@ -165,6 +172,44 @@ export default function VaranasiCivicUpdatesPage({
             ))}
           </div>
         )}
+
+        <section
+          aria-labelledby="civic-method"
+          className="mt-12 border-t border-gray-200 pt-6 max-w-3xl text-sm text-gray-700 space-y-3"
+        >
+          <h2 id="civic-method" className="text-lg font-bold font-serif text-gray-900">
+            {CIVIC_UPDATES_METHOD_HEADING}
+          </h2>
+          <p>
+            {CIVIC_UPDATES_METHOD_TEXT}{" "}
+            <Link href="/corrections-policy" className="text-blue-700 underline">
+              Corrections policy
+            </Link>
+          </p>
+          <h2 id="civic-cite" className="text-lg font-bold font-serif text-gray-900 pt-2">
+            {CIVIC_UPDATES_CITE_HEADING}
+          </h2>
+          <p>
+            {CIVIC_UPDATES_CITE_TEXT}{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              rel="license noopener"
+              className="text-blue-700 underline"
+            >
+              CC BY 4.0
+            </a>
+          </p>
+          <p className="text-gray-600">{CIVIC_UPDATES_CITATION}</p>
+          <p>
+            <a
+              href={CIVIC_UPDATES_DATASET_URL}
+              rel="noopener"
+              className="text-blue-700 underline"
+            >
+              {CIVIC_UPDATES_DATASET_LABEL}
+            </a>
+          </p>
+        </section>
 
         <p className="mt-10">
           <Link

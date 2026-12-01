@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { decodeEntities } from "@/lib/decodeEntities";
 import { loadPriceHubCandidates } from "@/lib/priceHubData";
 import { PRICE_INDEX, priceHubSummaries } from "@/lib/priceHubs";
@@ -6,7 +7,10 @@ import {
   renderPriceGuideSection,
   selectPriceGuides,
 } from "@/lib/llmsPriceGuides";
-import { CIVIC_UPDATES_LLMS_BULLET } from "@/lib/civicUpdatesCopy";
+import {
+  CIVIC_UPDATES_DATASET_LLMS_BULLET,
+  CIVIC_UPDATES_LLMS_BULLET,
+} from "@/lib/civicUpdatesCopy";
 import {
   SITE_URL,
   articleMetaDescription,
@@ -34,6 +38,7 @@ Dalimss News is an Indian digital news publication specialising in Varanasi, Eas
 
 - Varanasi News: ${SITE_URL}/varanasi-news. Latest verified Varanasi and Banaras news.
 ${CIVIC_UPDATES_LLMS_BULLET}
+${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: ${SITE_URL}/gurugram-news. Latest verified Gurugram (Gurgaon) news.
 - BHU News: ${SITE_URL}/bhu-news
 - Varanasi Infrastructure: ${SITE_URL}/varanasi-infrastructure
@@ -100,6 +105,7 @@ function articleLine(article: ArticleLineSource): string | null {
 /** Latest published articles. Every row in Article is a published story. */
 export async function latestArticleLines(take: number): Promise<string[]> {
   const rows = await prisma.article.findMany({
+    where: { slug: listingSlugNotIn() },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     select: {

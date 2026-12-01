@@ -543,3 +543,21 @@ function labelsOf(stories: CivicStorySource[]) {
 }
 
 console.log("civicUpdates.test.ts ok");
+
+// PR113: civic advisories use "Varanasi news today" for the hub link.
+import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicUpdatesCopy";
+{
+  const hub = { href: "/varanasi-news", label: "More Varanasi news" };
+  const civic = { href: "/varanasi-news/civic-updates", label: "x" };
+  assert.deepEqual(civicArticleHubLink(hub, civic, "en"), {
+    href: "/varanasi-news",
+    label: "Varanasi news today",
+  });
+  assert.deepEqual(civicArticleHubLink(hub, null, "en"), hub);
+  const hiHub = { href: "/varanasi-news", label: "और वाराणसी समाचार" };
+  assert.deepEqual(civicArticleHubLink(hiHub, civic, "hi"), hiHub);
+  const gHub = { href: "/gurugram-news", label: "More Gurugram news" };
+  assert.deepEqual(civicArticleHubLink(gHub, civic, "en"), gHub);
+  assert.equal(civicArticleHubLink(null, civic, "en"), null);
+  assert.ok(!/[\u2013\u2014]/.test(CIVIC_UPDATES_DATASET_LLMS_BULLET));
+}
