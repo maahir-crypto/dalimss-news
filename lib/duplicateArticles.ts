@@ -97,6 +97,16 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-spark-reminder-nov16-cutoff-nov29-2026",
   "varanasi-biennale-public-opening-nov28-2026":
     "varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026",
+  "varanasi-sangamam-150-pupils-namo-ghat-nov30-2026":
+    "varanasi-namo-ghat-150-students-reading-nov30-2026",
+  "varanasi-ravidas-yatra-departs-khuralgarh-nov30-2026":
+    "varanasi-ravidas-yatra-seer-govardhanpur-nov30-2026",
+  "varanasi-dec1-two-memu-cancelled-express-diversions-2026":
+    "varanasi-padav-road-bridge-two-memus-dec1-2026",
+  "varanasi-padav-ramnagar-closure-dec1-memu-changes-2026":
+    "varanasi-padav-road-bridge-two-memus-dec1-2026",
+  "varanasi-council-revised-budget-lane-drainage-nov30-2026":
+    "varanasi-council-revised-budget-2890-crore-nov30-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

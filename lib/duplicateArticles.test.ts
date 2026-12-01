@@ -29,7 +29,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 30);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 35);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -145,6 +145,26 @@ import {
   assert.equal(
     duplicateCanonicalSlug("varanasi-biennale-public-opening-nov28-2026"),
     "varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-sangamam-150-pupils-namo-ghat-nov30-2026"),
+    "varanasi-namo-ghat-150-students-reading-nov30-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-ravidas-yatra-departs-khuralgarh-nov30-2026"),
+    "varanasi-ravidas-yatra-seer-govardhanpur-nov30-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-dec1-two-memu-cancelled-express-diversions-2026"),
+    "varanasi-padav-road-bridge-two-memus-dec1-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-padav-ramnagar-closure-dec1-memu-changes-2026"),
+    "varanasi-padav-road-bridge-two-memus-dec1-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-council-revised-budget-lane-drainage-nov30-2026"),
+    "varanasi-council-revised-budget-2890-crore-nov30-2026"
   );
 }
 

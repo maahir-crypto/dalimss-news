@@ -44,6 +44,44 @@ export const CIVIC_UPDATES_LLMS_LINE =
 
 export const CIVIC_UPDATES_LLMS_BULLET = `- Varanasi civic updates: ${CIVIC_UPDATES_CANONICAL}. ${CIVIC_UPDATES_LLMS_LINE}`;
 
+/** Open data snapshot of the tracker (CC BY 4.0), refreshed from the live page. */
+export const CIVIC_UPDATES_DATASET_URL =
+  "https://www.kaggle.com/datasets/dalimssnews/varanasi-civic-updates-dalimss-news";
+
+export const CIVIC_UPDATES_DATASET_LLMS_BULLET = `- Varanasi civic updates dataset (CC BY 4.0): ${CIVIC_UPDATES_DATASET_URL}. A dated CSV snapshot of the tracker: group, headline, IST publish time, article URL and summary.`;
+
+export const CIVIC_UPDATES_METHOD_HEADING = "How we compile this page";
+
+export const CIVIC_UPDATES_METHOD_TEXT =
+  "Each entry is a Dalimss News report written from an official order, notice or release, such as a police traffic plan, a district or municipal order, a railway notice or a university circular. The page lists matching Varanasi stories from the last 30 days, up to 15 in each group, newest first, and updates automatically when the Varanasi desk publishes. When two reports cover the same event, we merge them into one story and list only that story. Always check the linked story and the official source before acting on a notice.";
+
+export const CIVIC_UPDATES_CITE_HEADING = "Cite or reuse this tracker";
+
+export const CIVIC_UPDATES_CITE_TEXT =
+  "The list on this page (headlines, IST publish times, links and summaries) is available under the Creative Commons Attribution 4.0 licence (CC BY 4.0). Please credit Dalimss News and link to this page.";
+
+export const CIVIC_UPDATES_CITATION = `Suggested citation: Dalimss News, Varanasi civic updates, ${CIVIC_UPDATES_CANONICAL}`;
+
+export const CIVIC_UPDATES_DATASET_LABEL = "Download the dataset snapshot (CSV)";
+
+/** Hub anchor on civic Varanasi advisories (English), replacing "More Varanasi news". */
+export const CIVIC_ARTICLE_HUB_LABEL = "Varanasi news today";
+
+/**
+ * On English Varanasi stories that also carry the civic tracker link, the
+ * city hub link reads "Varanasi news today". Every other story keeps its
+ * existing hub link unchanged.
+ */
+export function civicArticleHubLink(
+  hubLink: { href: string; label: string } | null,
+  civicLink: { href: string; label: string } | null | undefined,
+  language?: string | null
+): { href: string; label: string } | null {
+  if (!hubLink || !civicLink) return hubLink;
+  if (language === "hi" || hubLink.href !== "/varanasi-news") return hubLink;
+  return { href: hubLink.href, label: CIVIC_ARTICLE_HUB_LABEL };
+}
+
 export const CIVIC_UPDATES_WINDOW_DAYS = 30;
 export const CIVIC_UPDATES_WINDOW_MS =
   CIVIC_UPDATES_WINDOW_DAYS * 24 * 60 * 60 * 1000;

@@ -337,6 +337,36 @@ const nextConfig = {
           "/articles/varanasi-biennale-exhibitions-open-bharat-kala-nov27-2026",
         permanent: true,
       },
+      {
+        source: "/articles/varanasi-sangamam-150-pupils-namo-ghat-nov30-2026",
+        destination:
+          "/articles/varanasi-namo-ghat-150-students-reading-nov30-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-ravidas-yatra-departs-khuralgarh-nov30-2026",
+        destination:
+          "/articles/varanasi-ravidas-yatra-seer-govardhanpur-nov30-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-dec1-two-memu-cancelled-express-diversions-2026",
+        destination:
+          "/articles/varanasi-padav-road-bridge-two-memus-dec1-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-padav-ramnagar-closure-dec1-memu-changes-2026",
+        destination:
+          "/articles/varanasi-padav-road-bridge-two-memus-dec1-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-council-revised-budget-lane-drainage-nov30-2026",
+        destination:
+          "/articles/varanasi-council-revised-budget-2890-crore-nov30-2026",
+        permanent: true,
+      },
     ];
   },
 
