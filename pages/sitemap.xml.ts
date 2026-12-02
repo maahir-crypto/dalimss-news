@@ -1,6 +1,7 @@
 // pages/sitemap.xml.ts
 // Indexable https://dalimss.news URLs only. lastmod is a real content date or omitted.
 
+import { purvanchalArticleWhere, purvanchalDistrictsForArticle } from "@/lib/purvanchal";
 import { isDuplicateArticleCopy } from "@/lib/duplicateArticles";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
@@ -123,7 +124,7 @@ function listingEntries(
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const [articles, stories, podcastEpisodes, civicUpdates] = await Promise.all([
+  const [articles, stories, podcastEpisodes, civicUpdates, purvanchalArticles] = await Promise.all([
     prisma.article.findMany({
       select: {
         slug: true,
@@ -159,6 +160,11 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       orderBy: { publishedAt: "desc" },
     }),
     loadCivicUpdates(new Date()),
+    prisma.article.findMany({
+      where: purvanchalArticleWhere(),
+      select: { slug: true, tags: true, category: true, createdAt: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    }),
   ]);
 
   const civicLastMod = civicUpdates.newestPublishedAt
@@ -378,8 +384,23 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     });
   }
 
+  const districtDates = new Map<string, Date>();
+  for (const article of purvanchalArticles) {
+    for (const slug of purvanchalDistrictsForArticle({ ...article, language: "hi" })) {
+      if (!districtDates.has(slug)) districtDates.set(slug, article.createdAt);
+    }
+  }
+  // Empty hubs render noindex, so they stay out of the sitemap until a story is tagged.
+  const purvanchalEntries: UrlEntry[] = purvanchalArticles.length === 0 ? [] : [
+    { loc: absoluteUrl("/purvanchal-news"), lastmod: purvanchalArticles[0]?.createdAt || null, changefreq: "hourly", priority: "0.8" },
+    ...Array.from(districtDates, ([slug, lastmod]) => ({
+      loc: absoluteUrl(`/purvanchal-news/${slug}`), lastmod, changefreq: "hourly", priority: "0.7",
+    })),
+  ];
+
   const entries = [
     ...staticPages,
+    ...purvanchalEntries,
     ...articleListing,
     ...hindiListing,
     ...categoryUrls,

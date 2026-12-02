@@ -75,6 +75,14 @@ export const CATEGORIES: Category[] = [
     priority: 0.9,
   },
   {
+    slug: "purvanchal",
+    name: "Purvanchal",
+    nameHi: "पूर्वांचल",
+    description: "पूर्वांचल के जिलों की ताजा हिंदी खबरें और आधिकारिक सूचनाएं।",
+    dbValues: ["Purvanchal", "purvanchal"],
+    priority: 0.8,
+  },
+  {
     slug: "business",
     name: "Business",
     nameHi: "व्यापार",
@@ -144,7 +152,7 @@ export const CATEGORIES: Category[] = [
     name: "Reviews",
     nameHi: "समीक्षा",
     description:
-      "In-depth reviews of wearables, gadgets, restaurants, travel destinations, services, and more — hands-on and original.",
+      "In-depth reviews of wearables, gadgets, restaurants, travel destinations, services, and more \u2014 hands-on and original.",
     dbValues: ["Reviews", "reviews", "Review", "review"],
     priority: 0.7,
   },
@@ -153,7 +161,7 @@ export const CATEGORIES: Category[] = [
     name: "Explainers",
     nameHi: "विश्लेषण",
     description:
-      "Simple backgrounders answering what happened, why it matters, and what comes next — on topics that matter to India.",
+      "Simple backgrounders answering what happened, why it matters, and what comes next \u2014 on topics that matter to India.",
     dbValues: ["Explainers", "explainers", "Explainer", "explainer"],
     priority: 0.7,
   },
@@ -255,14 +263,14 @@ export function getCategoriesByDbValue(
 }
 
 /** City sections that should own the article breadcrumb when present. */
-const BREADCRUMB_CITY_SLUGS = new Set(["varanasi", "gurgaon"]);
+const BREADCRUMB_CITY_SLUGS = new Set(["varanasi", "gurgaon", "purvanchal"]);
 
 /**
  * Category shown in the article breadcrumb and BreadcrumbList.
  * Accepts an already resolved category list, or the stored category string.
- * Varanasi (`varanasi`) and Gurugram (`gurgaon`) win over a trailing topic
- * such as Business or Education. When both cities are present, the later
- * one in category order is used. Otherwise the last category is kept.
+ * Varanasi, Gurugram and Purvanchal win over a trailing topic such as
+ * Business or Education. When multiple desks are present, the later one
+ * in category order is used. Otherwise the last category is kept.
  */
 export function pickBreadcrumbCategory(
   input: readonly Category[] | string | null | undefined

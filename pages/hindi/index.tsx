@@ -146,6 +146,10 @@ export default function HindiSectionPage({
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
             वाराणसी, पूर्वांचल, गुरुग्राम और भारत की ताजा हिंदी खबरें.
           </p>
+          <nav aria-label="स्थानीय समाचार" className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-red-700">
+            <Link href="/purvanchal-news">पूर्वांचल समाचार</Link>
+            <Link href="/varanasi-news">वाराणसी समाचार</Link>
+          </nav>
           <p className="mt-1 text-xs text-gray-400">
             {totalCount} खबर{totalCount === 1 ? "" : "ें"}
           </p>

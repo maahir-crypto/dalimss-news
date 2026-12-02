@@ -75,3 +75,7 @@ function pick(dbValue: string | null | undefined): Category | undefined {
   assert.equal(categoryQueryDestination("not-a-section"), "/");
   assert.equal(categoryQueryDestination("[slug]"), "/");
 }
+
+assert.equal(pick("India, Purvanchal, Education")?.slug, "purvanchal");
+assert.equal(sectionPath(pick("India, Purvanchal, Education")?.slug), "/purvanchal-news");
+assert.equal(categoryQueryDestination("purvanchal"), "/purvanchal-news");

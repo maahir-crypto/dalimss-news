@@ -16,6 +16,7 @@ export function articlePath(slug: string | null | undefined): string {
 /** Official public URL for a category that has a dedicated topic hub. */
 export const CATEGORY_HUB_PATHS: Record<string, string> = {
   varanasi: "/varanasi-news",
+  purvanchal: "/purvanchal-news",
   gurgaon: "/gurugram-news",
 };
 
@@ -23,13 +24,16 @@ export const CATEGORY_HUB_PATHS: Record<string, string> = {
  * Server-rendered "More {City} news" link for article pages when the
  * breadcrumb/category maps to a city topic hub. Hindi articles (language
  * "hi", the same signal as the Hindi breadcrumb) use a Hindi anchor for
- * the Varanasi and Gurugram hubs only. Other languages keep the English text.
+ * the Varanasi and Gurugram hubs. Purvanchal always uses a Hindi anchor.
  */
 export function cityHubMoreNewsLink(
   categorySlug: string | null | undefined,
   language?: string | null
 ): { href: string; label: string } | null {
   if (!categorySlug) return null;
+  if (categorySlug === "purvanchal") {
+    return { href: CATEGORY_HUB_PATHS.purvanchal, label: "और पूर्वांचल समाचार" };
+  }
   const hindi = language === "hi";
   if (categorySlug === "varanasi") {
     return {

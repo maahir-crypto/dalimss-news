@@ -91,3 +91,28 @@ const article = {
 }
 
 console.log("revalidate.test.ts ok");
+
+{
+  const tags = listingHtmlCacheTags({
+    slug: "gorakhpur-school-notice", category: "India, PURVANCHAL", language: "hi", tags: "Sant Kabir Nagar",
+  });
+  assert.deepEqual(tags, ["listing-purvanchal-news", "listing-purvanchal-news-gorakhpur", "listing-purvanchal-news-sant-kabir-nagar"]);
+  assert.deepEqual(listingHtmlCacheTags({ slug: "gorakhpur-notice", category: "Purvanchal", language: "en" }).filter((tag) => tag.startsWith("listing-purvanchal-news")), []);
+}
+
+{
+  const tags = listingHtmlCacheTags({
+    slug: "ballia-notice", language: "hi", category: "Purvanchal", tags: "Deoria",
+    previousSlug: "gorakhpur-notice",
+    previous: { language: "hi", category: "Purvanchal", tags: "Sant Kabir Nagar" },
+  });
+  for (const district of ["gorakhpur", "ballia", "deoria", "sant-kabir-nagar"]) {
+    assert.ok(tags.includes(`listing-purvanchal-news-${district}`));
+  }
+  const removed = listingHtmlCacheTags({
+    slug: "notice", language: "en", category: "Education",
+    previous: { language: "hi", category: "Purvanchal", tags: "Jaunpur" },
+  });
+  assert.ok(removed.includes("listing-purvanchal-news"));
+  assert.ok(removed.includes("listing-purvanchal-news-jaunpur"));
+}
