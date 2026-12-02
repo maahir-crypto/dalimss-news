@@ -7,6 +7,7 @@ import {
 } from "@/lib/publicCache";
 import { canonicalArticleSlug } from "@/lib/seo";
 import { civicUpdatesPathForArticle } from "@/lib/civicUpdates";
+import { isPurvanchalArticle, purvanchalDistrictsForArticle, type PurvanchalArticle } from "@/lib/purvanchal";
 import { topicHubPathsForArticle } from "@/lib/topicHubs";
 
 /**
@@ -85,13 +86,20 @@ function civicListingPaths(article: {
   return path ? [path] : [];
 }
 
+function purvanchalListingPaths(article: PurvanchalArticle): string[] {
+  if (!isPurvanchalArticle(article)) return [];
+  return ["/purvanchal-news", ...purvanchalDistrictsForArticle(article).map((slug) => `/purvanchal-news/${slug}`)];
+}
+
 /** Cache tags for the category archives and topic hubs this article appears on. */
 export function listingHtmlCacheTags(article: ArticleRevalidateInput): string[] {
   const paths = [
+    ...purvanchalListingPaths(article),
     ...paginatedListingPaths(article),
     ...civicListingPaths(article),
   ];
   if (article.previous) {
+    paths.push(...purvanchalListingPaths({ ...article.previous, slug: article.previousSlug || article.slug }));
     paths.push(...paginatedListingPaths(article.previous));
     paths.push(
       ...civicListingPaths({

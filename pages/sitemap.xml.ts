@@ -1,6 +1,7 @@
 // pages/sitemap.xml.ts
 // Indexable https://dalimss.news URLs only. lastmod is a real content date or omitted.
 
+import { purvanchalArticleWhere, purvanchalDistrictsForArticle } from "@/lib/purvanchal";
 import { isDuplicateArticleCopy } from "@/lib/duplicateArticles";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
@@ -94,9 +95,12 @@ function renderUrl(entry: UrlEntry): string {
   const lastmod = entry.lastmod
     ? `\n        <lastmod>${xmlEscape(entry.lastmod.toISOString())}</lastmod>`
     : "";
+  const hubMetadata = entry.loc.includes("/purvanchal-news")
+    ? `\n        <changefreq>${entry.changefreq}</changefreq>\n        <priority>${entry.priority}</priority>`
+    : "";
   return `
       <url>
-        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}
+        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}${hubMetadata}
       </url>`;
 }
 
@@ -123,7 +127,7 @@ function listingEntries(
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const [articles, stories, podcastEpisodes, civicUpdates] = await Promise.all([
+  const [articles, stories, podcastEpisodes, civicUpdates, purvanchalArticles] = await Promise.all([
     prisma.article.findMany({
       select: {
         slug: true,
@@ -159,6 +163,11 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       orderBy: { publishedAt: "desc" },
     }),
     loadCivicUpdates(new Date()),
+    prisma.article.findMany({
+      where: purvanchalArticleWhere(),
+      select: { slug: true, tags: true, category: true, createdAt: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    }),
   ]);
 
   const civicLastMod = civicUpdates.newestPublishedAt
@@ -378,7 +387,21 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     });
   }
 
+  const districtDates = new Map<string, Date>();
+  for (const article of purvanchalArticles) {
+    for (const slug of purvanchalDistrictsForArticle({ ...article, language: "hi" })) {
+      if (!districtDates.has(slug)) districtDates.set(slug, article.createdAt);
+    }
+  }
+  const purvanchalEntries: UrlEntry[] = [
+    { loc: absoluteUrl("/purvanchal-news"), lastmod: purvanchalArticles[0]?.createdAt || null, changefreq: "hourly", priority: "0.8" },
+    ...Array.from(districtDates, ([slug, lastmod]) => ({
+      loc: absoluteUrl(`/purvanchal-news/${slug}`), lastmod, changefreq: "hourly", priority: "0.7",
+    })),
+  ];
+
   const entries = [
+    ...purvanchalEntries,
     ...staticPages,
     ...articleListing,
     ...hindiListing,

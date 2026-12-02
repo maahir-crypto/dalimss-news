@@ -37,6 +37,7 @@ Dalimss News is an Indian digital news publication specialising in Varanasi, Eas
 ## Sections
 
 - Varanasi News: ${SITE_URL}/varanasi-news. Latest verified Varanasi and Banaras news.
+- Purvanchal News: ${SITE_URL}/purvanchal-news. Hindi news and official-source utility updates from 16 Purvanchal districts.
 ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: ${SITE_URL}/gurugram-news. Latest verified Gurugram (Gurgaon) news.

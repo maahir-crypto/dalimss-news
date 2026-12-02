@@ -92,3 +92,9 @@ assert.equal(org.parentOrganization.name, "PAMF Digimedia Private Limited");
 assert.equal(org.founder.name, "Maahir Madhok");
 assert.ok(org.areaServed.some((place: { name: string }) => place.name === "Varanasi"));
 assert.ok(org.areaServed.some((place: { name: string }) => place.name === "Gurugram"));
+
+assert.equal(sectionPath("purvanchal"), "/purvanchal-news");
+assert.equal(categoryPath("purvanchal"), "/purvanchal-news");
+assert.deepEqual(cityHubMoreNewsLink("purvanchal", "hi"), {
+  href: "/purvanchal-news", label: "और पूर्वांचल समाचार",
+});

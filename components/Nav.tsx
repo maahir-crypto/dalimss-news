@@ -370,6 +370,9 @@ const Nav: React.FC = () => {
               </button>
               {openDropdown === "more" && (
                 <div className="absolute right-0 top-full z-[60] mt-1 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_20px_55px_rgba(15,23,42,0.16)]">
+                  <Link href="/purvanchal-news" onClick={closeDropdowns} className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700">
+                    पूर्वांचल
+                  </Link>
                   {moreCategories.map((category) => {
                     const href = categoryHref(category.slug);
                     return (
@@ -433,6 +436,9 @@ const Nav: React.FC = () => {
                 className="rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 hover:text-[#E21B22]"
               >
                 हिंदी
+              </Link>
+              <Link href="/purvanchal-news" onClick={closeDropdowns} className="rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-red-700">
+                पूर्वांचल
               </Link>
               {NAV_CATEGORIES.map((category) => (
                 <Link

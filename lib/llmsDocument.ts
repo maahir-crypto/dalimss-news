@@ -19,6 +19,7 @@ Dalimss News is published by PAMF Digimedia Private Limited, Gurugram, Haryana, 
 ## Primary Sections
 
 - Varanasi News: https://dalimss.news/varanasi-news. Latest verified Varanasi and Banaras news covering civic updates, culture, education, governance, tourism and infrastructure.
+- Purvanchal News: https://dalimss.news/purvanchal-news. Hindi news and official-source utility updates from 16 Purvanchal districts.
 ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.

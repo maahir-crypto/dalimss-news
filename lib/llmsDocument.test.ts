@@ -106,3 +106,5 @@ assert.ok(bulky.includes("## Optional"));
 assert.ok(bulky.includes("## Price guides"));
 
 console.log("llmsDocument.test.ts ok");
+
+assert.ok(body.includes("Purvanchal News: https://dalimss.news/purvanchal-news. Hindi news and official-source utility updates from 16 Purvanchal districts."));
