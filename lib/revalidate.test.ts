@@ -25,7 +25,7 @@ const article = {
   assert.equal(tags.includes("listing-varanasi-news"), true);
   assert.equal(tags.includes("listing-gurugram-news"), true);
   assert.equal(tags.includes("listing-varanasi-airport-news"), true);
-  assert.equal(tags.includes("listing-varanasi-news-civic-updates"), false);
+  assert.equal(tags.includes("listing-varanasi-news-civic-updates"), true);
   assert.equal(tags.includes("listing-category-automotive"), false);
 }
 

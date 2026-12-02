@@ -47,6 +47,8 @@ export type CivicGroupId =
   | "police"
   | "schools"
   | "utilities"
+  | "weather"
+  | "travel"
   | "voters";
 
 export type CivicGroupDefinition = {
@@ -114,8 +116,43 @@ export const CIVIC_UPDATE_GROUPS: readonly CivicGroupDefinition[] = [
       "VDA",
       "corridor",
       "bids",
+      "census",
       "बिजली",
       "पानी",
+      "जनगणना",
+    ],
+  },
+  {
+    id: "weather",
+    label: "Weather and air quality",
+    keywords: [
+      "aqi",
+      "air quality",
+      "pollution",
+      "fog",
+      "cold wave",
+      "weather",
+      "imd",
+      "rain",
+      "कोहरा",
+      "शीतलहर",
+      "मौसम",
+      "प्रदूषण",
+    ],
+  },
+  {
+    id: "travel",
+    label: "Trains and travel",
+    keywords: [
+      "train",
+      "railway",
+      "rail",
+      "station",
+      "terminal",
+      "flight",
+      "airport",
+      "ट्रेन",
+      "रेलवे",
     ],
   },
   {
@@ -212,14 +249,18 @@ function civicMatchText(article: {
 function tokenMatchesKeyword(token: string, keyword: string): boolean {
   if (token === keyword) return true;
   if (!token.startsWith(keyword)) return false;
-  return LATIN_INFLECTION.test(token.slice(keyword.length));
+  const suffix = token.slice(keyword.length);
+  if (!LATIN_INFLECTION.test(suffix)) return false;
+  // "training" is train plus ing, and it is not a train notice.
+  return !(keyword === "train" && suffix === "ing");
 }
 
 /**
  * Latin keywords match a whole word, or that word plus a short inflection
- * (timings, transfers, transferred, buses). They do not match inside a
- * longer word such as business or example. Devanagari keywords match as
- * written. Phrases such as "road closed" match consecutive words.
+ * (timings, transfers, transferred, buses, trains). They do not match inside
+ * a longer word such as business, example, training or restation. Devanagari
+ * keywords match as written. Phrases such as "road closed" match consecutive
+ * words.
  */
 export function textHasCivicKeyword(text: string, keyword: string): boolean {
   const hay = text.toLowerCase().replace(/[-_]+/g, " ");
