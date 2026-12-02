@@ -95,12 +95,9 @@ function renderUrl(entry: UrlEntry): string {
   const lastmod = entry.lastmod
     ? `\n        <lastmod>${xmlEscape(entry.lastmod.toISOString())}</lastmod>`
     : "";
-  const hubMetadata = entry.loc.includes("/purvanchal-news")
-    ? `\n        <changefreq>${entry.changefreq}</changefreq>\n        <priority>${entry.priority}</priority>`
-    : "";
   return `
       <url>
-        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}${hubMetadata}
+        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}
       </url>`;
 }
 
@@ -393,7 +390,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       if (!districtDates.has(slug)) districtDates.set(slug, article.createdAt);
     }
   }
-  const purvanchalEntries: UrlEntry[] = [
+  // Empty hubs render noindex, so they stay out of the sitemap until a story is tagged.
+  const purvanchalEntries: UrlEntry[] = purvanchalArticles.length === 0 ? [] : [
     { loc: absoluteUrl("/purvanchal-news"), lastmod: purvanchalArticles[0]?.createdAt || null, changefreq: "hourly", priority: "0.8" },
     ...Array.from(districtDates, ([slug, lastmod]) => ({
       loc: absoluteUrl(`/purvanchal-news/${slug}`), lastmod, changefreq: "hourly", priority: "0.7",
@@ -401,8 +399,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   ];
 
   const entries = [
-    ...purvanchalEntries,
     ...staticPages,
+    ...purvanchalEntries,
     ...articleListing,
     ...hindiListing,
     ...categoryUrls,

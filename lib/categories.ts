@@ -19,14 +19,6 @@ export interface Category {
 
 export const CATEGORIES: Category[] = [
   {
-    slug: "purvanchal",
-    name: "Purvanchal",
-    nameHi: "पूर्वांचल",
-    description: "पूर्वांचल के जिलों की ताजा हिंदी खबरें और आधिकारिक सूचनाएं।",
-    dbValues: ["Purvanchal", "purvanchal"],
-    priority: 0.8,
-  },
-  {
     slug: "india",
     name: "India",
     nameHi: "भारत",
@@ -81,6 +73,14 @@ export const CATEGORIES: Category[] = [
       "Gurgaon News",
     ],
     priority: 0.9,
+  },
+  {
+    slug: "purvanchal",
+    name: "Purvanchal",
+    nameHi: "पूर्वांचल",
+    description: "पूर्वांचल के जिलों की ताजा हिंदी खबरें और आधिकारिक सूचनाएं।",
+    dbValues: ["Purvanchal", "purvanchal"],
+    priority: 0.8,
   },
   {
     slug: "business",
