@@ -187,6 +187,39 @@ function labelsOf(stories: CivicStorySource[]) {
 }
 
 {
+  const advisoryGroups: Array<[string, string | undefined]> = [
+    ["varanasi-aqi-forecast-poor-dec3-imd-dec1-2026", "weather"],
+    ["varanasi-winter-outlook-fewer-cold-wave-days-dec1-2026", "weather"],
+    ["varanasi-census-house-visits-begin-dec1-2026", "utilities"],
+    ["varanasi-lucknow-train-utretia-terminal-dec1-2026", "travel"],
+    ["varanasi-rail-ticket-checks-2876-cases-nov29-2026", "travel"],
+    // shifting and deadline are not keywords, so this slug stays unmatched.
+    ["varanasi-kabir-chaura-shifting-dec15-deadline-nov30-2026", undefined],
+  ];
+  for (const [slug, groupId] of advisoryGroups) {
+    assert.equal(civicGroupForStory({ slug })?.id, groupId, slug);
+  }
+  assert.equal(civicGroupForStory({ title: "जनगणना घर घर" })?.id, "utilities");
+  assert.equal(civicGroupForStory({ title: "कोहरा और शीतलहर" })?.id, "weather");
+  assert.equal(civicGroupForStory({ title: "मौसम में प्रदूषण" })?.id, "weather");
+  assert.equal(civicGroupForStory({ title: "Air quality alert" })?.id, "weather");
+  assert.equal(civicGroupForStory({ title: "ट्रेन और रेलवे" })?.id, "travel");
+  assert.equal(civicGroupForStory({ title: "Morning trains" })?.id, "travel");
+  assert.equal(civicGroupForStory({ title: "Light rains" })?.id, "weather");
+  assert.equal(civicGroupForStory({ title: "It is raining" })?.id, "weather");
+  for (const title of ["training", "restation", "business"]) {
+    assert.equal(civicGroupForStory({ title })?.id, undefined, title);
+  }
+  assert.equal(
+    civicGroupForStory({
+      title: "Staff training at the restation business centre",
+      slug: "staff-training-restation-business",
+    })?.id,
+    undefined
+  );
+}
+
+{
   const list = groupCivicStories(
     [
       story({
@@ -320,6 +353,8 @@ function labelsOf(stories: CivicStorySource[]) {
       "Police transfers and postings",
       "Schools and exams",
       "Power, water and civic works",
+      "Weather and air quality",
+      "Trains and travel",
       "Voters and elections",
     ]
   );
@@ -393,7 +428,7 @@ function labelsOf(stories: CivicStorySource[]) {
       title: "Varanasi airport expansion",
       content: "Gurugram traffic update",
     }),
-    null
+    CIVIC_UPDATES_PATH
   );
 }
 
