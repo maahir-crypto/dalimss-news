@@ -62,8 +62,8 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     cityTodayName: "Varanasi",
     title: "Varanasi News",
     titleHi: "वाराणसी समाचार",
-    seoTitle: "Varanasi News Today: Latest Varanasi News | Dalimss News",
-    h1: "Varanasi News Today: Latest Varanasi News",
+    seoTitle: "Varanasi News Today: Latest Banaras News | Dalimss News",
+    h1: "Varanasi News Today: Latest Banaras News",
     description:
       "Latest Varanasi news today from Dalimss News: verified civic, culture, education, governance, tourism and infrastructure reporting from Banaras.",
     intro:

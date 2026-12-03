@@ -23,6 +23,8 @@ import {
   canonicalAuthorName,
 } from "@/lib/seo";
 import { decodeEntities } from "@/lib/decodeEntities";
+import HubUpdatedTime from "@/components/HubUpdatedTime";
+import { latestArticleIso } from "@/lib/hubSeo";
 import { setPublicPageCache } from "@/lib/publicCache";
 import { Article } from "@/types";
 
@@ -48,7 +50,8 @@ export default function HindiSectionPage({
   const pageTitle =
     page > 1
       ? `हिंदी समाचार, पृष्ठ ${page} | ${SITE_NAME}`
-      : `हिंदी समाचार | ${SITE_NAME}`;
+      : `हिंदी समाचार: आज की ताजा हिंदी न्यूज़ | ${SITE_NAME}`;
+  const latestIso = page === 1 ? latestArticleIso(articles) : null;
   const alternates = hreflangLinks({ path: canonicalPath, language: "hi" });
 
   const collectionSchema = {
@@ -58,6 +61,7 @@ export default function HindiSectionPage({
     description: PAGE_DESCRIPTION,
     url: canonicalUrl,
     inLanguage: "hi",
+    ...(latestIso ? { dateModified: latestIso } : {}),
     isPartOf: {
       "@id": WEBSITE_ID,
     },
@@ -153,6 +157,7 @@ export default function HindiSectionPage({
           <p className="mt-1 text-xs text-gray-400">
             {totalCount} खबर{totalCount === 1 ? "" : "ें"}
           </p>
+          <HubUpdatedTime iso={latestIso} lang="hi" />
         </header>
 
         {articles.length === 0 ? (

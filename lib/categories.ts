@@ -124,8 +124,10 @@ export const CATEGORIES: Category[] = [
     slug: "education",
     name: "Education",
     nameHi: "शिक्षा",
+    seoTitle: "Education News Today: CBSE, UP Board and Exam News | Dalimss News",
+    h1: "Education News Today: CBSE, UP Board, Exams and Results",
     description:
-      "Education news: schools, colleges, entrance exams, admissions, educational policy, and student issues in India.",
+      "Latest education news today from India: CBSE and UP Board updates, exam dates, results, admissions, scholarships, and school and university notices.",
     dbValues: ["Education", "education"],
     priority: 0.8,
   },

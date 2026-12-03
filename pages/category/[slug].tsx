@@ -1,4 +1,6 @@
 import { GetServerSideProps } from "next";
+import HubUpdatedTime from "@/components/HubUpdatedTime";
+import { latestArticleIso } from "@/lib/hubSeo";
 import { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
@@ -117,6 +119,7 @@ export default function CategoryPage({
     url: `${SITE_URL}${articlePath(article.slug)}`,
   }));
   const itemList = itemListSchema(storyItems);
+  const latestIso = page === 1 ? latestArticleIso(articles) : null;
 
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -125,6 +128,7 @@ export default function CategoryPage({
     description,
     url: canonicalUrl,
     mainEntity: itemList,
+    ...(latestIso ? { dateModified: latestIso } : {}),
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -193,6 +197,7 @@ export default function CategoryPage({
           <p className="text-xs text-gray-400 mt-1">
             {totalCount} article{totalCount !== 1 ? "s" : ""} published
           </p>
+          <HubUpdatedTime iso={latestIso} className="text-xs text-gray-500 mt-1" />
         </div>
 
         {articleList.length === 0 ? (
