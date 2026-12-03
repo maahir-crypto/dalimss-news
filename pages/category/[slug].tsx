@@ -180,6 +180,7 @@ export default function CategoryPage({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumbs */}
         <Breadcrumbs
+          listName={`${category.name} News breadcrumb`}
           items={[{ name: category.name, href: canonicalPath }]}
         />
 
@@ -192,7 +193,7 @@ export default function CategoryPage({
             )}
           </h1>
           <p className="text-gray-500 mt-2 text-sm max-w-3xl">
-            {category.description}
+            {category.intro || category.description}
           </p>
           <p className="text-xs text-gray-400 mt-1">
             {totalCount} article{totalCount !== 1 ? "s" : ""} published

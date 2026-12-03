@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { CATEGORIES } from "./categories";
 import {
   HUB_BREADCRUMB_LIST_NAMES,
   articleBreadcrumbName,
@@ -110,6 +111,14 @@ function assertWordBoundary(full: string): void {
   assert.ok(topicHub.includes("listName={HUB_BREADCRUMB_LIST_NAMES[hub.canonicalPath]}"));
   assert.ok(purvanchalPage.includes('HUB_BREADCRUMB_LIST_NAMES["/purvanchal-news"]'));
   assert.ok(purvanchalPage.includes("News breadcrumb"));
+  const categoryPage = readFileSync(
+    new URL("../pages/category/[slug].tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(categoryPage.includes("listName={`${category.name} News breadcrumb`}"));
+  const education = CATEGORIES.find((item) => item.slug === "education");
+  assert.ok(education?.intro?.includes("CBSE and UP Board"));
+  assert.equal(education?.intro?.includes("\u2014"), false);
 }
 
 console.log("seoTitle.test.ts ok");
