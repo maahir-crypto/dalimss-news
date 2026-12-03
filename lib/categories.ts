@@ -1,7 +1,7 @@
 // lib/categories.ts
 // Central category definitions for national news structure
 
-import { sectionPath } from "@/lib/publicPaths";
+import { cityDeskFromSlug, sectionPath } from "@/lib/publicPaths";
 
 export interface Category {
   slug: string;
@@ -284,6 +284,24 @@ export function pickBreadcrumbCategory(
     if (category && BREADCRUMB_CITY_SLUGS.has(category.slug)) return category;
   }
   return categories.length > 0 ? categories[categories.length - 1] : undefined;
+}
+
+/**
+ * Category for the article breadcrumb and the city hub link.
+ * A slug prefix (gurugram-, gurgaon-, or varanasi-) wins over the stored
+ * category, so the other city cannot take the hub link.
+ * Without a prefix, pickBreadcrumbCategory applies.
+ */
+export function articleBreadcrumbCategory(
+  category: string | null | undefined,
+  slug?: string | null
+): Category | undefined {
+  const desk = cityDeskFromSlug(slug);
+  if (desk) {
+    const city = getCategoryBySlug(desk);
+    if (city) return city;
+  }
+  return pickBreadcrumbCategory(category);
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   CATEGORY_HUB_PATHS,
   articlePath,
   categoryPath,
+  cityDeskFromSlug,
   cityHubMoreNewsLink,
   sectionPath,
 } from "./publicPaths";
@@ -50,6 +51,17 @@ assert.equal(cityHubMoreNewsLink("business", "hi"), null);
 assert.equal(cityHubMoreNewsLink(null, "hi"), null);
 assert.equal(cityHubMoreNewsLink(null), null);
 assert.equal(cityHubMoreNewsLink(undefined), null);
+
+assert.equal(
+  cityDeskFromSlug("gurugram-seniors-varanasi-pilgrimage-registration-december2"),
+  "gurgaon"
+);
+assert.equal(cityDeskFromSlug("gurgaon-gmda-water-notice"), "gurgaon");
+assert.equal(cityDeskFromSlug("varanasi-delegation-visits-gurugram"), "varanasi");
+assert.equal(cityDeskFromSlug("seniors-pilgrimage-registration"), null);
+assert.equal(cityDeskFromSlug("Gurugram-Traffic-Plan"), "gurgaon");
+assert.equal(cityDeskFromSlug("varanasi"), null);
+assert.equal(cityDeskFromSlug(null), null);
 
 const items = itemListSchema([
   { name: "One", url: "https://dalimss.news/articles/one" },

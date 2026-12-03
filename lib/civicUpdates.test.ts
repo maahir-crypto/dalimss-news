@@ -20,6 +20,7 @@ import {
   CIVIC_UPDATES_TITLE,
   CIVIC_UPDATES_TITLE_BEFORE_PIPE,
   CIVIC_UPDATES_TRACKER_LABEL,
+  articleCityAnchors,
   civicGroupForStory,
   civicLastUpdatedLabel,
   civicUpdatesArticleLink,
@@ -27,6 +28,8 @@ import {
   civicUpdatesRobots,
   formatCivicPublishedAt,
   groupCivicStories,
+  gurugramCivicGroupForStory,
+  articleMatchesVaranasiHub,
   type CivicStorySource,
 } from "./civicUpdates";
 
@@ -561,7 +564,9 @@ function labelsOf(stories: CivicStorySource[]) {
     new URL("../pages/articles/[slug].tsx", import.meta.url),
     "utf8"
   );
-  assert.ok(src.includes("civicUpdatesLink: civicUpdatesArticleLink(article)"));
+  assert.ok(src.includes("const cityAnchors = articleCityAnchors(article)"));
+  assert.ok(src.includes("cityHubLink: cityAnchors.hub"));
+  assert.ok(src.includes("civicUpdatesLink: cityAnchors.civic"));
   const paragraphStart = src.indexOf("moreCityNews || civicUpdatesLink");
   const paragraphEnd = src.indexOf("</p>", paragraphStart);
   const paragraph = src.slice(paragraphStart, paragraphEnd);
@@ -593,6 +598,163 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
   assert.deepEqual(civicArticleHubLink(hiHub, civic, "hi"), hiHub);
   const gHub = { href: "/gurugram-news", label: "More Gurugram news" };
   assert.deepEqual(civicArticleHubLink(gHub, civic, "en"), gHub);
+  assert.deepEqual(civicArticleHubLink(gHub, null, "en", true), {
+    href: "/gurugram-news",
+    label: "Gurugram news today",
+  });
+  assert.deepEqual(civicArticleHubLink(gHub, null, "hi", true), gHub);
   assert.equal(civicArticleHubLink(null, civic, "en"), null);
+  assert.equal("Gurugram news today".includes("\u2014"), false);
+  assert.equal("Gurugram news today".includes("\u2013"), false);
   assert.ok(!/[\u2013\u2014]/.test(CIVIC_UPDATES_DATASET_LLMS_BULLET));
+}
+
+{
+  const grouped: Array<[string, string | undefined]> = [
+    ["gurugram-gmda-drain-plan", "agencies"],
+    ["mcg-waste-pickup", "agencies"],
+    ["municipal-corporation-notice", "agencies"],
+    ["grap-stage-curbs", "agencies"],
+    ["ngt-hearing", "agencies"],
+    ["gurugram-aqi-poor", "weather"],
+    ["air-quality-alert", "weather"],
+    ["cold-air-over-the-city", "weather"],
+    ["power-cut-in-sectors", "utilities"],
+    ["electricity-supply-roster", "utilities"],
+    ["dhbvn-outage-notice", "utilities"],
+    ["hvpnl-line-shutdown", "utilities"],
+    ["water-supply-timing", "utilities"],
+    ["traffic-diversion-nh48", "traffic"],
+    ["parking-challans-issued", "traffic"],
+    ["gmcbl-buses-added", "traffic"],
+    ["sector-48-depot-shift", "traffic"],
+    ["road-repair-list", "traffic"],
+    ["sealing-drive-on-markets", "agencies"],
+    ["shops-sealed-in-sector", "agencies"],
+    ["duty-magistrates-for-sunday", "agencies"],
+    ["weather-forecast-for-the-week", "weather"],
+    ["gurugram-seniors-varanasi-pilgrimage-registration-december2", undefined],
+    ["grapes-on-sale", undefined],
+    ["business-summit", undefined],
+    ["airport-expansion", undefined],
+  ];
+  for (const [slug, groupId] of grouped) {
+    assert.equal(gurugramCivicGroupForStory({ slug })?.id, groupId, slug);
+  }
+  assert.equal(
+    gurugramCivicGroupForStory({
+      slug: "city-note",
+      title: "Municipal Corporation of Gurugram orders sealing",
+    })?.id,
+    "agencies"
+  );
+  assert.equal(
+    gurugramCivicGroupForStory({
+      slug: "gurugram-seniors-varanasi-pilgrimage-registration-december2",
+      title: "Gurugram seniors can register for Haryana Varanasi pilgrimage",
+      tags: "Varanasi pilgrimage, SARAL",
+      category: "India, Gurugram, Travel",
+    }),
+    null
+  );
+}
+
+{
+  const pilgrimage = {
+    slug: "gurugram-seniors-varanasi-pilgrimage-registration-december2",
+    title: "Gurugram seniors can register for Haryana Varanasi pilgrimage",
+    category: "India, Gurugram, Travel",
+    tags: "Gurugram, Gurgaon, Haryana, Senior citizens, Varanasi pilgrimage, SARAL, Tirth Yatra Yojana",
+    content:
+      "The special train is scheduled to be flagged off on December 15. The trip is to Varanasi.",
+    focusKeyword: "Varanasi pilgrimage",
+    language: "en",
+  };
+  assert.equal(articleMatchesVaranasiHub(pilgrimage), false);
+  assert.deepEqual(articleCityAnchors(pilgrimage), {
+    hub: { href: "/gurugram-news", label: "More Gurugram news" },
+    civic: null,
+  });
+  assert.equal(
+    civicUpdatesArticleLink({
+      ...pilgrimage,
+      title: "Gurugram seniors take a special train to Varanasi",
+      category: "India, Gurugram, Varanasi",
+    }),
+    null
+  );
+  assert.deepEqual(
+    articleCityAnchors({
+      ...pilgrimage,
+      title: "Gurugram seniors take a special train to Varanasi",
+      category: "India, Gurugram, Varanasi",
+    }),
+    {
+      hub: { href: "/gurugram-news", label: "More Gurugram news" },
+      civic: null,
+    }
+  );
+  assert.deepEqual(
+    articleCityAnchors({
+      slug: "gurgaon-gmda-water-notice",
+      title: "GMDA water supply notice",
+      category: "Varanasi",
+      language: "en",
+    }),
+    {
+      hub: { href: "/gurugram-news", label: "Gurugram news today" },
+      civic: null,
+    }
+  );
+  assert.deepEqual(
+    articleCityAnchors({
+      slug: "gurugram-gmda-water-notice",
+      title: "GMDA water supply notice",
+      category: "Gurugram",
+      language: "hi",
+    }).hub,
+    { href: "/gurugram-news", label: "और गुरुग्राम समाचार" }
+  );
+  const visit = articleCityAnchors({
+    slug: "varanasi-delegation-gmda-traffic-review",
+    title: "Delegation reviews GMDA traffic measures",
+    category: "Gurugram",
+    language: "en",
+  });
+  assert.deepEqual(visit, {
+    hub: { href: "/varanasi-news", label: "More Varanasi news" },
+    civic: null,
+  });
+  const visitCivic = articleCityAnchors({
+    slug: "varanasi-delegation-gmda-traffic-review",
+    title: "Varanasi traffic review visits GMDA",
+    category: "Gurugram",
+    language: "en",
+  });
+  assert.equal(visitCivic.hub?.href, "/varanasi-news");
+  assert.equal(visitCivic.hub?.label, "Varanasi news today");
+  assert.equal(visitCivic.civic?.href, CIVIC_UPDATES_PATH);
+  assert.equal(
+    groupCivicStories(
+      [
+        story({
+          id: 90,
+          slug: "gurugram-seniors-varanasi-pilgrimage-registration-december2",
+          title: "Gurugram seniors take a special train to Varanasi",
+        }),
+      ],
+      NOW,
+      { assumeVaranasi: true }
+    ).items.length,
+    0
+  );
+  assert.deepEqual(
+    articleCityAnchors({
+      slug: "seniors-pilgrimage-registration",
+      title: "Seniors register for a Varanasi pilgrimage",
+      category: "India, Gurugram, Varanasi",
+      language: "en",
+    }).hub,
+    { href: "/varanasi-news", label: "More Varanasi news" }
+  );
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  articleBreadcrumbCategory,
   categoryQueryDestination,
   getCategoriesByDbValue,
   pickBreadcrumbCategory,
@@ -75,6 +76,31 @@ function pick(dbValue: string | null | undefined): Category | undefined {
   assert.equal(categoryQueryDestination("not-a-section"), "/");
   assert.equal(categoryQueryDestination("[slug]"), "/");
 }
+
+assert.equal(
+  articleBreadcrumbCategory(
+    "India, Gurugram, Varanasi",
+    "gurugram-seniors-varanasi-pilgrimage-registration-december2"
+  )?.slug,
+  "gurgaon"
+);
+assert.equal(
+  articleBreadcrumbCategory(
+    "India, Gurugram",
+    "varanasi-delegation-visits-gurugram"
+  )?.slug,
+  "varanasi"
+);
+assert.equal(
+  articleBreadcrumbCategory("India, Gurugram, Varanasi", "city-note")?.slug,
+  "varanasi"
+);
+assert.equal(
+  articleBreadcrumbCategory("India, Varanasi, Gurugram", "gurgaon-traffic")?.slug,
+  "gurgaon"
+);
+assert.equal(articleBreadcrumbCategory("Education", "campus-note")?.slug, "education");
+assert.equal(articleBreadcrumbCategory(null, null), undefined);
 
 assert.equal(pick("India, Purvanchal, Education")?.slug, "purvanchal");
 assert.equal(sectionPath(pick("India, Purvanchal, Education")?.slug), "/purvanchal-news");

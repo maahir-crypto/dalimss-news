@@ -2,7 +2,7 @@
 // Visual breadcrumb trail + BreadcrumbList JSON-LD structured data
 
 import Link from "next/link";
-import { SITE_URL } from "@/lib/seo";
+import { breadcrumbListJsonLd } from "@/lib/seo";
 
 interface BreadcrumbItem {
   name: string;
@@ -13,28 +13,22 @@ interface BreadcrumbsProps {
   items: BreadcrumbItem[];
   homeLabel?: string;
   navLabel?: string;
+  /** Top-level BreadcrumbList name. Item names stay as given. */
+  listName?: string;
 }
 
 export function Breadcrumbs({
   items,
   homeLabel = "Home",
   navLabel = "Breadcrumb",
+  listName,
 }: BreadcrumbsProps) {
   const fullItems: BreadcrumbItem[] = [
     { name: homeLabel, href: "/" },
     ...items,
   ];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: fullItems.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: `${SITE_URL}${item.href}`,
-    })),
-  };
+  const jsonLd = breadcrumbListJsonLd(fullItems, listName);
 
   return (
     <>

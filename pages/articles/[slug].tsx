@@ -109,8 +109,14 @@ interface Props {
     published?: boolean;
   }[] | null;
   /**
+   * City hub link. Chosen in getStaticProps so the anchor is in the first HTML.
+   * Civic Gurugram and Varanasi stories use the "news today" label here.
+   */
+  cityHubLink?: { href: string; label: string } | null;
+  /**
    * Civic tracker link for a Varanasi story in a civic group.
    * Chosen in getStaticProps so the anchor is in the first HTML.
+   * Omitted when the slug prefix is Gurugram.
    */
   civicUpdatesLink?: { href: string; label: string } | null;
 }
@@ -125,11 +131,9 @@ import { DealDisclosure } from "@/components/DealDisclosure";
 import { AuthorBox } from "@/components/AuthorBox";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { findArticleRedirectSlug } from "@/lib/legacySlug";
-import { civicUpdatesArticleLink } from "@/lib/civicUpdates";
-import { civicArticleHubLink } from "@/lib/civicUpdatesCopy";
+import { articleCityAnchors } from "@/lib/civicUpdates";
 import {
   articlePath,
-  cityHubMoreNewsLink,
   sectionPath,
 } from "@/lib/publicPaths";
 import { RelatedArticles } from "@/components/RelatedArticles";
@@ -186,7 +190,7 @@ import {
   metaTitleIsTruncatedHeadline,
   trimTitleAtWordBoundary,
 } from "@/lib/seo";
-import { getCategoriesByDbValue, pickBreadcrumbCategory } from "@/lib/categories";
+import { articleBreadcrumbCategory, getCategoriesByDbValue } from "@/lib/categories";
 import { isDealArticle } from "@/lib/dealArticles";
 import { priceHubLinkForArticle, priceHubIdFor } from "@/lib/priceHubs";
 import { applyRelatedArticleLinks } from "@/lib/relatedArticles";
@@ -217,6 +221,7 @@ const ArticlePage: React.FC<Props> = ({
   sponsoredEndMode = null,
   devDeepawaliVaranasi = null,
   translationArticles = null,
+  cityHubLink = null,
   civicUpdatesLink = null,
 }) => {
   const { data: session } = useSession();
@@ -256,12 +261,11 @@ const ArticlePage: React.FC<Props> = ({
   const ogImageUrl = absoluteImageUrl(article.mediaUrl);
 
   const categories = getCategoriesByDbValue(article.category);
-  const breadcrumbCategory = pickBreadcrumbCategory(categories);
-  const moreCityNews = civicArticleHubLink(
-    cityHubMoreNewsLink(breadcrumbCategory?.slug, article.language),
-    civicUpdatesLink,
-    article.language
+  const breadcrumbCategory = articleBreadcrumbCategory(
+    article.category,
+    article.slug
   );
+  const moreCityNews = cityHubLink;
   const isOpinion = categories.some((category) => category.slug === "opinion");
   const sources = normalizeArticleSources(article.sourceUrls);
   const visibleSources = [
@@ -1174,6 +1178,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
   const partnerNow = new Date();
   const festivalCta = festivalPartnerCtaFor(article, partnerNow);
   const upcomingVrat = upcomingVratForStory(article, partnerNow);
+  const cityAnchors = articleCityAnchors(article);
 
   return {
     props: {
@@ -1211,7 +1216,8 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       sponsoredEndMode: sponsoredEndModeForStory(article, partnerNow),
       devDeepawaliVaranasi: showDevDeepawaliVaranasiPartner(article, partnerNow),
       translationArticles,
-      civicUpdatesLink: civicUpdatesArticleLink(article),
+      cityHubLink: cityAnchors.hub,
+      civicUpdatesLink: cityAnchors.civic,
     },
     // Regenerate at 00:00 IST when a partner window expires or a guide starts, else hourly.
     revalidate: partnerPageRevalidateSeconds(

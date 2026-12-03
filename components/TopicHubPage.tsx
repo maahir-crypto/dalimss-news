@@ -8,6 +8,7 @@ import { decodeEntities } from "@/lib/decodeEntities";
 import { listingPath, listingRelHrefs, withPageSuffix } from "@/lib/pagination";
 import { articlePath } from "@/lib/publicPaths";
 import {
+  HUB_BREADCRUMB_LIST_NAMES,
   ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
@@ -139,7 +140,10 @@ export default function TopicHubPage({
       </Head>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Breadcrumbs items={[{ name: hub.title, href: canonicalPath }]} />
+        <Breadcrumbs
+          listName={HUB_BREADCRUMB_LIST_NAMES[hub.canonicalPath]}
+          items={[{ name: hub.title, href: canonicalPath }]}
+        />
 
         <header className="border-b-2 border-red-600 pb-4 mb-8">
           <p className="text-xs uppercase tracking-wide text-red-600 font-bold mb-2">
