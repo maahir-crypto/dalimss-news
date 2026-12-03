@@ -12,6 +12,8 @@ export interface Category {
   seoTitle?: string;
   /** English H1. Falls back to "{name} News". */
   h1?: string;
+  /** Optional longer intro shown under the H1. Falls back to description. */
+  intro?: string;
   /** The value stored in the Article.category DB field that maps to this category */
   dbValues: string[];
   priority: number; // Sitemap priority
@@ -128,6 +130,8 @@ export const CATEGORIES: Category[] = [
     h1: "Education News Today: CBSE, UP Board, Exams and Results",
     description:
       "Latest education news today from India: CBSE and UP Board updates, exam dates, results, admissions, scholarships, and school and university notices.",
+    intro:
+      "Dalimss News covers education news for students, parents and schools in India, with a focus on CBSE and UP Board exam dates, results, admit cards, admissions and official circulars, plus university and school notices from Varanasi, Purvanchal and Gurugram. This page lists the newest education stories first.",
     dbValues: ["Education", "education"],
     priority: 0.8,
   },
