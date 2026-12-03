@@ -5,8 +5,13 @@
  * Civic grouping is a separate match on title, slug, tags and category.
  */
 
-import { articlePath } from "@/lib/publicPaths";
+import { articleBreadcrumbCategory } from "@/lib/categories";
 import { decodeEntities } from "@/lib/decodeEntities";
+import {
+  articlePath,
+  cityDeskFromSlug,
+  cityHubMoreNewsLink,
+} from "@/lib/publicPaths";
 import { canonicalArticleSlug } from "@/lib/seo";
 import { TOPIC_HUBS } from "@/lib/topicHubs";
 import {
@@ -14,6 +19,7 @@ import {
   CIVIC_UPDATES_GROUP_LIMIT,
   CIVIC_UPDATES_INDEX_MIN,
   CIVIC_UPDATES_PATH,
+  civicArticleHubLink,
   civicWindowStart,
 } from "@/lib/civicUpdatesCopy";
 
@@ -211,12 +217,18 @@ function oneLine(value: string): string {
  * Hindi is included here; the hub page itself skips language "hi".
  */
 export function articleMatchesVaranasiHub(article: {
+  slug?: string | null;
   title?: string | null;
   content?: string | null;
   category?: string | null;
   tags?: string | null;
   focusKeyword?: string | null;
 }): boolean {
+  // A gurugram- or gurgaon- slug is that city's story. The word Varanasi
+  // later in the slug, title, or body does not make it a Varanasi story.
+  // A varanasi- prefix does not skip the keyword check: the hub link uses
+  // the prefix on its own, and this match stays the tracker's keyword test.
+  if (cityDeskFromSlug(article.slug) === "gurgaon") return false;
   const haystack = [
     article.title,
     article.content,
@@ -299,6 +311,107 @@ export function civicGroupForStory(article: {
   return null;
 }
 
+export type GurugramCivicGroupId =
+  | "traffic"
+  | "agencies"
+  | "utilities"
+  | "weather";
+
+export type GurugramCivicGroup = {
+  id: GurugramCivicGroupId;
+  label: string;
+  keywords: readonly string[];
+};
+
+/**
+ * Gurugram civic groups. Same whole-word matcher as the Varanasi groups,
+ * on title, slug, tags and category. Acronyms match the token only, so
+ * GRAP does not match grapes. There is no Gurugram tracker page.
+ */
+export const GURUGRAM_CIVIC_GROUPS: readonly GurugramCivicGroup[] = [
+  {
+    id: "traffic",
+    label: "Traffic, challans and roads",
+    keywords: [
+      "traffic",
+      "challan",
+      "bus",
+      "gmcbl",
+      "sector 48 depot",
+      "road",
+    ],
+  },
+  {
+    id: "agencies",
+    label: "Civic agencies and orders",
+    keywords: [
+      "gmda",
+      "mcg",
+      "municipal corporation",
+      "grap",
+      "ngt",
+      "sealing",
+      "sealed",
+      "duty magistrate",
+    ],
+  },
+  {
+    id: "utilities",
+    label: "Power and water",
+    keywords: ["power", "electricity", "dhbvn", "hvpnl", "water"],
+  },
+  {
+    id: "weather",
+    label: "Weather and air",
+    keywords: ["aqi", "air quality", "air", "weather"],
+  },
+];
+
+const GURUGRAM_EXACT_TOKENS = new Set([
+  "gmda",
+  "mcg",
+  "grap",
+  "ngt",
+  "aqi",
+  "dhbvn",
+  "hvpnl",
+  "gmcbl",
+]);
+
+function textHasGurugramCivicKeyword(text: string, keyword: string): boolean {
+  const needle = keyword.toLowerCase().trim();
+  if (!GURUGRAM_EXACT_TOKENS.has(needle)) {
+    return textHasCivicKeyword(text, keyword);
+  }
+  const tokens = text
+    .toLowerCase()
+    .replace(/[-_]+/g, " ")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  return tokens.includes(needle);
+}
+
+/** First matching Gurugram civic group. Null when the story is not civic. */
+export function gurugramCivicGroupForStory(article: {
+  title?: string | null;
+  slug?: string | null;
+  tags?: string | null;
+  category?: string | null;
+}): GurugramCivicGroup | null {
+  const haystack = civicMatchText(article);
+  if (!haystack) return null;
+  for (const group of GURUGRAM_CIVIC_GROUPS) {
+    if (
+      group.keywords.some((keyword) =>
+        textHasGurugramCivicKeyword(haystack, keyword)
+      )
+    ) {
+      return group;
+    }
+  }
+  return null;
+}
+
 export function civicUpdatesPathForArticle(article: {
   slug?: string | null;
   title?: string | null;
@@ -327,6 +440,38 @@ export function civicUpdatesArticleLink(article: {
   const href = civicUpdatesPathForArticle(article);
   if (!href) return null;
   return { href, label: CIVIC_UPDATES_ARTICLE_LABEL };
+}
+
+/**
+ * Hub link and Varanasi civic link for one article.
+ * The slug prefix chooses the city. The other city's hub link is omitted.
+ * Gurugram civic stories keep a single link to /gurugram-news.
+ */
+export function articleCityAnchors(article: {
+  slug?: string | null;
+  title?: string | null;
+  content?: string | null;
+  category?: string | null;
+  tags?: string | null;
+  focusKeyword?: string | null;
+  language?: string | null;
+}): {
+  hub: { href: string; label: string } | null;
+  civic: { href: string; label: string } | null;
+} {
+  const category = articleBreadcrumbCategory(article.category, article.slug);
+  const civic = civicUpdatesArticleLink(article);
+  const gurugramCivic =
+    category?.slug === "gurgaon" && gurugramCivicGroupForStory(article) !== null;
+  return {
+    hub: civicArticleHubLink(
+      cityHubMoreNewsLink(category?.slug, article.language),
+      civic,
+      article.language,
+      gurugramCivic
+    ),
+    civic,
+  };
 }
 
 function publishedMillis(value: Date | string): number | null {
@@ -360,6 +505,7 @@ export function groupCivicStories(
   for (const story of ordered) {
     const published = publishedMillis(story.createdAt);
     if (published === null || published < start || published > end) continue;
+    if (cityDeskFromSlug(story.slug) === "gurgaon") continue;
     if (!assumeVaranasi && !articleMatchesVaranasiHub(story)) continue;
     const group = civicGroupForStory(story);
     if (!group) continue;

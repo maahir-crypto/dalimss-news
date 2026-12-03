@@ -263,6 +263,35 @@ export function articleBreadcrumbName(
   return meta;
 }
 
+/** Top-level BreadcrumbList name for the three city hubs. */
+export const HUB_BREADCRUMB_LIST_NAMES: Record<string, string> = {
+  "/varanasi-news": "Varanasi News breadcrumb",
+  "/gurugram-news": "Gurugram News breadcrumb",
+  "/purvanchal-news": "Purvanchal News breadcrumb",
+};
+
+/**
+ * BreadcrumbList JSON-LD. `listName` is the list's own name.
+ * Item names are unchanged.
+ */
+export function breadcrumbListJsonLd(
+  items: readonly { name: string; href: string }[],
+  listName?: string | null
+) {
+  const name = listName?.trim();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList" as const,
+    ...(name ? { name } : {}),
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem" as const,
+      position: index + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.href}`,
+    })),
+  };
+}
+
 const TRAILING_PUNCTUATION = /[\s.!?।,;:…"'“”‘’()[\]-]+$/;
 
 function usesDevanagariSentences(text: string): boolean {

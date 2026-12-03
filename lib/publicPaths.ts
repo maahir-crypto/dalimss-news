@@ -21,6 +21,22 @@ export const CATEGORY_HUB_PATHS: Record<string, string> = {
 };
 
 /**
+ * City desk named by the article slug.
+ * A leading gurugram-, gurgaon-, or varanasi- prefix is that city.
+ * A later mention of the other city does not count.
+ */
+export function cityDeskFromSlug(
+  slug: string | null | undefined
+): "varanasi" | "gurgaon" | null {
+  const value = (slug || "").trim().toLowerCase();
+  if (value.startsWith("gurugram-") || value.startsWith("gurgaon-")) {
+    return "gurgaon";
+  }
+  if (value.startsWith("varanasi-")) return "varanasi";
+  return null;
+}
+
+/**
  * Server-rendered "More {City} news" link for article pages when the
  * breadcrumb/category maps to a city topic hub. Hindi articles (language
  * "hi", the same signal as the Hindi breadcrumb) use a Hindi anchor for

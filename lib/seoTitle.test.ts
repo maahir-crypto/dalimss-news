@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
+  HUB_BREADCRUMB_LIST_NAMES,
   articleBreadcrumbName,
+  breadcrumbListJsonLd,
   trimTitleAtWordBoundary,
 } from "./seo";
 
@@ -58,6 +61,55 @@ function assertWordBoundary(full: string): void {
     /\bto$/.test(trimTitleAtWordBoundary(VIVO, 40)),
     false
   );
+}
+
+{
+  const home = { name: "Home", href: "/" };
+  const varanasi = breadcrumbListJsonLd(
+    [home, { name: "Varanasi News", href: "/varanasi-news" }],
+    HUB_BREADCRUMB_LIST_NAMES["/varanasi-news"]
+  );
+  assert.equal(varanasi.name, "Varanasi News breadcrumb");
+  assert.equal(varanasi.itemListElement[0].name, "Home");
+  assert.equal(varanasi.itemListElement[1].name, "Varanasi News");
+  assert.equal(
+    varanasi.itemListElement[1].item,
+    "https://dalimss.news/varanasi-news"
+  );
+  const gurugram = breadcrumbListJsonLd(
+    [home, { name: "Gurugram News", href: "/gurugram-news" }],
+    HUB_BREADCRUMB_LIST_NAMES["/gurugram-news"]
+  );
+  assert.equal(gurugram.name, "Gurugram News breadcrumb");
+  assert.equal(gurugram.itemListElement[1].name, "Gurugram News");
+  const purvanchal = breadcrumbListJsonLd(
+    [
+      { name: "होम", href: "/" },
+      { name: "हिंदी", href: "/hindi" },
+      { name: "पूर्वांचल", href: "/purvanchal-news" },
+    ],
+    HUB_BREADCRUMB_LIST_NAMES["/purvanchal-news"]
+  );
+  assert.equal(purvanchal.name, "Purvanchal News breadcrumb");
+  assert.equal(purvanchal.itemListElement[2].name, "पूर्वांचल");
+  const unnamed = breadcrumbListJsonLd([home, { name: "Tech", href: "/category/technology" }]);
+  assert.equal("name" in unnamed, false);
+  assert.equal(unnamed.itemListElement[1].name, "Tech");
+  for (const listName of Object.values(HUB_BREADCRUMB_LIST_NAMES)) {
+    assert.equal(listName.includes("\u2014"), false);
+    assert.equal(listName.includes("\u2013"), false);
+  }
+  const topicHub = readFileSync(
+    new URL("../components/TopicHubPage.tsx", import.meta.url),
+    "utf8"
+  );
+  const purvanchalPage = readFileSync(
+    new URL("../components/PurvanchalHubPage.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(topicHub.includes("listName={HUB_BREADCRUMB_LIST_NAMES[hub.canonicalPath]}"));
+  assert.ok(purvanchalPage.includes('HUB_BREADCRUMB_LIST_NAMES["/purvanchal-news"]'));
+  assert.ok(purvanchalPage.includes("News breadcrumb"));
 }
 
 console.log("seoTitle.test.ts ok");

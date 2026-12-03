@@ -12,6 +12,7 @@ import {
 } from "@/lib/pagination";
 import {
   DEFAULT_OG_IMAGE,
+  HUB_BREADCRUMB_LIST_NAMES,
   ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
@@ -117,6 +118,11 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
         <Breadcrumbs
           homeLabel="होम"
           navLabel="नेविगेशन पथ"
+          listName={
+            district
+              ? `${district.nameEn} News breadcrumb`
+              : HUB_BREADCRUMB_LIST_NAMES["/purvanchal-news"]
+          }
           items={[
             { name: "हिंदी", href: "/hindi" },
             { name: "पूर्वांचल", href: "/purvanchal-news" },

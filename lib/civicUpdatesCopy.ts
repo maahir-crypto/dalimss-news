@@ -67,19 +67,30 @@ export const CIVIC_UPDATES_DATASET_LABEL = "Download the dataset snapshot (CSV)"
 /** Hub anchor on civic Varanasi advisories (English), replacing "More Varanasi news". */
 export const CIVIC_ARTICLE_HUB_LABEL = "Varanasi news today";
 
+/** Hub anchor on civic Gurugram stories (English), replacing "More Gurugram news". */
+export const GURUGRAM_ARTICLE_HUB_LABEL = "Gurugram news today";
+
 /**
- * On English Varanasi stories that also carry the civic tracker link, the
- * city hub link reads "Varanasi news today". Every other story keeps its
- * existing hub link unchanged.
+ * English civic stories use a "news today" hub label.
+ * Varanasi does this when the civic tracker link is present.
+ * Gurugram does this when the story matches a Gurugram civic group.
+ * There is no Gurugram tracker page. Hindi stories keep their hub label.
  */
 export function civicArticleHubLink(
   hubLink: { href: string; label: string } | null,
   civicLink: { href: string; label: string } | null | undefined,
-  language?: string | null
+  language?: string | null,
+  gurugramCivic?: boolean
 ): { href: string; label: string } | null {
-  if (!hubLink || !civicLink) return hubLink;
-  if (language === "hi" || hubLink.href !== "/varanasi-news") return hubLink;
-  return { href: hubLink.href, label: CIVIC_ARTICLE_HUB_LABEL };
+  if (!hubLink) return hubLink;
+  if (language === "hi") return hubLink;
+  if (hubLink.href === "/varanasi-news" && civicLink) {
+    return { href: hubLink.href, label: CIVIC_ARTICLE_HUB_LABEL };
+  }
+  if (hubLink.href === "/gurugram-news" && gurugramCivic) {
+    return { href: hubLink.href, label: GURUGRAM_ARTICLE_HUB_LABEL };
+  }
+  return hubLink;
 }
 
 export const CIVIC_UPDATES_WINDOW_DAYS = 30;
