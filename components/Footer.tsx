@@ -45,6 +45,9 @@ const Footer = () => {
               <Link href="/hindi" className={footerAccentLinkClass}>
                 हिंदी
               </Link>
+              <Link href="/purvanchal-news" className={footerAccentLinkClass} lang="hi">
+                पूर्वांचल समाचार
+              </Link>
               {NAV_CATEGORIES.filter(
                 (cat, index) =>
                   index < 11 ||

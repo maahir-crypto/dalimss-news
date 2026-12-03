@@ -20,21 +20,19 @@ import {
   canonicalArticleSlug,
 } from "@/lib/seo";
 import { decodeEntities } from "@/lib/decodeEntities";
-
-const HUB_INTRO = "Dalimss News का पूर्वांचल डेस्क वाराणसी न्यूजरूम से क्षेत्र के 16 जिलों की खबरें आप तक पहुंचाता है। आधिकारिक स्रोतों के आधार पर यहां परीक्षा, नौकरी, स्कूल की सूचना, बिजली आपूर्ति, मौसम, मंडी, ट्रेन और सड़कों से जुड़ी उपयोगी खबरें मिलती हैं। वाराणसी शहर की खबरें वाराणसी समाचार पेज पर पढ़ें।";
+import HubUpdatedTime from "@/components/HubUpdatedTime";
+import { latestArticleIso, purvanchalHubCopy } from "@/lib/hubSeo";
 
 // The shared query requires Hindi and a Purvanchal category; districts also
 // match their slug prefix or English district name in tags. No FAQ schema.
 export default function PurvanchalHubPage({ districtSlug, articles, page, totalPages, totalCount }: PurvanchalHubProps) {
   const district = PURVANCHAL_DISTRICTS.find((item) => item.slug === districtSlug);
   const path = district ? `/purvanchal-news/${district.slug}` : "/purvanchal-news";
-  const h1 = district ? `${district.nameHi} समाचार: आज की ताजा खबरें` : "पूर्वांचल समाचार: आज की ताजा खबरें";
-  const description = district
-    ? `Dalimss News पर ${district.nameHi} की परीक्षा, नौकरी, स्कूल, बिजली, मौसम और परिवहन से जुड़ी ताजा खबरें आधिकारिक स्रोतों के साथ पढ़ें।`
-    : HUB_INTRO;
-  const baseTitle = district
-    ? `${district.nameHi} समाचार: ${district.nameEn} News in Hindi | Dalimss News`
-    : "पूर्वांचल समाचार: गोरखपुर, आजमगढ़ की ताजा खबरें | Dalimss News";
+  const copy = purvanchalHubCopy(district);
+  const h1 = copy.h1;
+  const description = copy.metaDescription;
+  const baseTitle = copy.title;
+  const latestIso = page === 1 ? latestArticleIso(articles) : null;
   const canonicalPath = listingPath(path, page);
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
   const pageTitle = page > 1 ? `${baseTitle}, पृष्ठ ${page}` : baseTitle;
@@ -47,6 +45,7 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
     description,
     url: canonicalUrl,
     inLanguage: "hi",
+    ...(latestIso ? { dateModified: latestIso } : {}),
     isPartOf: {
       "@id": WEBSITE_ID,
     },
@@ -143,8 +142,9 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             </Link>
           </div>
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
-            {description}
+            {copy.intro}
           </p>
+          <HubUpdatedTime iso={latestIso} lang="hi" />
           <p className="mt-1 text-xs text-gray-400">
             {totalCount} खबर{totalCount === 1 ? "" : "ें"}
           </p>
