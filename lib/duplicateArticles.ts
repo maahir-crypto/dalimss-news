@@ -107,6 +107,11 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-padav-road-bridge-two-memus-dec1-2026",
   "varanasi-council-revised-budget-lane-drainage-nov30-2026":
     "varanasi-council-revised-budget-2890-crore-nov30-2026",
+  // 4 Dec 2026 Varanasi desk same-event merges. Earlier story kept, facts folded into the keeper in the CMS.
+  "varanasi-namo-hanuman-ghat-350-bachche-dec3-2026-hi":
+    "varanasi-hanuman-namo-ghat-lekhak-350-vidyarthi-dec3-2026",
+  "varanasi-manikarnika-ngt-inspection-order-dec1-2026":
+    "varanasi-manikarnika-ghat-ngt-inspection-dec1-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

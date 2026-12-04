@@ -29,7 +29,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 35);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 37);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -165,6 +165,42 @@ import {
   assert.equal(
     duplicateCanonicalSlug("varanasi-council-revised-budget-lane-drainage-nov30-2026"),
     "varanasi-council-revised-budget-2890-crore-nov30-2026"
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-namo-hanuman-ghat-350-bachche-dec3-2026-hi"),
+    "varanasi-hanuman-namo-ghat-lekhak-350-vidyarthi-dec3-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-namo-hanuman-ghat-350-bachche-dec3-2026-hi"),
+    true
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-hanuman-namo-ghat-lekhak-350-vidyarthi-dec3-2026"),
+    false
+  );
+  assert.equal(
+    duplicateCanonicalSlug("varanasi-manikarnika-ngt-inspection-order-dec1-2026"),
+    "varanasi-manikarnika-ghat-ngt-inspection-dec1-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-manikarnika-ngt-inspection-order-dec1-2026"),
+    true
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-manikarnika-ghat-ngt-inspection-dec1-2026"),
+    false
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-namo-ghat-350-pupils-dec3-workshops-2026"),
+    false
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-hanuman-ghat-bhu-books-session-dec3-2026"),
+    false
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-manikarnika-ghat-nirman-janch-dec3-2026"),
+    false
   );
 }
 

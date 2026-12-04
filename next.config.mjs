@@ -372,6 +372,19 @@ const nextConfig = {
           "/articles/varanasi-council-revised-budget-2890-crore-nov30-2026",
         permanent: true,
       },
+      // 4 Dec 2026 Varanasi desk same-event merges.
+      {
+        source: "/articles/varanasi-namo-hanuman-ghat-350-bachche-dec3-2026-hi",
+        destination:
+          "/articles/varanasi-hanuman-namo-ghat-lekhak-350-vidyarthi-dec3-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-manikarnika-ngt-inspection-order-dec1-2026",
+        destination:
+          "/articles/varanasi-manikarnika-ghat-ngt-inspection-dec1-2026",
+        permanent: true,
+      },
     ];
   },
 
