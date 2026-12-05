@@ -112,6 +112,17 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-hanuman-namo-ghat-lekhak-350-vidyarthi-dec3-2026",
   "varanasi-manikarnika-ngt-inspection-order-dec1-2026":
     "varanasi-manikarnika-ghat-ngt-inspection-dec1-2026",
+  // 5 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+  "indiaai-catch-2-cancer-ai-grants-eligibility-deadline":
+    "catch-2-cancer-care-startup-pilot-grants-december-2026",
+  "varanasi-sunder-bagiya-cancer-trial-posts-dec11-2026":
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+  "varanasi-sunder-bagiya-hospital-three-roles-dec4-2026":
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+  "varanasi-lahartara-sunder-bagiya-jobs-dec11-2026":
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+  "varanasi-sunder-bagiya-imaging-fellows-dec4-2026":
+    "varanasi-sunder-bagiya-imaging-fellowships-dec4-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

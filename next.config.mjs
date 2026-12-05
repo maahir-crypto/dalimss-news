@@ -385,6 +385,42 @@ const nextConfig = {
           "/articles/varanasi-manikarnika-ghat-ngt-inspection-dec1-2026",
         permanent: true,
       },
+      // 5 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source:
+          "/articles/indiaai-catch-2-cancer-ai-grants-eligibility-deadline",
+        destination:
+          "/articles/catch-2-cancer-care-startup-pilot-grants-december-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-sunder-bagiya-cancer-trial-posts-dec11-2026",
+        destination:
+          "/articles/varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-sunder-bagiya-hospital-three-roles-dec4-2026",
+        destination:
+          "/articles/varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-lahartara-sunder-bagiya-jobs-dec11-2026",
+        destination:
+          "/articles/varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-sunder-bagiya-imaging-fellows-dec4-2026",
+        destination:
+          "/articles/varanasi-sunder-bagiya-imaging-fellowships-dec4-2026",
+        permanent: true,
+      },
     ];
   },
 
