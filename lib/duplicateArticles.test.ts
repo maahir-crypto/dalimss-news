@@ -29,7 +29,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 37);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 42);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -202,6 +202,72 @@ import {
     isDuplicateArticleCopy("varanasi-manikarnika-ghat-nirman-janch-dec3-2026"),
     false
   );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "indiaai-catch-2-cancer-ai-grants-eligibility-deadline"
+    ),
+    "catch-2-cancer-care-startup-pilot-grants-december-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy(
+      "indiaai-catch-2-cancer-ai-grants-eligibility-deadline"
+    ),
+    true
+  );
+  assert.equal(
+    isDuplicateArticleCopy(
+      "catch-2-cancer-care-startup-pilot-grants-december-2026"
+    ),
+    false
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "varanasi-sunder-bagiya-cancer-trial-posts-dec11-2026"
+    ),
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy(
+      "varanasi-sunder-bagiya-cancer-trial-posts-dec11-2026"
+    ),
+    true
+  );
+  assert.equal(
+    isDuplicateArticleCopy(
+      "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026"
+    ),
+    false
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "varanasi-sunder-bagiya-hospital-three-roles-dec4-2026"
+    ),
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy(
+      "varanasi-sunder-bagiya-hospital-three-roles-dec4-2026"
+    ),
+    true
+  );
+  assert.equal(
+    duplicateCanonicalSlug(
+      "varanasi-lahartara-sunder-bagiya-jobs-dec11-2026"
+    ),
+    "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026"
+  );
+  assert.equal(
+    isDuplicateArticleCopy("varanasi-lahartara-sunder-bagiya-jobs-dec11-2026"),
+    true
+  );
+  const imagingCopy = "varanasi-sunder-bagiya-imaging-fellows-dec4-2026";
+  const imagingKeeper = "varanasi-sunder-bagiya-imaging-fellowships-dec4-2026";
+  assert.equal(imagingCopy.startsWith(imagingKeeper), false);
+  assert.equal(imagingKeeper.startsWith(imagingCopy), false);
+  assert.equal(duplicateCanonicalSlug(imagingCopy), imagingKeeper);
+  assert.equal(duplicateCanonicalSlug(imagingKeeper), imagingKeeper);
+  assert.equal(isDuplicateArticleCopy(imagingCopy), true);
+  assert.equal(isDuplicateArticleCopy(imagingKeeper), false);
 }
 
 {
@@ -267,7 +333,22 @@ loadRedirects()
       assert.ok(rule, copy);
       assert.equal(rule.destination, `/articles/${main}`);
       assert.equal(rule.permanent, true);
+      assert.equal(
+        redirects.some((item) => item.source === `/articles/${main}`),
+        false,
+        main
+      );
     }
+    const imagingCopy = "/articles/varanasi-sunder-bagiya-imaging-fellows-dec4-2026";
+    const imagingKeeper =
+      "/articles/varanasi-sunder-bagiya-imaging-fellowships-dec4-2026";
+    const imagingRules = redirects.filter((item) =>
+      String(item.source).includes("varanasi-sunder-bagiya-imaging-fellow")
+    );
+    assert.equal(imagingRules.length, 1);
+    assert.equal(imagingRules[0].source, imagingCopy);
+    assert.equal(imagingRules[0].destination, imagingKeeper);
+    assert.equal(imagingRules[0].permanent, true);
     console.log("duplicateArticles.test.ts ok");
   })
   .catch((error: unknown) => {
