@@ -29,7 +29,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 42);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 45);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -268,6 +268,21 @@ import {
   assert.equal(duplicateCanonicalSlug(imagingKeeper), imagingKeeper);
   assert.equal(isDuplicateArticleCopy(imagingCopy), true);
   assert.equal(isDuplicateArticleCopy(imagingKeeper), false);
+  const farmKeeper = "varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026";
+  const farmCopies = [
+    "varanasi-hanuman-ghat-bhu-farm-session-dec5-2026",
+    "varanasi-lanka-bhu-farm-exchange-dec5-2026",
+    "varanasi-lanka-namo-hanuman-ghat-farm-visit-dec5-2026",
+  ];
+  assert.equal(farmCopies.length, 3);
+  for (const copy of farmCopies) {
+    assert.equal(duplicateCanonicalSlug(copy), farmKeeper);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], farmKeeper);
+  }
+  assert.equal(duplicateCanonicalSlug(farmKeeper), farmKeeper);
+  assert.equal(isDuplicateArticleCopy(farmKeeper), false);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[farmKeeper], undefined);
 }
 
 {
@@ -349,6 +364,25 @@ loadRedirects()
     assert.equal(imagingRules[0].source, imagingCopy);
     assert.equal(imagingRules[0].destination, imagingKeeper);
     assert.equal(imagingRules[0].permanent, true);
+    const farmKeeperPath =
+      "/articles/varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026";
+    const farmCopyPaths = [
+      "/articles/varanasi-hanuman-ghat-bhu-farm-session-dec5-2026",
+      "/articles/varanasi-lanka-bhu-farm-exchange-dec5-2026",
+      "/articles/varanasi-lanka-namo-hanuman-ghat-farm-visit-dec5-2026",
+    ];
+    const farmRules = redirects.filter((item) =>
+      farmCopyPaths.includes(item.source)
+    );
+    assert.equal(farmRules.length, 3);
+    for (const rule of farmRules) {
+      assert.equal(rule.destination, farmKeeperPath);
+      assert.equal(rule.permanent, true);
+    }
+    assert.equal(
+      redirects.some((item) => item.source === farmKeeperPath),
+      false
+    );
     console.log("duplicateArticles.test.ts ok");
   })
   .catch((error: unknown) => {
