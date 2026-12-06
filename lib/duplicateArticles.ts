@@ -123,6 +123,13 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-sunder-bagiya-eight-hospital-jobs-dec4-2026",
   "varanasi-sunder-bagiya-imaging-fellows-dec4-2026":
     "varanasi-sunder-bagiya-imaging-fellowships-dec4-2026",
+  // 6 Dec 2026 Varanasi desk same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+  "varanasi-hanuman-ghat-bhu-farm-session-dec5-2026":
+    "varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026",
+  "varanasi-lanka-bhu-farm-exchange-dec5-2026":
+    "varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026",
+  "varanasi-lanka-namo-hanuman-ghat-farm-visit-dec5-2026":
+    "varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */
