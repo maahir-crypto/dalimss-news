@@ -30,6 +30,7 @@ import PodcastCard from "@/components/PodcastCard";
 import ShareButton from "@/components/ShareButton";
 import OttVideoPlayer from "@/components/OttVideoPlayer";
 import { getOttVideoSources } from "@/lib/ottVideoSources";
+import { letsNotPretendVersusMediaUrl } from "@/lib/letsNotPretend";
 
 interface PodcastEpisodeProps {
   episode: PodcastEpisodeData;
@@ -75,6 +76,7 @@ export default function PodcastEpisodePage({
       : episode.language === "Hinglish"
         ? "hi-Latn-IN"
         : "en-IN";
+  const versusMediaUrl = letsNotPretendVersusMediaUrl(episode);
   const mediaId = `${canonicalUrl}#${episode.mediaType === "video" ? "video" : "audio"}`;
   const mediaSchema = {
     "@type": episode.mediaType === "video" ? "VideoObject" : "AudioObject",
@@ -103,6 +105,7 @@ export default function PodcastEpisodePage({
         name: episode.title,
         description,
         url: canonicalUrl,
+        ...(versusMediaUrl ? { sameAs: [versusMediaUrl] } : {}),
         mainEntityOfPage: canonicalUrl,
         datePublished: new Date(episode.publishedAt).toISOString(),
         dateModified: new Date(episode.updatedAt).toISOString(),
@@ -292,6 +295,18 @@ export default function PodcastEpisodePage({
                     className="[&_button]:!rounded-lg [&_button]:!bg-white/15 [&_button]:!px-5 [&_button]:!py-3 [&_button]:!font-bold [&_button]:!text-white [&_button]:!backdrop-blur-xl hover:[&_button]:!bg-white/25"
                   />
                 </div>
+                {versusMediaUrl ? (
+                  <p className="mt-4 text-sm text-white/75">
+                    <a
+                      href={versusMediaUrl}
+                      target="_blank"
+                      rel="noopener"
+                      className="font-semibold text-white underline decoration-white/30 underline-offset-4 transition hover:text-[#ff6254]"
+                    >
+                      Watch this episode on VersusMedia
+                    </a>
+                  </p>
+                ) : null}
               </div>
 
               <div className="min-w-0">

@@ -13,6 +13,14 @@ import {
 import prisma from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import {
+  CGP_SPOTLIGHT_SERIES_URL,
+  FABA_FILMS_SERIES_URL,
+  LETS_NOT_PRETEND_SHOW,
+  LETS_NOT_PRETEND_VERSUS_EPISODES,
+  isLetsNotPretendShow,
+  letsNotPretendSeriesSameAs,
+} from "@/lib/letsNotPretend";
+import {
   PODCAST_CATEGORIES,
   PodcastEpisodeData,
   formatContentType,
@@ -31,14 +39,6 @@ const EDITOR_EMAILS = new Set([
   "sushantgaurav@dalimss.com",
   "dalimsssushant@gmail.com",
 ]);
-
-const LETS_NOT_PRETEND_SHOW = "Let's Not Pretend";
-const CGP_SPOTLIGHT_SERIES_URL =
-  "https://www.cgpspotlight.com/series/let-s-not-pretend";
-
-function isLetsNotPretendShow(showName?: string | null): boolean {
-  return (showName || "").trim().toLowerCase() === "let's not pretend";
-}
 
 export default function PodcastIndex({ episodes }: PodcastIndexProps) {
   const { data: session } = useSession();
@@ -114,7 +114,7 @@ export default function PodcastIndex({ episodes }: PodcastIndexProps) {
                 url: `${SITE_URL}/ott`,
                 description:
                   "A parenting series from Dalimss News Education, with honest conversations about raising children.",
-                sameAs: [CGP_SPOTLIGHT_SERIES_URL],
+                sameAs: letsNotPretendSeriesSameAs(),
                 inLanguage: "en-IN",
                 creator: {
                   "@type": "Organization",
@@ -257,27 +257,58 @@ export default function PodcastIndex({ episodes }: PodcastIndexProps) {
 
       {hasLetsNotPretend && (
         <section className="border-t border-white/5 bg-[#10151f] py-10 text-white sm:py-12">
-          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff6a5e]">
-                {LETS_NOT_PRETEND_SHOW}
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff6a5e]">
+              {LETS_NOT_PRETEND_SHOW}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+              Where to watch
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">
+              The series is on these official hosts. You can still watch every
+              episode here on Dalimss OTT.
+            </p>
+            <ul className="mt-5 flex flex-col gap-2 text-sm font-semibold sm:flex-row sm:gap-8">
+              <li>
+                <a
+                  href={FABA_FILMS_SERIES_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-white/30 underline-offset-4 transition hover:text-[#ff6a5e]"
+                >
+                  Faba Films
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CGP_SPOTLIGHT_SERIES_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-white/30 underline-offset-4 transition hover:text-[#ff6a5e]"
+                >
+                  CGP Spotlight
+                </a>
+              </li>
+            </ul>
+            <div className="mt-6">
+              <p className="text-sm font-semibold text-white/85">
+                Watch episodes on VersusMedia
               </p>
-              <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-                Now streaming on CGP Spotlight
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-white/65 sm:text-base">
-                Our parenting series is on CGP Spotlight, and you can still
-                watch the episodes here on Dalimss OTT.
-              </p>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {LETS_NOT_PRETEND_VERSUS_EPISODES.map((episode) => (
+                  <li key={episode.number}>
+                    <a
+                      href={episode.url}
+                      target="_blank"
+                      rel="noopener"
+                      className="text-white/75 underline decoration-white/25 underline-offset-4 transition hover:text-[#ff6a5e]"
+                    >
+                      Episode {episode.number}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <a
-              href={CGP_SPOTLIGHT_SERIES_URL}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-[#ff5a4c] hover:text-white"
-            >
-              Watch on CGP Spotlight
-            </a>
           </div>
         </section>
       )}
