@@ -17,6 +17,7 @@ import {
   dalimssNewsEducationOrganization,
   educationSourceOrganization,
 } from "@/lib/educationBrand";
+import { isEducationPrimaryArticle } from "@/lib/educationPrimary";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { type AuthorBoxProfile } from "@/lib/authorBoxes";
 import { articleAuthorView } from "@/lib/guestAuthor";
@@ -67,16 +68,6 @@ export function ArticleJsonLd({
   headline: headlineOverride,
 }: ArticleJsonLdProps) {
   const url = `${SITE_URL}${articlePath(article.slug)}`;
-  const share = articleShareImage({
-    mediaUrl: article.mediaUrl,
-    category: article.category,
-    slug: article.slug,
-  });
-  const imageUrl = share.url;
-  const educationSource = educationSourceOrganization(
-    article.category,
-    article.slug
-  );
   const sources = normalizeArticleSources(article.sourceUrls);
   const citations = [
     ...sources.map((source) => source.url),
@@ -102,6 +93,27 @@ export function ArticleJsonLd({
   ]
     .filter(Boolean)
     .join("\n");
+  const educationPrimary = isEducationPrimaryArticle({
+    category: article.category,
+    slug: article.slug,
+    tags: article.tags,
+    customAuthor: article.customAuthor,
+    authorType: article.authorType,
+    reportingBasis: article.reportingBasis,
+    sourcesText,
+  });
+  const share = articleShareImage({
+    mediaUrl: article.mediaUrl,
+    category: article.category,
+    slug: article.slug,
+    educationPrimary,
+  });
+  const imageUrl = share.url;
+  const educationSource = educationSourceOrganization(
+    article.category,
+    article.slug,
+    educationPrimary
+  );
   const authorView = articleAuthorView({
     customAuthor: article.customAuthor,
     authorType: article.authorType,
