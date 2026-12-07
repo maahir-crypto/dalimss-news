@@ -1,6 +1,5 @@
 // Dalimss News Education is a section brand inside Dalimss News.
-// City desks still own the breadcrumb when they are present, so a Varanasi
-// story that also carries an Education tag does not become an education page.
+// Which stories belong to the section is decided in educationPrimary.ts.
 
 import {
   articleBreadcrumbCategory,
@@ -66,17 +65,6 @@ export function isEducationHubPath(path: string | null | undefined): boolean {
   return EDUCATION_HUB_PATHS.some(
     (hub) => clean === hub || clean.startsWith(`${hub}/`)
   );
-}
-
-/**
- * True when Education is the section that owns the article.
- * The same rule as the breadcrumb: a city desk wins over Education.
- */
-export function isEducationPrimaryArticle(
-  category: string | null | undefined,
-  slug?: string | null
-): boolean {
-  return articleBreadcrumbCategory(category, slug)?.slug === "education";
 }
 
 function stripBrandSuffix(value: string): string {
@@ -152,12 +140,22 @@ export type ArticleShareImage = {
   fallback: boolean;
 };
 
-/** Story art when present. Education stories without an image use the section card. */
+/**
+ * Story art when present. Education stories without an image use the section card.
+ * Pass educationPrimary from isEducationPrimaryArticle so Opinion and Voices
+ * pieces are included. When the flag is omitted, only a breadcrumb of
+ * Education selects the card.
+ */
 export function articleShareImage(input: {
   mediaUrl?: string | null;
   category?: string | null;
   slug?: string | null;
+  educationPrimary?: boolean;
 }): ArticleShareImage {
+  const education =
+    typeof input.educationPrimary === "boolean"
+      ? input.educationPrimary
+      : articleBreadcrumbCategory(input.category, input.slug)?.slug === "education";
   if (input.mediaUrl) {
     return {
       url: absoluteImageUrl(input.mediaUrl),
@@ -166,7 +164,7 @@ export function articleShareImage(input: {
       fallback: false,
     };
   }
-  if (isEducationPrimaryArticle(input.category, input.slug)) {
+  if (education) {
     return {
       url: DNE_OG_IMAGE,
       width: DNE_OG_WIDTH,
@@ -182,12 +180,20 @@ export function articleShareImage(input: {
   };
 }
 
-/** Reference used on NewsArticle.sourceOrganization. Publisher stays Dalimss News. */
+/**
+ * Reference used on NewsArticle.sourceOrganization. Publisher stays Dalimss News.
+ * Pass educationPrimary from isEducationPrimaryArticle for Voices and guest pieces.
+ */
 export function educationSourceOrganization(
   category: string | null | undefined,
-  slug?: string | null
+  slug?: string | null,
+  educationPrimary?: boolean
 ) {
-  if (!isEducationPrimaryArticle(category, slug)) return null;
+  const education =
+    typeof educationPrimary === "boolean"
+      ? educationPrimary
+      : articleBreadcrumbCategory(category, slug)?.slug === "education";
+  if (!education) return null;
   return {
     "@type": "Organization" as const,
     "@id": DNE_ORGANIZATION_ID,

@@ -200,8 +200,8 @@ import {
   articleShareImage,
   educationDocumentTitle,
   educationKickerLabel,
-  isEducationPrimaryArticle,
 } from "@/lib/educationBrand";
+import { isEducationPrimaryArticle } from "@/lib/educationPrimary";
 import { isDealArticle } from "@/lib/dealArticles";
 import { priceHubLinkForArticle, priceHubIdFor } from "@/lib/priceHubs";
 import { applyRelatedArticleLinks } from "@/lib/relatedArticles";
@@ -276,15 +276,6 @@ const ArticlePage: React.FC<Props> = ({
     article.category,
     article.slug
   );
-  const isEducationArticle = isEducationPrimaryArticle(
-    article.category,
-    article.slug
-  );
-  const shareImage = articleShareImage({
-    mediaUrl: article.mediaUrl,
-    category: article.category,
-    slug: article.slug,
-  });
   const moreCityNews = cityHubLink;
   const isOpinion = categories.some((category) => category.slug === "opinion");
   const sources = normalizeArticleSources(article.sourceUrls);
@@ -306,6 +297,21 @@ const ArticlePage: React.FC<Props> = ({
   ]
     .filter(Boolean)
     .join("\n");
+  const isEducationArticle = isEducationPrimaryArticle({
+    category: article.category,
+    slug: article.slug,
+    tags: article.tags,
+    customAuthor: article.customAuthor,
+    authorType: article.authorType,
+    reportingBasis: article.reportingBasis,
+    sourcesText,
+  });
+  const shareImage = articleShareImage({
+    mediaUrl: article.mediaUrl,
+    category: article.category,
+    slug: article.slug,
+    educationPrimary: isEducationArticle,
+  });
   const authorView = articleAuthorView({
     customAuthor: article.customAuthor,
     authorType: article.authorType,
@@ -514,17 +520,17 @@ const ArticlePage: React.FC<Props> = ({
         homeLabel={isHindi ? "होम" : "Home"}
         navLabel={isHindi ? "नेविगेशन पथ" : "Breadcrumb"}
         listName={
-          breadcrumbCategory?.slug === "education"
-            ? "Dalimss News Education breadcrumb"
-            : undefined
+          isEducationArticle ? "Dalimss News Education breadcrumb" : undefined
         }
         items={[
-          ...(breadcrumbCategory
-            ? [{
-                name: educationKickerLabel(breadcrumbCategory, isHindi),
-                href: sectionPath(breadcrumbCategory.slug),
-              }]
-            : []),
+          ...(isEducationArticle
+            ? [{ name: DNE_NAME, href: sectionPath("education") }]
+            : breadcrumbCategory
+              ? [{
+                  name: educationKickerLabel(breadcrumbCategory, isHindi),
+                  href: sectionPath(breadcrumbCategory.slug),
+                }]
+              : []),
           { name: breadcrumbTitle, href: articlePath(article.slug) },
         ]}
       />
