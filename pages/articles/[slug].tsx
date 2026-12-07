@@ -718,12 +718,12 @@ const ArticlePage: React.FC<Props> = ({
           <figure className="mt-6 mb-6">
             <div className="grid grid-cols-2 gap-3">
               {items.map((item, idx) => (
-                <div key={idx} className={`overflow-hidden rounded-lg bg-gray-100 ${idx === 0 && items.length % 2 !== 0 ? "col-span-2" : ""}`}>
+                <div key={idx} className={`story-frame rounded-lg ${idx === 0 && items.length % 2 !== 0 ? "col-span-2" : ""}`}>
                   {item.type === "video" ? (
                     <video
                       src={item.url}
                       controls
-                      className="max-h-[400px] h-full w-full object-cover"
+                      className="h-full w-full object-cover"
                       onError={(e) => (e.currentTarget.style.display = "none")}
                     />
                   ) : isOptimizableImageSrc(item.url) ? (
@@ -734,15 +734,14 @@ const ArticlePage: React.FC<Props> = ({
                           ? plainAlt
                           : `${plainTitle} - image ${idx + 1}`
                       }
-                      width={1536}
-                      height={1024}
+                      fill
                       quality={70}
                       sizes={
                         idx === 0 && items.length % 2 !== 0
                           ? "(max-width: 768px) 100vw, 768px"
                           : "(max-width: 768px) 50vw, 384px"
                       }
-                      className="h-full max-h-[400px] w-full object-cover"
+                      className="object-cover"
                       {...(idx === 0
                         ? { priority: true }
                         : { loading: "lazy" as const })}
@@ -750,7 +749,9 @@ const ArticlePage: React.FC<Props> = ({
                   ) : (
                     <img
                       src={item.url}
-                      className="h-full max-h-[400px] w-full object-cover"
+                      width={1600}
+                      height={900}
+                      className="h-full w-full object-cover"
                       alt={
                         idx === 0 && article.imageAltText
                           ? plainAlt

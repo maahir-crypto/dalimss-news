@@ -31,7 +31,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
     return (
       <div className="group flex gap-4 border-b border-gray-200 py-5 last:border-b-0">
         {article.mediaUrl && (
-          <div className="relative aspect-[3/2] w-32 shrink-0 overflow-hidden rounded-lg bg-gray-100 md:w-48">
+          <div className="story-frame w-32 shrink-0 self-start rounded-lg md:w-48">
              <ArticleMediaPreview
                 src={article.mediaUrl}
                 mediaType={article.mediaType}
@@ -93,7 +93,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow hover:shadow-md">
       {article.mediaUrl && (
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-gray-100">
+        <div className="story-frame w-full">
           <ArticleMediaPreview
             src={article.mediaUrl}
             mediaType={article.mediaType}

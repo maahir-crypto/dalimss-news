@@ -174,12 +174,13 @@ const NewArticle: React.FC = () => {
     try {
       // Upload all media files
       const uploadedItems: { url: string; type: "image" | "video" }[] = [];
+      const imageWarnings: string[] = [];
 
       if (mediaFiles.length > 0) {
         setUploadingMedia(true);
         for (let index = 0; index < mediaFiles.length; index++) {
           const entry = mediaFiles[index];
-          const url = await uploadArticleMedia(
+          const uploaded = await uploadArticleMedia(
             entry.file,
             entry.type,
             (percentage) =>
@@ -187,7 +188,8 @@ const NewArticle: React.FC = () => {
                 Math.round(((index + percentage / 100) / mediaFiles.length) * 100)
               )
           );
-          uploadedItems.push({ url, type: entry.type });
+          uploadedItems.push({ url: uploaded.url, type: entry.type });
+          imageWarnings.push(...uploaded.imageWarnings);
         }
         setUploadingMedia(false);
         setUploadProgress(100);
@@ -231,6 +233,14 @@ const NewArticle: React.FC = () => {
         if (articleData.detail) summary.push(String(articleData.detail));
         throw new Error(summary.join(" — "));
       }
+
+      const savedWarnings = Array.isArray(articleData.imageWarnings)
+        ? articleData.imageWarnings
+        : [];
+      const uniqueWarnings = [...imageWarnings, ...savedWarnings].filter(
+        (warning, index, all) => all.indexOf(warning) === index
+      );
+      if (uniqueWarnings.length) alert(uniqueWarnings.join("\n\n"));
 
       router.push(`/articles/${articleData.slug}`);
     } catch (err: any) {

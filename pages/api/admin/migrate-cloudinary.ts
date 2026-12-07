@@ -4,6 +4,7 @@ import { authOptions } from "../auth/[...nextauth]";
 import prisma from "@/lib/prisma";
 import { put } from "@vercel/blob";
 import { revalidateArticlePaths } from "@/lib/revalidate";
+import { normalizeFeaturedImage } from "@/lib/featuredImage";
 
 /**
  * Admin-only migration endpoint.
@@ -218,6 +219,16 @@ async function downloadAndReupload(sourceUrl: string, folder: string): Promise<s
 
   const contentType = response.headers.get("content-type") || "image/png";
   const buffer = Buffer.from(await response.arrayBuffer());
+
+  if (folder === "dalimss-news" && contentType.startsWith("image/")) {
+    const normalized = await normalizeFeaturedImage(buffer);
+    const blob = await put(
+      `${folder}/${Date.now()}-1600x900.jpg`,
+      normalized.buffer,
+      { access: "public", contentType: "image/jpeg" }
+    );
+    return blob.url;
+  }
 
   const extMap: Record<string, string> = {
     "image/png": "png",

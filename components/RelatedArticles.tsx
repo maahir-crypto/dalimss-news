@@ -69,7 +69,7 @@ export function RelatedArticles({
             className="group flex gap-4 rounded-lg border border-gray-100 bg-white p-3 transition-colors hover:border-gray-200 hover:bg-gray-50"
           >
             {article.mediaUrl && (
-              <div className="relative aspect-[3/2] w-28 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+              <div className="story-frame w-28 shrink-0 self-start rounded-lg">
                 {isOptimizableImageSrc(article.mediaUrl) ? (
                   <Image
                     src={article.mediaUrl}

@@ -9,9 +9,8 @@ interface ArticleLeadImageProps {
 }
 
 /**
- * Article lead image. Dimensions are not stored. Most files are 3:2
- * (1536x1024), so the image fills that box. object-contain keeps the
- * whole photo visible, and the fixed box does not shift when it loads.
+ * Article lead image. The frame is always 16:9 and the photo covers it,
+ * including older files that were not cropped on the way in.
  */
 export default function ArticleLeadImage({
   src,
@@ -20,10 +19,7 @@ export default function ArticleLeadImage({
   sizes = "(max-width: 768px) 100vw, 768px",
 }: ArticleLeadImageProps) {
   return (
-    <div
-      className="relative aspect-[3/2] w-full overflow-hidden rounded-md bg-neutral-100"
-      style={{ aspectRatio: "3 / 2" }}
-    >
+    <div className="story-frame w-full rounded-md" style={{ aspectRatio: "16 / 9" }}>
       {isOptimizableImageSrc(src) ? (
         <Image
           src={src}
@@ -31,16 +27,16 @@ export default function ArticleLeadImage({
           fill
           sizes={sizes}
           quality={70}
-          className="object-contain"
+          className="object-cover"
           {...(priority ? { priority: true } : { loading: "lazy" as const })}
         />
       ) : (
         <img
           src={src}
           alt={alt}
-          width={1536}
-          height={1024}
-          className="h-full w-full object-contain"
+          width={1600}
+          height={900}
+          className="h-full w-full object-cover"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
         />

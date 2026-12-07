@@ -12,6 +12,7 @@ import {
   canonicalAuthorName,
   stripForMeta,
 } from "@/lib/seo";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 import { decodeEntities } from "@/lib/decodeEntities";
 import { cdata, xmlEscape } from "@/lib/xml";
 
@@ -128,7 +129,7 @@ export async function buildRssFeed(options?: {
       <content:encoded>${cdata(contentToHtml(article.content || ""))}</content:encoded>
       ${
         imageUrl
-          ? `<media:content url="${xmlEscape(imageUrl)}" medium="image" />`
+          ? `<media:content url="${xmlEscape(imageUrl)}" medium="image" width="${FEATURED_IMAGE_WIDTH}" height="${FEATURED_IMAGE_HEIGHT}" />`
           : ""
       }
     </item>`;

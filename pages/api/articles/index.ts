@@ -23,6 +23,7 @@ import {
 import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import { canonicalAuthorName, stripForMeta } from "@/lib/seo";
+import { FeaturedImageError, normalizeLeadMedia } from "@/lib/featuredImage";
 import { Prisma } from "@prisma/client";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -126,6 +127,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         });
       }
 
+      let lead;
+      try {
+        lead = await normalizeLeadMedia({ mediaUrl, mediaType, mediaItems });
+      } catch (error) {
+        if (error instanceof FeaturedImageError) {
+          return res.status(400).json({ error: error.message });
+        }
+        throw error;
+      }
+
       const article = await prisma.article.create({
         data: {
           title,
@@ -135,9 +146,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           sourceUrls: normalizedSources as unknown as Prisma.InputJsonValue,
           reportingBasis: reportingBasis.trim(),
           language,
-          mediaUrl,
-          mediaType,
-          mediaItems: mediaItems || undefined,
+          mediaUrl: lead.mediaUrl,
+          mediaType: lead.mediaType,
+          mediaItems: lead.mediaItems || undefined,
+          imageWidth: lead.imageWidth,
+          imageHeight: lead.imageHeight,
           category, // ✅ Added Category
           customAuthor: byline,
           ...guestAuthorWriteData(req.body),
@@ -161,7 +174,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         console.error("Article created but post-create refresh failed:", postCreateError);
       }
 
-      return res.status(200).json(article);
+      return res.status(200).json({ ...article, imageWarnings: lead.imageWarnings });
     } catch (err) {
       logArticleCreateError(err);
       return res.status(500).json(articleCreateFailureResponse(err, isAdminCaller));

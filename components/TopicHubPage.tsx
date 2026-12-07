@@ -19,6 +19,7 @@ import {
   toISOWithTZ,
 } from "@/lib/seo";
 import { TopicHubProps } from "@/lib/topicHubs";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 
 export default function TopicHubPage({
   hub,
@@ -119,6 +120,12 @@ export default function TopicHubPage({
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={ogImage} />
+        {heroArticle?.mediaUrl ? (
+          <>
+            <meta property="og:image:width" content={String(FEATURED_IMAGE_WIDTH)} />
+            <meta property="og:image:height" content={String(FEATURED_IMAGE_HEIGHT)} />
+          </>
+        ) : null}
         <meta property="og:locale" content="en_IN" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@dalimss_news" />

@@ -105,7 +105,7 @@ const NewsShortsSidebar = ({ articles }: Props) => {
             </div>
 
             {/* Image Section */}
-            <div className={`relative w-full h-[220px] bg-gray-200 overflow-hidden transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
+            <div className={`story-frame w-full transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
               {currentArticle.mediaUrl ? (
                 isOptimizableImageSrc(currentArticle.mediaUrl) ? (
                   <Image

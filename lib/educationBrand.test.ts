@@ -307,8 +307,8 @@ assert.ok(education);
   });
   assert.equal(withArt.fallback, false);
   assert.equal(withArt.url, "https://dalimss.news/uploads/story.jpg");
-  assert.equal(withArt.width, 1200);
-  assert.equal(withArt.height, 675);
+  assert.equal(withArt.width, 1600);
+  assert.equal(withArt.height, 900);
 
   const fallback = articleShareImage({
     mediaUrl: null,

@@ -1,7 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { put } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
+import { normalizeFeaturedImage } from "@/lib/featuredImage";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 
 const EDITOR_EMAILS = new Set([
   "admin@dalimss.com",
@@ -73,6 +76,38 @@ export default async function handler(
             editorId,
           }),
         };
+      },
+      onUploadCompleted: async ({ blob, tokenPayload }) => {
+        let kind = "";
+        try {
+          kind = tokenPayload
+            ? ((JSON.parse(tokenPayload) as { kind?: string }).kind || "")
+            : "";
+        } catch {
+          kind = "";
+        }
+        if (kind !== "image") return;
+        try {
+          const response = await fetch(blob.url);
+          if (!response.ok) return;
+          const normalized = await normalizeFeaturedImage(
+            Buffer.from(await response.arrayBuffer())
+          );
+          if (
+            normalized.sourceWidth === FEATURED_IMAGE_WIDTH &&
+            normalized.sourceHeight === FEATURED_IMAGE_HEIGHT &&
+            !normalized.trimmed
+          ) {
+            return;
+          }
+          await put(blob.pathname, normalized.buffer, {
+            access: "public",
+            contentType: "image/jpeg",
+            allowOverwrite: true,
+          });
+        } catch (error) {
+          console.error("Featured image normalisation after upload failed:", error);
+        }
       },
     });
 
