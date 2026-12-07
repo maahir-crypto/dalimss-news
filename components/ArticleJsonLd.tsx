@@ -11,17 +11,11 @@ import {
   absoluteImageUrl,
   toISOWithTZ,
   stripForMeta,
-  canonicalAuthorName,
   articleMetaDescription,
-  isNewsroomByline,
 } from "@/lib/seo";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { type AuthorBoxProfile } from "@/lib/authorBoxes";
-import {
-  buildArticleAuthorNode,
-  isGuestAuthor,
-  resolveGuestIdentity,
-} from "@/lib/guestAuthor";
+import { articleAuthorView } from "@/lib/guestAuthor";
 import { decodeEntities } from "@/lib/decodeEntities";
 import { normalizeImageCaption } from "@/lib/imageCaption";
 import { articlePath } from "@/lib/publicPaths";
@@ -51,6 +45,7 @@ interface ArticleJsonLdProps {
     language?: string | null;
     imageCaption?: string | null;
   };
+  /** Accepted from older callers. The Person url is the clean author path. */
   authorUrl?: string;
   authorProfile?: AuthorBoxProfile | null;
   /** Headshot for a guest, when the author record has one. */
@@ -62,7 +57,6 @@ interface ArticleJsonLdProps {
 
 export function ArticleJsonLd({
   article,
-  authorUrl,
   authorProfile,
   authorImage,
   description: descriptionOverride,
@@ -70,10 +64,6 @@ export function ArticleJsonLd({
 }: ArticleJsonLdProps) {
   const url = `${SITE_URL}${articlePath(article.slug)}`;
   const imageUrl = absoluteImageUrl(article.mediaUrl);
-  const authorName = canonicalAuthorName(
-    article.customAuthor || "Dalimss News Desk"
-  );
-  const newsroomByline = isNewsroomByline(authorName);
   const sources = normalizeArticleSources(article.sourceUrls);
   const citations = [
     ...sources.map((source) => source.url),
@@ -99,26 +89,18 @@ export function ArticleJsonLd({
   ]
     .filter(Boolean)
     .join("\n");
-  const guest =
-    !newsroomByline &&
-    isGuestAuthor({
-      customAuthor: authorName,
-      authorType: article.authorType,
-      category: article.category,
-      tags: article.tags,
-      reportingBasis: article.reportingBasis,
-      sourcesText,
-      curatedGuest: Boolean(authorProfile?.guest),
-      curatedStaff: Boolean(authorProfile && !authorProfile.guest),
-    });
-  const identity = resolveGuestIdentity({
-    customAuthor: authorName,
-    jobTitle: guest
-      ? article.authorJobTitle || authorProfile?.jobTitle
-      : undefined,
-    organizationName: guest
-      ? article.authorOrganization || authorProfile?.organizationName
-      : undefined,
+  const authorView = articleAuthorView({
+    customAuthor: article.customAuthor,
+    authorType: article.authorType,
+    authorJobTitle: article.authorJobTitle,
+    authorOrganization: article.authorOrganization,
+    category: article.category,
+    tags: article.tags,
+    reportingBasis: article.reportingBasis,
+    sourcesText,
+    language: article.language,
+    imageUrl: authorImage || authorProfile?.photoUrl,
+    bio: authorProfile?.bio,
   });
   // Article rows do not store pixel size. 1200×675 matches the Open Graph
   // image dimensions already declared on article pages.
@@ -177,15 +159,7 @@ export function ArticleJsonLd({
         : citations.length > 1
         ? citations
         : undefined,
-    author: buildArticleAuthorNode({
-      authorName,
-      authorUrl,
-      authorProfile,
-      newsroomByline,
-      guest,
-      identity,
-      imageUrl: authorImage,
-    }),
+    author: authorView.schemaAuthor,
     isPartOf: {
       "@id": WEBSITE_ID,
     },

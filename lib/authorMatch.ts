@@ -73,7 +73,7 @@ export async function articleIdsForAuthorVariants(
  */
 export async function findGuestAuthorBySlug(
   slug: string
-): Promise<{ name: string; slug: string } | null> {
+): Promise<{ name: string; slug: string; byline: string } | null> {
   const wanted = slug.trim().toLowerCase();
   if (!wanted) return null;
 
@@ -81,21 +81,23 @@ export async function findGuestAuthorBySlug(
     Prisma.sql`
       SELECT DISTINCT "customAuthor"
       FROM "Article"
-      WHERE "customAuthor" LIKE '%,%'
+      WHERE position(',' in "customAuthor") > 0
     `
   );
 
   for (const row of rows) {
     const stored = canonicalAuthorName(row.customAuthor || "");
     if (!stored) continue;
-    if (authorSlug(stored) !== wanted && authorSlug(row.customAuthor || "") !== wanted) {
-      continue;
-    }
     const split = splitAuthorByline(stored);
     if (!split.split || !split.name) continue;
     const cleanSlug = authorSlug(split.name);
-    if (!cleanSlug || cleanSlug === wanted) continue;
-    return { name: split.name, slug: cleanSlug };
+    const longSlug = authorSlug(stored);
+    const rawSlug = authorSlug(row.customAuthor || "");
+    if (wanted !== cleanSlug && wanted !== longSlug && wanted !== rawSlug) {
+      continue;
+    }
+    if (!cleanSlug) continue;
+    return { name: split.name, slug: cleanSlug, byline: stored };
   }
 
   return null;

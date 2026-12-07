@@ -1,6 +1,13 @@
 import { getCategoriesByDbValue } from "@/lib/categories";
-import { authorSameAsUrls, type AuthorBoxProfile } from "@/lib/authorBoxes";
+import { getAuthorPortrait } from "@/lib/author-portraits";
 import {
+  authorBoxes,
+  authorSameAsUrls,
+  getAuthorBox,
+  type AuthorBoxProfile,
+} from "@/lib/authorBoxes";
+import {
+  INDEX_AUTHOR_SLUGS,
   SITE_NAME,
   SITE_URL,
   absoluteImageUrl,
@@ -140,14 +147,6 @@ const ORGANISATION_WORDS = [
   "convent",
 ];
 
-const JOB_TITLE_RE = new RegExp(
-  `\\b(?:${JOB_TITLE_WORDS.join("|")})\\b`,
-  "i"
-);
-const ORGANISATION_RE = new RegExp(
-  `\\b(?:${ORGANISATION_WORDS.join("|")})\\b`,
-  "i"
-);
 const GUEST_SOURCE_RE = /\bguest\b|q\s*&\s*a sent to|\bcontributed\b/i;
 const EDUCATION_VOICES_RE = /education\s+voices/i;
 
@@ -206,12 +205,55 @@ function tagTokens(tags: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Known newsroom staff. A title-style byline must not turn these people
+ * into guests. Other non-guest author records are added below.
+ */
+const STAFF_AUTHOR_NAMES = new Set<string>([
+  "fizaa madhok",
+  "maahir madhok",
+  "jhinuk barman",
+  "saurav yadav",
+  "dalimss editorial team",
+]);
+
+for (const [name, profile] of Object.entries(authorBoxes)) {
+  if (!profile.guest) STAFF_AUTHOR_NAMES.add(name.trim().toLowerCase());
+}
+
+/** Spaces, apostrophes and commas that a CMS or browser may store. */
+export function normalizeByline(value: string): string {
+  return value
+    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+    .replace(/[\u2018\u2019\u2032`\u00B4]/g, "'")
+    .replace(/[\uFF0C\uFE50\u3001]/g, ",")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasWord(value: string, words: readonly string[]): boolean {
+  const tokens = new Set(
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u097f]+/g, " ")
+      .split(/\s+/)
+      .filter(Boolean)
+  );
+  return words.some((word) => {
+    const needle = word.toLowerCase();
+    if (needle.includes(" ") || needle.includes("-")) {
+      return value.toLowerCase().includes(needle);
+    }
+    return tokens.has(needle);
+  });
+}
+
 function looksLikeJobTitle(value: string): boolean {
-  return JOB_TITLE_RE.test(value);
+  return hasWord(value, JOB_TITLE_WORDS);
 }
 
 function looksLikeOrganisation(value: string): boolean {
-  return ORGANISATION_RE.test(value);
+  return hasWord(value, ORGANISATION_WORDS);
 }
 
 function looksLikePersonalName(name: string): boolean {
@@ -271,7 +313,7 @@ function isSiteOrganisation(name: string): boolean {
 export function splitAuthorByline(
   byline: string | null | undefined
 ): GuestIdentity {
-  const full = canonicalAuthorName(byline || "");
+  const full = normalizeByline(canonicalAuthorName(byline || ""));
   const unchanged: GuestIdentity = {
     name: full,
     roleLine: "",
@@ -284,9 +326,11 @@ export function splitAuthorByline(
 
   const name = full.slice(0, comma).trim();
   const rest = full.slice(comma + 1).trim();
+  // Split on the comma itself. Do not require a job-title dictionary:
+  // a guest can already be known from sources or Education Voices, and
+  // the dictionary must not be what keeps the full byline on the page.
   if (!name || !rest || !looksLikePersonalName(name)) return unchanged;
-  if (restIsNewsroomStaff(rest)) return unchanged;
-  if (!looksLikeJobTitle(rest) && !looksLikeOrganisation(rest)) return unchanged;
+  if (restIsNewsroomStaff(rest) && !looksLikeOrganisation(rest)) return unchanged;
 
   const secondComma = rest.indexOf(",");
   let jobTitle = "";
@@ -294,21 +338,14 @@ export function splitAuthorByline(
   if (secondComma === -1) {
     if (looksLikeJobTitle(rest) && !looksLikeOrganisation(rest)) {
       jobTitle = rest;
-    } else {
+    } else if (looksLikeOrganisation(rest) && !looksLikeJobTitle(rest)) {
       organizationName = rest;
+    } else {
+      jobTitle = rest;
     }
   } else {
-    const first = rest.slice(0, secondComma).trim();
-    const after = rest.slice(secondComma + 1).trim();
-    if (looksLikeJobTitle(first)) {
-      jobTitle = first;
-      organizationName = after;
-    } else if (looksLikeOrganisation(rest)) {
-      organizationName = rest;
-    } else {
-      jobTitle = first;
-      organizationName = after;
-    }
+    jobTitle = rest.slice(0, secondComma).trim();
+    organizationName = rest.slice(secondComma + 1).trim();
   }
 
   return {
@@ -318,6 +355,17 @@ export function splitAuthorByline(
     organizationName,
     split: true,
   };
+}
+
+function isStaffAuthorName(name: string): boolean {
+  const key = normalizeByline(canonicalAuthorName(name)).toLowerCase();
+  if (!key) return false;
+  if (STAFF_AUTHOR_NAMES.has(key) || isNewsroomByline(key)) return true;
+  const slug = authorSlug(key);
+  if (slug && INDEX_AUTHOR_SLUGS.has(slug)) return true;
+  if (getAuthorPortrait(name)) return true;
+  const box = getAuthorBox(name);
+  return Boolean(box && !box.guest);
 }
 
 export function resolveGuestIdentity(input: {
@@ -393,8 +441,10 @@ function hasEducationVoices(
  * staff profiles are never guests.
  */
 export function isGuestAuthor(input: GuestAuthorInput): boolean {
-  const stored = canonicalAuthorName(input.customAuthor || "");
-  if (isNewsroomByline(stored)) return false;
+  const stored = normalizeByline(canonicalAuthorName(input.customAuthor || ""));
+  const person = splitAuthorByline(stored).name || stored;
+  if (isNewsroomByline(stored) || isNewsroomByline(person)) return false;
+  if (isStaffAuthorName(stored) || isStaffAuthorName(person)) return false;
   if (token(input.authorType) === "staff") return false;
   if (input.curatedStaff && !input.curatedGuest) return false;
 
@@ -404,7 +454,13 @@ export function isGuestAuthor(input: GuestAuthorInput): boolean {
   if (hasGuestTag(input.tags)) return true;
   if (sourcesMentionGuest(input.reportingBasis, input.sourcesText)) return true;
   if (hasEducationVoices(input.category, input.tags)) return true;
-  if (splitAuthorByline(stored).split) return true;
+  const split = splitAuthorByline(stored);
+  if (
+    split.split &&
+    (looksLikeJobTitle(split.roleLine) || looksLikeOrganisation(split.roleLine))
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -639,5 +695,143 @@ export function buildArticleAuthorNode(input: ArticleAuthorNodeInput): unknown {
           ...(profileSameAs.length > 0 ? { sameAs: profileSameAs } : {}),
         }
       : {}),
+  };
+}
+
+/**
+ * Public author URL for a stored byline. The canonical slug is the person's
+ * name. A request for the longer job-title slug redirects there, and the
+ * clean slug never redirects back to the long one.
+ */
+export function authorPageTarget(
+  requestedSlug: string,
+  storedByline: string | null | undefined
+): { displayName: string; canonicalSlug: string } {
+  const stored = normalizeByline(canonicalAuthorName(storedByline || ""));
+  const split = splitAuthorByline(stored);
+  const displayName = split.split ? split.name : stored;
+  const canonicalSlug = authorSlug(displayName) || requestedSlug;
+  return { displayName, canonicalSlug };
+}
+
+export interface ArticleAuthorViewInput {
+  customAuthor?: string | null;
+  authorType?: string | null;
+  authorJobTitle?: string | null;
+  authorOrganization?: string | null;
+  category?: string | null;
+  tags?: string | null;
+  reportingBasis?: string | null;
+  sourcesText?: string | null;
+  language?: string | null;
+  storyCount?: number | null;
+  bio?: string | null;
+  imageUrl?: string | null;
+}
+
+export interface ArticleAuthorView {
+  newsroom: boolean;
+  guest: boolean;
+  joint: boolean;
+  name: string;
+  roleLine: string;
+  contributorLine: string;
+  pieceLine: string;
+  bio: string;
+  initials: string;
+  moreFromLabel: string;
+  authorPath: string;
+  photoUrl: string;
+  photoAlt: string;
+  curated: AuthorBoxProfile | null;
+  schemaAuthor: unknown;
+}
+
+/**
+ * One presentation for the article byline, the author box and the
+ * Person node. The box and the schema both read this, so a guest
+ * cannot be detected in one place and left unsplit in the other.
+ */
+export function articleAuthorView(
+  input: ArticleAuthorViewInput
+): ArticleAuthorView {
+  const named = Boolean((input.customAuthor || "").trim());
+  const stored = normalizeByline(
+    canonicalAuthorName(input.customAuthor || "")
+  );
+  const newsroom = !named || isNewsroomByline(stored);
+  const curated = newsroom ? null : getAuthorBox(stored);
+  const guest =
+    !newsroom &&
+    isGuestAuthor({
+      customAuthor: stored,
+      authorType: input.authorType,
+      category: input.category,
+      tags: input.tags,
+      reportingBasis: input.reportingBasis,
+      sourcesText: input.sourcesText,
+      curatedGuest: Boolean(curated?.guest),
+      curatedStaff: Boolean(curated && !curated.guest),
+    });
+  const identity = resolveGuestIdentity({
+    customAuthor: stored,
+    jobTitle: guest
+      ? input.authorJobTitle || (curated?.guest ? curated.jobTitle : undefined)
+      : undefined,
+    organizationName: guest
+      ? input.authorOrganization ||
+        (curated?.guest ? curated.organizationName : undefined)
+      : undefined,
+  });
+  const joint = Boolean(
+    curated?.guest && curated.contributors && curated.contributors.length > 0
+  );
+  const name = guest
+    ? identity.name
+    : curated?.name || stored || "Dalimss News Desk";
+  const slug = authorSlug(name);
+  const authorPath = named && slug ? `/author/${slug}` : "/authors";
+  const card =
+    guest && !joint
+      ? guestAuthorCard({
+          customAuthor: stored,
+          language: input.language,
+          category: input.category,
+          jobTitle: identity.jobTitle,
+          organizationName: identity.organizationName,
+          bio: (curated?.guest ? curated.bio : "") || input.bio || "",
+          storyCount: input.storyCount,
+        })
+      : null;
+  const photoUrl = (
+    curated?.photoUrl ||
+    getAuthorPortrait(name) ||
+    input.imageUrl ||
+    ""
+  ).trim();
+  return {
+    newsroom,
+    guest,
+    joint,
+    name: card?.name || name,
+    roleLine: card?.roleLine || "",
+    contributorLine: card?.contributorLine || "",
+    pieceLine: card?.pieceLine || "",
+    bio: card?.bio || "",
+    initials: card?.initials || guestInitials(name),
+    moreFromLabel: card?.moreFromLabel || `More from ${name}`,
+    authorPath,
+    photoUrl,
+    photoAlt: curated?.photoAlt || name,
+    curated,
+    schemaAuthor: buildArticleAuthorNode({
+      authorName: name,
+      authorUrl: `${SITE_URL}${authorPath}`,
+      authorProfile: curated,
+      newsroomByline: newsroom,
+      guest,
+      identity,
+      imageUrl: photoUrl,
+    }),
   };
 }

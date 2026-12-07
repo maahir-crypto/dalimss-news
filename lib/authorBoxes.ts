@@ -210,5 +210,10 @@ export function getAuthorBox(
   name: string | null | undefined
 ): AuthorBoxProfile | null {
   if (!name) return null;
-  return authorBoxes[canonicalAuthorName(name)] ?? null;
+  const canonical = canonicalAuthorName(name);
+  if (authorBoxes[canonical]) return authorBoxes[canonical];
+  const comma = canonical.indexOf(",");
+  if (comma === -1) return null;
+  const clean = canonicalAuthorName(canonical.slice(0, comma));
+  return authorBoxes[clean] ?? null;
 }
