@@ -71,6 +71,9 @@ interface Article {
   readTimeInMinutes?: number | null;
   corrections?: { id?: string | number; date?: string | null; note?: string | null; text?: string | null }[] | null;
   customAuthor?: string | null;
+  authorType?: string | null;
+  authorJobTitle?: string | null;
+  authorOrganization?: string | null;
   category?: string | null;
   sourceUrl?: string | null;
   sourceUrls?: unknown;
@@ -88,6 +91,8 @@ interface Props {
   relatedArticles: RelatedArticleData[];
   latestArticles: LatestStory[];
   authorStats?: AuthorPublicationStats | null;
+  /** CMS author record. Photo and bio are used for guests. Never invented. */
+  authorRecord?: { bio: string | null; imageUrl: string | null } | null;
   bodyContent?: string | null;
   /** Partner test flags, fixed at build/revalidate time so HTML and hydration agree. */
   partnerTests?: { inline: boolean; techAuto: boolean } | null;
@@ -198,6 +203,14 @@ import { loadRelatedCandidatePool } from "@/lib/relatedCandidatePool";
 import { normalizeImageCaption } from "@/lib/imageCaption";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { getAuthorBox } from "@/lib/authorBoxes";
+import { getAuthorPortrait } from "@/lib/author-portraits";
+import {
+  guestAuthorCard,
+  isGuestAuthor,
+  publicAuthorName,
+  publicAuthorPath,
+  resolveGuestIdentity,
+} from "@/lib/guestAuthor";
 import {
   getAuthorPublicationStats,
   type AuthorPublicationStats,
@@ -214,6 +227,7 @@ const ArticlePage: React.FC<Props> = ({
   relatedArticles,
   latestArticles,
   authorStats = null,
+  authorRecord = null,
   bodyContent = null,
   partnerTests = null,
   festivalCtaId = null,
@@ -282,11 +296,66 @@ const ArticlePage: React.FC<Props> = ({
   );
   const hasNamedByline = Boolean(article.customAuthor?.trim());
   const newsroomByline = !hasNamedByline || isNewsroomByline(authorName);
-  const authorPath = hasNamedByline
-    ? `/author/${authorSlug(authorName)}`
-    : "/authors";
+  const authorPath = hasNamedByline ? publicAuthorPath(authorName) : "/authors";
   const authorUrl = `${SITE_URL}${authorPath}`;
   const curatedAuthor = newsroomByline ? null : getAuthorBox(authorName);
+  const sourcesText = [
+    article.reportingBasis,
+    ...visibleSources.map((source) => source.label),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const guest =
+    !newsroomByline &&
+    isGuestAuthor({
+      customAuthor: authorName,
+      authorType: article.authorType,
+      category: article.category,
+      tags: article.tags,
+      reportingBasis: article.reportingBasis,
+      sourcesText,
+      curatedGuest: Boolean(curatedAuthor?.guest),
+      curatedStaff: Boolean(curatedAuthor && !curatedAuthor.guest),
+    });
+  const guestIdentity = resolveGuestIdentity({
+    customAuthor: authorName,
+    jobTitle: guest
+      ? article.authorJobTitle ||
+        (curatedAuthor?.guest ? curatedAuthor.jobTitle : "")
+      : "",
+    organizationName: guest
+      ? article.authorOrganization ||
+        (curatedAuthor?.guest ? curatedAuthor.organizationName : "")
+      : "",
+  });
+  const guestPhoto = guest
+    ? (
+        curatedAuthor?.photoUrl ||
+        getAuthorPortrait(guestIdentity.name) ||
+        authorRecord?.imageUrl ||
+        ""
+      ).trim()
+    : "";
+  const guestBio = guest
+    ? (
+        (curatedAuthor?.guest ? curatedAuthor.bio : "") ||
+        authorRecord?.bio ||
+        ""
+      ).trim()
+    : "";
+  const guestCard =
+    guest && !(curatedAuthor?.guest && curatedAuthor.contributors?.length)
+      ? guestAuthorCard({
+          customAuthor: authorName,
+          language: article.language,
+          category: article.category,
+          jobTitle: guestIdentity.jobTitle,
+          organizationName: guestIdentity.organizationName,
+          bio: guestBio,
+          storyCount: authorStats?.storyCount ?? null,
+        })
+      : null;
+  const displayName = guestCard?.name || authorName;
 
   const canonicalUrl = `${SITE_URL}${articlePath(
     duplicateCanonicalSlug(article.slug)
@@ -441,7 +510,7 @@ const ArticlePage: React.FC<Props> = ({
         {/* Article specific Meta tags */}
         <meta property="article:published_time" content={toISOWithTZ(publishedAt)} />
         <meta property="article:modified_time" content={toISOWithTZ(modifiedAt || article.createdAt)} />
-        {article.customAuthor && <meta property="article:author" content={authorName} />}
+        {article.customAuthor && <meta property="article:author" content={displayName} />}
         {article.category && <meta property="article:section" content={article.category} />}
         {article.tags && article.tags.split(",").map((t: string, i: number) => (
           <meta key={i} property="article:tag" content={t.trim()} />
@@ -460,6 +529,7 @@ const ArticlePage: React.FC<Props> = ({
         article={article}
         authorUrl={authorUrl}
         authorProfile={curatedAuthor}
+        authorImage={guestPhoto || null}
         description={seoDescription}
         headline={plainTitle}
       />
@@ -571,7 +641,7 @@ const ArticlePage: React.FC<Props> = ({
               href={authorPath}
               className="font-bold text-gray-900 hover:text-red-700 transition-colors"
             >
-              {isHindi ? authorName : `By ${authorName}`}
+              {isHindi ? displayName : `By ${displayName}`}
             </a>
             <span className="text-gray-300" aria-hidden="true">·</span>
             <time dateTime={toISOWithTZ(publishedAt)} className="text-gray-500">
@@ -917,15 +987,25 @@ const ArticlePage: React.FC<Props> = ({
 
       {!newsroomByline && (
         <AuthorBox
-          author={curatedAuthor}
+          author={guestCard ? null : curatedAuthor}
           language={article.language}
+          guestView={
+            guestCard
+              ? {
+                  ...guestCard,
+                  photoUrl: guestPhoto,
+                  photoAlt: curatedAuthor?.photoAlt || guestCard.name,
+                  moreFromHref: authorPath,
+                }
+              : null
+          }
           moreFromHref={
             curatedAuthor?.guest && (authorStats?.storyCount ?? 0) > 1
               ? authorPath
               : undefined
           }
           fallback={
-            curatedAuthor
+            curatedAuthor || guestCard
               ? null
               : {
                   name: authorName,
@@ -1135,6 +1215,28 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     };
   }
 
+  let authorRecord: { bio: string | null; imageUrl: string | null } | null = null;
+  if (article?.customAuthor && !isNewsroomByline(article.customAuthor)) {
+    const canonical = canonicalAuthorName(article.customAuthor);
+    const slugs = Array.from(
+      new Set(
+        [authorSlug(canonical), authorSlug(publicAuthorName(canonical))].filter(
+          Boolean
+        )
+      )
+    );
+    if (slugs.length > 0) {
+      try {
+        authorRecord = await prisma.authorProfile.findFirst({
+          where: { slug: { in: slugs } },
+          select: { bio: true, imageUrl: true },
+        });
+      } catch (err) {
+        console.error("Author profile lookup failed:", err);
+      }
+    }
+  }
+
   let translationArticles: {
     slug: string;
     language: string | null;
@@ -1206,6 +1308,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       ),
       latestArticles,
       authorStats,
+      authorRecord,
       bodyContent,
       partnerTests: {
         inline: isPartnerInlineTestActive(),

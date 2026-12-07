@@ -21,6 +21,7 @@ import {
   logArticleCreateError,
 } from "@/lib/createArticleError";
 import { listingSlugNotIn } from "@/lib/listingExclusions";
+import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import { canonicalAuthorName, stripForMeta } from "@/lib/seo";
 import { Prisma } from "@prisma/client";
 
@@ -139,6 +140,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           mediaItems: mediaItems || undefined,
           category, // ✅ Added Category
           customAuthor: byline,
+          ...guestAuthorWriteData(req.body),
           metaTitle: cleanMetaTitle,
           metaDescription: cleanMetaDescription,
           focusKeyword,

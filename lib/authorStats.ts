@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getCategoriesByDbValue } from "@/lib/categories";
-import { normalizedAuthorMatchKeys } from "@/lib/authorMatch";
+import { authorMatchCondition } from "@/lib/authorMatch";
 import { authorNameVariants } from "@/lib/seo";
 
 export interface AuthorPublicationStats {
@@ -22,15 +22,14 @@ export async function getAuthorPublicationStats(
   name: string,
   language: string | null | undefined
 ): Promise<AuthorPublicationStats | null> {
-  const variants = normalizedAuthorMatchKeys(authorNameVariants(name));
-  if (variants.length === 0) return null;
+  const where = authorMatchCondition(authorNameVariants(name));
+  if (!where) return null;
 
   const rows = await prisma.$queryRaw<CategoryCountRow[]>(
     Prisma.sql`
       SELECT category, COUNT(*)::int AS count
       FROM "Article"
-      WHERE lower(btrim(regexp_replace(coalesce("customAuthor", ''), '[[:space:]]+', ' ', 'g')))
-        IN (${Prisma.join(variants)})
+      WHERE ${where}
       GROUP BY category
     `
   );

@@ -74,6 +74,12 @@ model Article {
   reportingBasis    String?
   language          String   @default("en")
   customAuthor      String?
+  /// "guest" when the publishing pipeline marks a contributor. "staff" keeps the staff byline.
+  authorType        String?
+  /// Explicit guest job title. Display and schema prefer this over a parsed byline.
+  authorJobTitle    String?
+  /// Explicit guest organisation. Not an employer of Dalimss News.
+  authorOrganization String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @default(now()) @updatedAt
   authorId          String?

@@ -16,7 +16,12 @@ import {
   isNewsroomByline,
 } from "@/lib/seo";
 import { normalizeArticleSources } from "@/lib/articleSources";
-import { authorSameAsUrls, type AuthorBoxProfile } from "@/lib/authorBoxes";
+import { type AuthorBoxProfile } from "@/lib/authorBoxes";
+import {
+  buildArticleAuthorNode,
+  isGuestAuthor,
+  resolveGuestIdentity,
+} from "@/lib/guestAuthor";
 import { decodeEntities } from "@/lib/decodeEntities";
 import { normalizeImageCaption } from "@/lib/imageCaption";
 import { articlePath } from "@/lib/publicPaths";
@@ -33,9 +38,13 @@ interface ArticleJsonLdProps {
     publishedAt?: string | null;
     updatedAt?: string | null;
     customAuthor?: string | null;
+    authorType?: string | null;
+    authorJobTitle?: string | null;
+    authorOrganization?: string | null;
     category?: string | null;
     sourceUrl?: string | null;
     sourceUrls?: unknown;
+    reportingBasis?: string | null;
     metaTitle?: string | null;
     metaDescription?: string | null;
     tags?: string | null;
@@ -44,6 +53,8 @@ interface ArticleJsonLdProps {
   };
   authorUrl?: string;
   authorProfile?: AuthorBoxProfile | null;
+  /** Headshot for a guest, when the author record has one. */
+  authorImage?: string | null;
   description?: string;
   /** Resolved display headline (e.g. stale relative-day title). */
   headline?: string;
@@ -53,6 +64,7 @@ export function ArticleJsonLd({
   article,
   authorUrl,
   authorProfile,
+  authorImage,
   description: descriptionOverride,
   headline: headlineOverride,
 }: ArticleJsonLdProps) {
@@ -81,7 +93,33 @@ export function ArticleJsonLd({
       publishedAt: article.publishedAt ?? article.createdAt,
     }
   );
-  const profileSameAs = authorSameAsUrls(authorProfile);
+  const sourcesText = [
+    article.reportingBasis,
+    ...sources.map((source) => source.label),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const guest =
+    !newsroomByline &&
+    isGuestAuthor({
+      customAuthor: authorName,
+      authorType: article.authorType,
+      category: article.category,
+      tags: article.tags,
+      reportingBasis: article.reportingBasis,
+      sourcesText,
+      curatedGuest: Boolean(authorProfile?.guest),
+      curatedStaff: Boolean(authorProfile && !authorProfile.guest),
+    });
+  const identity = resolveGuestIdentity({
+    customAuthor: authorName,
+    jobTitle: guest
+      ? article.authorJobTitle || authorProfile?.jobTitle
+      : undefined,
+    organizationName: guest
+      ? article.authorOrganization || authorProfile?.organizationName
+      : undefined,
+  });
   // Article rows do not store pixel size. 1200×675 matches the Open Graph
   // image dimensions already declared on article pages.
   const image = !imageUrl
@@ -139,47 +177,15 @@ export function ArticleJsonLd({
         : citations.length > 1
         ? citations
         : undefined,
-    author: authorProfile?.guest && authorProfile.contributors?.length
-      ? authorProfile.contributors.map((person) => ({
-          "@type": "Person",
-          name: person.name,
-          url: authorUrl || `${SITE_URL}/authors`,
-          jobTitle: person.jobTitle,
-          // Guests are affiliated with their own institution, not Dalimss News.
-          affiliation: {
-            "@type": "Organization",
-            name: person.organizationName,
-          },
-        }))
-      : {
-      "@type": "Person",
-      name: authorName,
-      url: authorUrl || `${SITE_URL}/authors`,
-      ...(authorProfile && !newsroomByline
-        ? {
-            "@type": "Person",
-            ...(authorProfile.alternateName &&
-            authorProfile.alternateName.length > 0
-              ? { alternateName: authorProfile.alternateName }
-              : {}),
-            jobTitle: authorProfile.jobTitle,
-            ...(authorProfile.photoUrl
-              ? { image: absoluteImageUrl(authorProfile.photoUrl) }
-              : {}),
-            // A guest stays a Person. Do not name Dalimss News as their employer.
-            ...(authorProfile.guest &&
-            authorProfile.organizationName.trim() === SITE_NAME
-              ? {}
-              : {
-                  worksFor: {
-                    "@type": "Organization",
-                    name: authorProfile.organizationName,
-                  },
-                }),
-            ...(profileSameAs.length > 0 ? { sameAs: profileSameAs } : {}),
-          }
-        : {}),
-    },
+    author: buildArticleAuthorNode({
+      authorName,
+      authorUrl,
+      authorProfile,
+      newsroomByline,
+      guest,
+      identity,
+      imageUrl: authorImage,
+    }),
     isPartOf: {
       "@id": WEBSITE_ID,
     },

@@ -3,6 +3,7 @@ import { readTimeMinutes } from "@/lib/readTime";
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/lib/prisma";
 import { normalizeArticleSources } from "@/lib/articleSources";
+import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import {
   canonicalAuthorName,
   stripForMeta,
@@ -144,6 +145,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         mediaUrl: image_url,
         mediaType: mediaType,
         customAuthor: byline,
+        // Guest contributors: authorType "guest", or guest: true.
+        // Optional jobTitle and organization override a "Name, Title, Org" byline.
+        ...guestAuthorWriteData(req.body),
         metaTitle: stripForMeta(title, 110),
         metaDescription: cleanSummary,
         imageAltText: stripForMeta(image_alt_text || "", 200),
