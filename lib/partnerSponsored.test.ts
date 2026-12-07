@@ -32,6 +32,7 @@ import {
   secondsUntilFestivalCtaExpiry,
   sponsoredEndPlacement,
   upcomingVratForStory,
+  isVaikunthaEkadashiStory,
 } from "./partnerRashifal";
 import {
   PartnerEndCard,
@@ -1046,6 +1047,7 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
         "kaal_bhairav_2026",
         "utpanna_ekadashi_2026",
         "vivah_panchami_2026",
+        "vaikuntha_ekadashi_2026",
         "mokshada_ekadashi_2026",
         "mgpurnima_2026",
         "margashirsha_month_2026",
@@ -1078,6 +1080,7 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
     expectGuide("somvar_vrat_nov_2026", "/somvar-vrat/");
     expectGuide("guruvar_vrat_nov_2026", "/guruvar-vrat/");
     expectGuide("vivah_panchami_2026", "/vivah-panchami-2026/", "2026-12-01");
+    expectGuide("vaikuntha_ekadashi_2026", "/vaikuntha-ekadashi-2026/");
     expectGuide("mokshada_ekadashi_2026", "/mokshada-ekadashi-2026/", "2026-12-10");
     assert.equal(UPCOMING_VRAT_CTAS.find((c) => c.id === "jagaddhatri_2026")!.untilIst, "2026-11-18");
     assert.equal(UPCOMING_VRAT_CTAS.find((c) => c.id === "karthigai_deepam_2026")!.untilIst, "2026-11-24");
@@ -1095,6 +1098,11 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
     assert.equal(UPCOMING_VRAT_CTAS.find((c) => c.id === "vivah_panchami_2026")!.text.hi.endCard, "विवाह पंचमी 2026 गाइड");
     assert.equal(UPCOMING_VRAT_CTAS.find((c) => c.id === "mokshada_ekadashi_2026")!.text.en.endCard, "Mokshada Ekadashi and Gita Jayanti 2026 guide");
     assert.equal(UPCOMING_VRAT_CTAS.find((c) => c.id === "mokshada_ekadashi_2026")!.text.hi.endCard, "मोक्षदा एकादशी और गीता जयंती 2026 गाइड");
+    const vaikuntha = UPCOMING_VRAT_CTAS.find((c) => c.id === "vaikuntha_ekadashi_2026")!;
+    assert.equal(vaikuntha.untilIst, "2026-12-20");
+    assert.equal(vaikuntha.text.en.sidebarTitle, "Vaikuntha Ekadashi 2026");
+    assert.equal(vaikuntha.text.hi.sidebarTitle, "वैकुंठ एकादशी 2026");
+    assert.equal(vaikuntha.text.hi.endCard, "वैकुंठ एकादशी 2026 गाइड");
   });
 
   it("shows each guide only on a matching story inside its IST window", () => {
@@ -1240,6 +1248,63 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
     assert.equal(upcomingVratForStory(GITA, DEC9_LAST)?.id, "mgpurnima_2026");
   });
 
+  it("gives Vaikuntha Ekadashi its guide through 20 Dec IST, then the open rotation", () => {
+    const story = {
+      slug: "vaikuntha-ekadashi-20-december-2026-ttd-edip-tickets",
+      title: "Vaikuntha Ekadashi 2026: TTD e-DIP tickets",
+      category: "Lifestyle",
+    };
+    const phrases = [
+      story,
+      { title: "Vaikuntha Ekadashi 2026", category: "Lifestyle" },
+      { slug: "vaikuntha-ekadashi-2026", category: "Lifestyle" },
+      { title: "Vaikunta Ekadasi", category: "Lifestyle" },
+      { title: "Vaikuntha Dwara opens", category: "Lifestyle" },
+      { title: "Vaikunta Dwara", category: "Lifestyle" },
+      { title: "Mukkoti Ekadashi", category: "Lifestyle" },
+      { title: "वैकुंठ एकादशी 2026", category: "Lifestyle" },
+    ];
+    for (const item of phrases) {
+      assert.equal(isVaikunthaEkadashiStory(item), true, JSON.stringify(item));
+      assert.equal(isPartnerEligibleStory(item), true, JSON.stringify(item));
+      assert.equal(upcomingVratForStory(item, DEC15_NOON)?.id, "vaikuntha_ekadashi_2026", JSON.stringify(item));
+      assert.equal(upcomingVratForStory(item, DEC20_LAST)?.path, "/vaikuntha-ekadashi-2026/");
+      assert.equal(upcomingVratForStory(item, DEC20_LAST)?.campaign, "vaikuntha_ekadashi_2026");
+      assert.notEqual(upcomingVratForStory(item, DEC21)?.id, "vaikuntha_ekadashi_2026", JSON.stringify(item));
+    }
+    assert.equal(upcomingVratForStory(story, DEC15_NOON)?.id, "vaikuntha_ekadashi_2026");
+    assert.notEqual(upcomingVratForStory(story, DEC15_NOON)?.id, "saphala_ekadashi_2027");
+    assert.notEqual(upcomingVratForStory(story, DEC15_NOON)?.id, "mokshada_ekadashi_2026");
+    assert.equal(upcomingVratForStory(story, DEC21)?.id, "saphala_ekadashi_2027");
+    assert.equal(upcomingVratForStory({ title: "Vaikuntha Ekadashi 2026", category: "Lifestyle" }, DEC21)?.id, "saphala_ekadashi_2027");
+    const both = {
+      slug: "vaikuntha-ekadashi-and-mokshada",
+      title: "Vaikuntha Ekadashi and Mokshada Ekadashi",
+      category: "Lifestyle",
+    };
+    assert.equal(upcomingVratForStory(both, DEC15_NOON)?.id, "vaikuntha_ekadashi_2026");
+    assert.notEqual(upcomingVratForStory(both, DEC15_NOON)?.id, "mokshada_ekadashi_2026");
+    assert.equal(isVaikunthaEkadashiStory({ title: "Vaikuntha" }), false);
+    assert.equal(isVaikunthaEkadashiStory({ title: "Vaikuntha Chaturdashi", slug: "vaikuntha-chaturdashi-2026" }), false);
+    const chaturdashi = {
+      slug: "vaikuntha-chaturdashi-2026",
+      title: "Vaikuntha Chaturdashi 2026",
+      category: "Lifestyle",
+    };
+    assert.notEqual(upcomingVratForStory(chaturdashi, DEC15_NOON)?.id, "vaikuntha_ekadashi_2026");
+    assert.notEqual(upcomingVratForStory(chaturdashi, DEC20_LAST)?.id, "vaikuntha_ekadashi_2026");
+    const hardNews = {
+      slug: "vaikuntha-ekadashi-police-probe",
+      title: "Vaikuntha Ekadashi police probe",
+      category: "Lifestyle",
+    };
+    assert.equal(isHardNewsStory(hardNews), true);
+    assert.equal(isPartnerEligibleStory(hardNews), false);
+    assert.equal(upcomingVratForStory(hardNews, DEC15_NOON), null);
+    assert.equal(upcomingVratForStory(hardNews, DEC20_LAST), null);
+    assert.equal(canShowSponsoredEndUnit(hardNews, { now: DEC15_NOON }), false);
+  });
+
   it("gives a sensitive matching story no partner unit", () => {
     const stories = [
       { slug: "jagaddhatri-stampede", title: "Jagaddhatri Puja stampede kills two", category: "Lifestyle" },
@@ -1266,6 +1331,7 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
       "guruvar_vrat_nov_2026",
       "vivah_panchami_2026",
       "mokshada_ekadashi_2026",
+      "vaikuntha_ekadashi_2026",
     ] as const) {
       const cta = UPCOMING_VRAT_CTAS.find((c) => c.id === id)!;
       const slug = `${id}-story`;

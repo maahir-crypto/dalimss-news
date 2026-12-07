@@ -5,7 +5,13 @@ import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { decodeEntities } from "@/lib/decodeEntities";
-import { listingPath, listingRelHrefs, withPageSuffix } from "@/lib/pagination";
+import { englishHubOlderStoriesCopy } from "@/lib/hubSeo";
+import {
+  hubPageShowsLeadRail,
+  listingPath,
+  listingRelHrefs,
+  withPageSuffix,
+} from "@/lib/pagination";
 import { articlePath } from "@/lib/publicPaths";
 import {
   HUB_BREADCRUMB_LIST_NAMES,
@@ -34,10 +40,11 @@ export default function TopicHubPage({
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
   const baseTitle =
     hub.seoTitle || `${hub.title} - Latest Verified Updates | ${SITE_NAME}`;
-  const pageTitle = withPageSuffix(baseTitle, page);
-  const description = withPageSuffix(hub.description, page);
+  const older = page > 1 ? englishHubOlderStoriesCopy(hub.title, page) : null;
+  const pageTitle = older ? older.title : withPageSuffix(baseTitle, page);
+  const description = older ? older.description : withPageSuffix(hub.description, page);
   const rel = listingRelHrefs(hub.canonicalPath, page, totalPages);
-  const heading = hub.h1 || hub.title;
+  const heading = older ? older.h1 : hub.h1 || hub.title;
   const heroArticle = articles[0];
   const ogImage = heroArticle
     ? absoluteImageUrl(heroArticle.mediaUrl)
@@ -158,7 +165,9 @@ export default function TopicHubPage({
           </p>
           <h1 className="text-3xl md:text-4xl font-bold font-serif text-gray-900">
             {heading}
-            {hub.titleHi && <span className="text-red-600"> | {hub.titleHi}</span>}
+            {!older && hub.titleHi && (
+              <span className="text-red-600"> | {hub.titleHi}</span>
+            )}
           </h1>
           <p className="text-gray-600 mt-3 max-w-3xl">{hub.intro || hub.description}</p>
           {hub.introLink ? (
@@ -183,7 +192,7 @@ export default function TopicHubPage({
           </p>
         </header>
 
-        {cityToday && cityToday.items.length > 0 ? (
+        {hubPageShowsLeadRail(page) && cityToday && cityToday.items.length > 0 ? (
           <section aria-labelledby="city-today-heading" className="mb-8">
             <h2
               id="city-today-heading"
@@ -215,7 +224,9 @@ export default function TopicHubPage({
           </section>
         ) : null}
 
-        <LatestStories stories={latestArticles} />
+        {hubPageShowsLeadRail(page) ? (
+          <LatestStories stories={latestArticles} />
+        ) : null}
 
         {articles.length === 0 ? (
           <section className="py-16 text-center">

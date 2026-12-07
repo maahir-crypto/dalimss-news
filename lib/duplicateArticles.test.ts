@@ -8,6 +8,7 @@ import {
   isDuplicateArticleCopy,
   isRepeatPost,
 } from "./duplicateArticles";
+import { excludedListingSlugs } from "./listingExclusions";
 
 {
   assert.equal(Object.keys(DUPLICATE_ARTICLE_CANONICALS).length, 9);
@@ -29,7 +30,7 @@ import {
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 45);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 49);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -283,6 +284,43 @@ import {
   assert.equal(duplicateCanonicalSlug(farmKeeper), farmKeeper);
   assert.equal(isDuplicateArticleCopy(farmKeeper), false);
   assert.equal(MERGED_ARTICLE_REDIRECTS[farmKeeper], undefined);
+  const sangamamCopy = "varanasi-sangamam-52-teachers-school-update-dec2-2026";
+  const sangamamKeeper = "varanasi-sangamam-52-teachers-three-cities-dec2-2026";
+  assert.equal(duplicateCanonicalSlug(sangamamCopy), sangamamKeeper);
+  assert.equal(duplicateCanonicalSlug(sangamamKeeper), sangamamKeeper);
+  assert.equal(isDuplicateArticleCopy(sangamamCopy), true);
+  assert.equal(isDuplicateArticleCopy(sangamamKeeper), false);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[sangamamCopy], sangamamKeeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[sangamamKeeper], undefined);
+  const mcgKeeper = "gurugram-mcg-joint-commissioner-postings-december6";
+  const mcgCopies = [
+    "gurugram-gmda-commissioner-mcg-transfer-order-december6",
+    "gurugram-mcg-joint-commissioners-behera-division-december6",
+  ];
+  assert.equal(mcgCopies.length, 2);
+  for (const copy of mcgCopies) {
+    assert.equal(duplicateCanonicalSlug(copy), mcgKeeper);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], mcgKeeper);
+  }
+  assert.equal(duplicateCanonicalSlug(mcgKeeper), mcgKeeper);
+  assert.equal(isDuplicateArticleCopy(mcgKeeper), false);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[mcgKeeper], undefined);
+  const registryCopy = "gurugram-three-tehsils-land-registry-probe-december4";
+  const registryKeeper = "gurugram-land-registry-acb-three-tehsils-december4";
+  assert.equal(duplicateCanonicalSlug(registryCopy), registryKeeper);
+  assert.equal(duplicateCanonicalSlug(registryKeeper), registryKeeper);
+  assert.equal(isDuplicateArticleCopy(registryCopy), true);
+  assert.equal(isDuplicateArticleCopy(registryKeeper), false);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[registryCopy], registryKeeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[registryKeeper], undefined);
+  const excluded = new Set(excludedListingSlugs());
+  for (const copy of [sangamamCopy, ...mcgCopies, registryCopy]) {
+    assert.equal(excluded.has(copy), true, copy);
+  }
+  for (const keeper of [sangamamKeeper, mcgKeeper, registryKeeper]) {
+    assert.equal(excluded.has(keeper), false, keeper);
+  }
 }
 
 {
@@ -381,6 +419,48 @@ loadRedirects()
     }
     assert.equal(
       redirects.some((item) => item.source === farmKeeperPath),
+      false
+    );
+    const sangamamCopy =
+      "/articles/varanasi-sangamam-52-teachers-school-update-dec2-2026";
+    const sangamamKeeper =
+      "/articles/varanasi-sangamam-52-teachers-three-cities-dec2-2026";
+    const sangamamRule = redirects.find((item) => item.source === sangamamCopy);
+    assert.ok(sangamamRule);
+    assert.equal(sangamamRule.destination, sangamamKeeper);
+    assert.equal(sangamamRule.permanent, true);
+    assert.equal(
+      redirects.some((item) => item.source === sangamamKeeper),
+      false
+    );
+    const mcgKeeperPath =
+      "/articles/gurugram-mcg-joint-commissioner-postings-december6";
+    const mcgCopyPaths = [
+      "/articles/gurugram-gmda-commissioner-mcg-transfer-order-december6",
+      "/articles/gurugram-mcg-joint-commissioners-behera-division-december6",
+    ];
+    const mcgRules = redirects.filter((item) =>
+      mcgCopyPaths.includes(item.source)
+    );
+    assert.equal(mcgRules.length, 2);
+    for (const rule of mcgRules) {
+      assert.equal(rule.destination, mcgKeeperPath);
+      assert.equal(rule.permanent, true);
+    }
+    assert.equal(
+      redirects.some((item) => item.source === mcgKeeperPath),
+      false
+    );
+    const registryCopy =
+      "/articles/gurugram-three-tehsils-land-registry-probe-december4";
+    const registryKeeper =
+      "/articles/gurugram-land-registry-acb-three-tehsils-december4";
+    const registryRule = redirects.find((item) => item.source === registryCopy);
+    assert.ok(registryRule);
+    assert.equal(registryRule.destination, registryKeeper);
+    assert.equal(registryRule.permanent, true);
+    assert.equal(
+      redirects.some((item) => item.source === registryKeeper),
       false
     );
     console.log("duplicateArticles.test.ts ok");

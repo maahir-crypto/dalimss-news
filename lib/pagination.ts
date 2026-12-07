@@ -15,8 +15,6 @@ export const CATEGORY_ARCHIVE_PAGE_SIZE = 20;
  */
 export const TOPIC_HUB_PAGE_SIZE = 30;
 
-const PAGE_DASH = "\u2013";
-
 /** Missing page is page 1. Any other value must be a positive integer. */
 export function parsePageParam(
   value: string | string[] | undefined
@@ -39,11 +37,16 @@ export function listingCanonicalUrl(pathname: string, page: number): string {
 
 /**
  * Document title and meta description for page N.
- * Page 1 is unchanged. Later pages end with "– Page N" (en dash).
+ * Page 1 is unchanged. Later pages end with " | Page N".
  */
 export function withPageSuffix(text: string, page: number): string {
   if (!Number.isInteger(page) || page <= 1) return text;
-  return `${text} ${PAGE_DASH} Page ${page}`;
+  return `${text} | Page ${page}`;
+}
+
+/** Page 1 keeps the city today list and the latest rail. Later pages do not. */
+export function hubPageShowsLeadRail(page: number): boolean {
+  return page < 2;
 }
 
 export function listingTotalPages(totalCount: number, pageSize: number): number {

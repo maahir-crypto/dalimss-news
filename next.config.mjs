@@ -442,6 +442,35 @@ const nextConfig = {
           "/articles/varanasi-lanka-bhu-farmers-soil-crop-session-dec5-2026",
         permanent: true,
       },
+      // 7 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source:
+          "/articles/varanasi-sangamam-52-teachers-school-update-dec2-2026",
+        destination:
+          "/articles/varanasi-sangamam-52-teachers-three-cities-dec2-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-gmda-commissioner-mcg-transfer-order-december6",
+        destination:
+          "/articles/gurugram-mcg-joint-commissioner-postings-december6",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-mcg-joint-commissioners-behera-division-december6",
+        destination:
+          "/articles/gurugram-mcg-joint-commissioner-postings-december6",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-three-tehsils-land-registry-probe-december4",
+        destination:
+          "/articles/gurugram-land-registry-acb-three-tehsils-december4",
+        permanent: true,
+      },
     ];
   },
 

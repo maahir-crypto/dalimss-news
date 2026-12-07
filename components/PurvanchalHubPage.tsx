@@ -21,7 +21,11 @@ import {
 } from "@/lib/seo";
 import { decodeEntities } from "@/lib/decodeEntities";
 import HubUpdatedTime from "@/components/HubUpdatedTime";
-import { latestArticleIso, purvanchalHubCopy } from "@/lib/hubSeo";
+import {
+  latestArticleIso,
+  purvanchalHubCopy,
+  purvanchalOlderStoriesCopy,
+} from "@/lib/hubSeo";
 
 // The shared query requires Hindi and a Purvanchal category; districts also
 // match their slug prefix or English district name in tags. No FAQ schema.
@@ -29,13 +33,14 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
   const district = PURVANCHAL_DISTRICTS.find((item) => item.slug === districtSlug);
   const path = district ? `/purvanchal-news/${district.slug}` : "/purvanchal-news";
   const copy = purvanchalHubCopy(district);
-  const h1 = copy.h1;
-  const description = copy.metaDescription;
-  const baseTitle = copy.title;
+  const older = page > 1 ? purvanchalOlderStoriesCopy(district, page) : null;
+  const h1 = older ? older.h1 : copy.h1;
+  const description = older ? older.description : copy.metaDescription;
+  const baseTitle = older ? older.title : copy.title;
   const latestIso = page === 1 ? latestArticleIso(articles) : null;
   const canonicalPath = listingPath(path, page);
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
-  const pageTitle = page > 1 ? `${baseTitle}, पृष्ठ ${page}` : baseTitle;
+  const pageTitle = baseTitle;
   const alternates = hreflangLinks({ path: canonicalPath, language: "hi" });
 
   const collectionSchema = {

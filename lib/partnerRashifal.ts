@@ -2,9 +2,9 @@ import { getCategoriesByDbValue, pickBreadcrumbCategory } from "@/lib/categories
 
 // Decide whether a story gets the partner rashifal widget, and which sign to show.
 const EN_KEYWORDS =
-  /\b(rashifal|rashi|horoscopes?|jyotish|kundli|kundali|astrology|astrological|zodiac|panchang|muhurat|muhurta|vrat|vrats|puja|pooja|aarti|chalisa|karwa[\s-]?chauth|diwali|deepavali|deepawali|chhath|dhanteras|ekadashi|navratri|bhai[\s-]?dooj|govardhan|tulsi[\s-]?vivah|dev[\s-]?uthani|dev[\s-]?diwali|kartik[\s-]?purnima|purnima|amavasya|sankranti|makar[\s-]?sankranti|lohri|pongal|holi|janmashtami|maha[\s-]?shivratri|shivratri|ganesh[\s-]?chaturthi|durga[\s-]?puja|raksha[\s-]?bandhan|rakhi|dussehra|vijayadashami|ram[\s-]?navami|hanuman[\s-]?jayanti|akshaya[\s-]?tritiya|teej|hartalika|pitru[\s-]?paksha|shradh|shraddha|sawan|shravan|jagaddhatri|jagadhatri|karthigai|kartigai|tiruvannamalai[\s-]deepam|somvar[\s-]vrat|somwar[\s-]vrat|monday[\s-]fast|guruvar[\s-]vrat|brihaspativar[\s-]vrat|thursday[\s-]fast|vivah[\s-]panchami|ram[\s-]sita[\s-]vivah|sita[\s-]vivah|janakpur|mokshada|(?:gita|geeta)[\s-]jayanti|gita[\s-]discourses?|kurukshetra[\s-]gita)\b/i;
+  /\b(rashifal|rashi|horoscopes?|jyotish|kundli|kundali|astrology|astrological|zodiac|panchang|muhurat|muhurta|vrat|vrats|puja|pooja|aarti|chalisa|karwa[\s-]?chauth|diwali|deepavali|deepawali|chhath|dhanteras|ekadashi|navratri|bhai[\s-]?dooj|govardhan|tulsi[\s-]?vivah|dev[\s-]?uthani|dev[\s-]?diwali|kartik[\s-]?purnima|purnima|amavasya|sankranti|makar[\s-]?sankranti|lohri|pongal|holi|janmashtami|maha[\s-]?shivratri|shivratri|ganesh[\s-]?chaturthi|durga[\s-]?puja|raksha[\s-]?bandhan|rakhi|dussehra|vijayadashami|ram[\s-]?navami|hanuman[\s-]?jayanti|akshaya[\s-]?tritiya|teej|hartalika|pitru[\s-]?paksha|shradh|shraddha|sawan|shravan|jagaddhatri|jagadhatri|karthigai|kartigai|tiruvannamalai[\s-]deepam|somvar[\s-]vrat|somwar[\s-]vrat|monday[\s-]fast|guruvar[\s-]vrat|brihaspativar[\s-]vrat|thursday[\s-]fast|vivah[\s-]panchami|ram[\s-]sita[\s-]vivah|sita[\s-]vivah|janakpur|mokshada|(?:gita|geeta)[\s-]jayanti|gita[\s-]discourses?|kurukshetra[\s-]gita|vaikuntha[\s-]ekadashi|vaikunta[\s-]ekadasi|vaikuntha[\s-]dwara|vaikunta[\s-]dwara|mukkoti[\s-]ekadashi)\b/i;
 const HI_KEYWORDS =
-  /(राशिफल|राशि|ज्योतिष|कुंडली|कुण्डली|पंचांग|मुहूर्त|व्रत|पूजा|आरती|चालीसा|करवा\s?चौथ|दिवाली|दीपावली|छठ|धनतेरस|एकादशी|नवरात्रि|नवरात्र|भाई\s?दूज|गोवर्धन|तुलसी\s?विवाह|देव\s?दीपावली|देव\s?दिवाली|कार्तिक\s?पूर्णिमा|पूर्णिमा|अमावस्या|संक्रांति|लोहड़ी|होली|जन्माष्टमी|शिवरात्रि|गणेश\s?चतुर्थी|दुर्गा\s?पूजा|रक्षाबंधन|दशहरा|रामनवमी|हनुमान\s?जयंती|अक्षय\s?तृतीया|तीज|पितृ\s?पक्ष|श्राद्ध|सावन|जगद्धात्री|कार्तिगई|विवाह\s?पंचमी|राम\s?सीता\s?विवाह|सीता\s?विवाह|(?<![\u0900-\u097F])जनकपुर(?![\u0900-\u097F])|मोक्षदा|गीता\s?जयंती)/;
+  /(राशिफल|राशि|ज्योतिष|कुंडली|कुण्डली|पंचांग|मुहूर्त|व्रत|पूजा|आरती|चालीसा|करवा\s?चौथ|दिवाली|दीपावली|छठ|धनतेरस|एकादशी|नवरात्रि|नवरात्र|भाई\s?दूज|गोवर्धन|तुलसी\s?विवाह|देव\s?दीपावली|देव\s?दिवाली|कार्तिक\s?पूर्णिमा|पूर्णिमा|अमावस्या|संक्रांति|लोहड़ी|होली|जन्माष्टमी|शिवरात्रि|गणेश\s?चतुर्थी|दुर्गा\s?पूजा|रक्षाबंधन|दशहरा|रामनवमी|हनुमान\s?जयंती|अक्षय\s?तृतीया|तीज|पितृ\s?पक्ष|श्राद्ध|सावन|जगद्धात्री|कार्तिगई|विवाह\s?पंचमी|राम\s?सीता\s?विवाह|सीता\s?विवाह|(?<![\u0900-\u097F])जनकपुर(?![\u0900-\u097F])|मोक्षदा|गीता\s?जयंती|वैकुंठ\s?एकादशी)/;
 
 /** Story categories that are astrology / religion by definition. */
 const RELIGION_CATEGORY = /^(astrology|religion|spirituality|spiritual|dharm|dharma|festivals?|धर्म|ज्योतिष|अध्यात्म)$/i;
@@ -399,8 +399,9 @@ export function festivalPartnerHref(
 // is open. Later story-predicate guides then beat the general rotation when
 // the story matches. Otherwise the soonest open general guide is used.
 // Predicate guides stay in untilIst order, so the earlier last day wins when
-// two match: Vivah Panchami before Kharmas, Mokshada Ekadashi before Saphala,
-// Kharmas before Griha Pravesh. Guru Nanak Jayanti, Akshaya Navami and Griha
+// two match: Vivah Panchami before Kharmas, Vaikuntha Ekadashi before Mokshada
+// Ekadashi (same last day, earlier in this list), Mokshada Ekadashi before
+// Saphala, Kharmas before Griha Pravesh. Guru Nanak Jayanti, Akshaya Navami and Griha
 // Pravesh match only their own phrases. Kaal Bhairav does too, and alsoGeneral
 // keeps it in the general queue. A bare Bhairav is not a Kaal Bhairav match.
 // Bhishma Panchak, Dev Uthani Ekadashi, Margashirsha month and the December
@@ -450,6 +451,8 @@ export const VIVAH_PANCHAMI_UNTIL_IST = "2026-12-14";
 /** Inclusive first IST day. Other Ekadashi stories stay on Saphala outside this window. */
 export const MOKSHADA_EKADASHI_FROM_IST = "2026-12-10";
 export const MOKSHADA_EKADASHI_UNTIL_IST = "2026-12-20";
+/** Inclusive last IST day. Off at 00:00 IST 21 Dec. */
+export const VAIKUNTHA_EKADASHI_UNTIL_IST = "2026-12-20";
 /**
  * Inclusive IST days when Dev Deepawali replaces Pradosh on Varanasi and
  * festival stories. Off at 00:00 IST on 25 Nov. Tulsi and Vaikuntha are unchanged.
@@ -494,6 +497,7 @@ export type UpcomingVratId =
   | "sankashti_2026"
   | "mgpurnima_2026"
   | "vivah_panchami_2026"
+  | "vaikuntha_ekadashi_2026"
   | "mokshada_ekadashi_2026"
   | "margashirsha_month_2026"
   | "december_vrat_2026"
@@ -914,6 +918,29 @@ export const UPCOMING_VRAT_CTAS: readonly UpcomingVratCta[] = [
         sidebarTitle: "विवाह पंचमी 2026",
         sidebarBody: "विवाह पंचमी 2026 गाइड हमारी पार्टनर साइट पर देखें.",
         sidebarLink: "विवाह पंचमी 2026 गाइड",
+      },
+    },
+  },
+  {
+    // Same last day as Mokshada, listed first so a story that names Vaikuntha
+    // Ekadashi takes this guide through 20 Dec. Off at 00:00 IST 21 Dec.
+    id: "vaikuntha_ekadashi_2026",
+    path: "/vaikuntha-ekadashi-2026/",
+    campaign: "vaikuntha_ekadashi_2026",
+    untilIst: VAIKUNTHA_EKADASHI_UNTIL_IST,
+    appliesTo: isVaikunthaEkadashiStory,
+    text: {
+      en: {
+        endCard: "Vaikuntha Ekadashi 2026 guide",
+        sidebarTitle: "Vaikuntha Ekadashi 2026",
+        sidebarBody: "See the Vaikuntha Ekadashi 2026 guide on our partner site.",
+        sidebarLink: "Vaikuntha Ekadashi 2026 guide",
+      },
+      hi: {
+        endCard: "वैकुंठ एकादशी 2026 गाइड",
+        sidebarTitle: "वैकुंठ एकादशी 2026",
+        sidebarBody: "वैकुंठ एकादशी 2026 गाइड हमारी पार्टनर साइट पर देखें.",
+        sidebarLink: "वैकुंठ एकादशी 2026 गाइड",
       },
     },
   },
@@ -1416,7 +1443,8 @@ export function isAajKaPanchangStory(a: StoryFields): boolean {
  * puja-guide stories, plus Varanasi festival / ghat service guides.
  * Named guides add only their exact phrases: Jagaddhatri, Karthigai,
  * Tiruvannamalai Deepam, Monday fast, Thursday fast, Vivah Panchami,
- * Ram-Sita vivah, Janakpur, Mokshada, Gita Jayanti, Kaal Bhairav,
+ * Ram-Sita vivah, Janakpur, Mokshada, Gita Jayanti, Vaikuntha Ekadashi,
+ * Vaikunta Ekadasi, Vaikuntha Dwara, Vaikunta Dwara, Mukkoti Ekadashi, Kaal Bhairav,
  * Guru Nanak Jayanti, Akshaya Navami, Gopashtami, Griha Pravesh,
  * Bhishma Panchak, Dev Uthani, Prabodhini Ekadashi, Kartik snan,
  * Margashirsha month, and a December 2026 vrat or tyohar list.
@@ -1433,6 +1461,7 @@ export function isPartnerEligibleStory(a: StoryFields): boolean {
   if (EN_KEYWORDS.test(hay) || HI_KEYWORDS.test(hay)) return true;
   if (
     isKaalBhairavStory(a) ||
+    isVaikunthaEkadashiStory(a) ||
     isGuruNanakJayantiStory(a) ||
     isAkshayaNavamiStory(a) ||
     isGrihaPraveshStory(a) ||
@@ -1800,6 +1829,23 @@ export function isGrihaPraveshStory(a: StoryFields): boolean {
   );
 }
 
+/**
+ * Vaikuntha Ekadashi, Vaikunta Ekadasi, Vaikuntha Dwara, Vaikunta Dwara,
+ * or Mukkoti Ekadashi. A bare Vaikuntha does not match, so the Chaturdashi
+ * guide stays on its own rules.
+ */
+export function isVaikunthaEkadashiStory(a: StoryFields): boolean {
+  const hay = partnerHay(a);
+  return (
+    /\bvaikuntha[\s-]+ekadashi\b/i.test(hay) ||
+    /\bvaikunta[\s-]+ekadasi\b/i.test(hay) ||
+    /\bvaikuntha[\s-]+dwara\b/i.test(hay) ||
+    /\bvaikunta[\s-]+dwara\b/i.test(hay) ||
+    /\bmukkoti[\s-]+ekadashi\b/i.test(hay) ||
+    /वैकुंठ\s?एकादशी/.test(hay)
+  );
+}
+
 /** Mokshada, Gita Jayanti, a Gita discourse, or Kurukshetra Gita. */
 export function isMokshadaEkadashiStory(a: StoryFields): boolean {
   const hay = partnerHay(a);
@@ -1828,7 +1874,8 @@ function hasPriorityVratTheme(a: StoryFields): boolean {
     isGuruvarVratStory(a) ||
     isKaalBhairavStory(a) ||
     isVivahPanchamiStory(a) ||
-    isMokshadaEkadashiStory(a)
+    isMokshadaEkadashiStory(a) ||
+    isVaikunthaEkadashiStory(a)
   ) {
     return true;
   }
