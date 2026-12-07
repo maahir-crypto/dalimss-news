@@ -180,7 +180,6 @@ import {
 } from "@/lib/partnerRashifal";
 import {
   SITE_URL,
-  absoluteImageUrl,
   stripForMeta,
   authorSlug,
   ARTICLE_SLUG_REDIRECTS,
@@ -196,6 +195,13 @@ import {
   trimTitleAtWordBoundary,
 } from "@/lib/seo";
 import { articleBreadcrumbCategory, getCategoriesByDbValue } from "@/lib/categories";
+import {
+  DNE_NAME,
+  articleShareImage,
+  educationDocumentTitle,
+  educationKickerLabel,
+  isEducationPrimaryArticle,
+} from "@/lib/educationBrand";
 import { isDealArticle } from "@/lib/dealArticles";
 import { priceHubLinkForArticle, priceHubIdFor } from "@/lib/priceHubs";
 import { applyRelatedArticleLinks } from "@/lib/relatedArticles";
@@ -213,6 +219,7 @@ import { hreflangLinks, translationCandidateSlugs } from "@/lib/hreflang";
 import { resolveStaleRelativeTitle } from "@/lib/staleRelativeTitle";
 import Image from "next/image";
 import ArticleLeadImage from "@/components/ArticleLeadImage";
+import { EducationBrandBand } from "@/components/EducationBrandBand";
 import { isOptimizableImageSrc } from "@/lib/optimizableImage";
 
 const ArticlePage: React.FC<Props> = ({
@@ -264,14 +271,20 @@ const ArticlePage: React.FC<Props> = ({
       })
     : "";
 
-  // OG image
-  const ogImageUrl = absoluteImageUrl(article.mediaUrl);
-
   const categories = getCategoriesByDbValue(article.category);
   const breadcrumbCategory = articleBreadcrumbCategory(
     article.category,
     article.slug
   );
+  const isEducationArticle = isEducationPrimaryArticle(
+    article.category,
+    article.slug
+  );
+  const shareImage = articleShareImage({
+    mediaUrl: article.mediaUrl,
+    category: article.category,
+    slug: article.slug,
+  });
   const moreCityNews = cityHubLink;
   const isOpinion = categories.some((category) => category.slug === "opinion");
   const sources = normalizeArticleSources(article.sourceUrls);
@@ -334,9 +347,11 @@ const ArticlePage: React.FC<Props> = ({
     ? stripForMeta(plainTitle, 110)
     : stripForMeta(rawMetaTitle || plainTitle, 110);
   // Only the document title is shortened. H1, og:title, and the headline stay full.
-  const documentTitle = trimTitleAtWordBoundary(
-    rawMetaTitle ? seoTitle : `${plainTitle} | Dalimss News`
-  );
+  const documentTitle = isEducationArticle
+    ? educationDocumentTitle(rawMetaTitle ? seoTitle : plainTitle)
+    : trimTitleAtWordBoundary(
+        rawMetaTitle ? seoTitle : `${plainTitle} | Dalimss News`
+      );
   const readMinutes = article.content
     ? readTimeMinutes(article.content)
     : article.readTimeInMinutes;
@@ -434,6 +449,8 @@ const ArticlePage: React.FC<Props> = ({
   });
 
   return (
+    <>
+      {isEducationArticle ? <EducationBrandBand /> : null}
       <article
       className="relative mx-auto max-w-3xl px-6 py-8 text-gray-900"
       lang={article.language === "hi" ? "hi" : "en"}
@@ -458,11 +475,11 @@ const ArticlePage: React.FC<Props> = ({
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={ogImageUrl} />
-        <meta property="og:image:secure_url" content={ogImageUrl} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content={plainAlt} />
+        <meta property="og:image" content={shareImage.url} />
+        <meta property="og:image:secure_url" content={shareImage.url} />
+        <meta property="og:image:width" content={String(shareImage.width)} />
+        <meta property="og:image:height" content={String(shareImage.height)} />
+        <meta property="og:image:alt" content={shareImage.fallback ? DNE_NAME : plainAlt} />
         <meta property="og:locale" content={article.language === "hi" ? "hi_IN" : "en_IN"} />
         
         {/* Article specific Meta tags */}
@@ -479,7 +496,7 @@ const ArticlePage: React.FC<Props> = ({
         <meta name="twitter:site" content="@dalimss_news" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />
-        <meta name="twitter:image" content={ogImageUrl} />
+        <meta name="twitter:image" content={shareImage.url} />
       </Head>
 
       {/* JSON-LD Structured Data */}
@@ -496,13 +513,15 @@ const ArticlePage: React.FC<Props> = ({
       <Breadcrumbs
         homeLabel={isHindi ? "होम" : "Home"}
         navLabel={isHindi ? "नेविगेशन पथ" : "Breadcrumb"}
+        listName={
+          breadcrumbCategory?.slug === "education"
+            ? "Dalimss News Education breadcrumb"
+            : undefined
+        }
         items={[
           ...(breadcrumbCategory
             ? [{
-                name:
-                  isHindi && breadcrumbCategory.nameHi
-                    ? breadcrumbCategory.nameHi
-                    : breadcrumbCategory.name,
+                name: educationKickerLabel(breadcrumbCategory, isHindi),
                 href: sectionPath(breadcrumbCategory.slug),
               }]
             : []),
@@ -553,7 +572,7 @@ const ArticlePage: React.FC<Props> = ({
                 href={sectionPath(category.slug)}
                 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-red-700 hover:text-red-800"
               >
-                {isHindi && category.nameHi ? category.nameHi : category.name}
+                {educationKickerLabel(category, isHindi)}
               </a>
             ))}
           </div>
@@ -1059,6 +1078,7 @@ const ArticlePage: React.FC<Props> = ({
         }
       />
     </article>
+    </>
   );
 };
 

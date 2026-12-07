@@ -8,11 +8,15 @@ import {
   SITE_NAME,
   ORGANIZATION_ID,
   WEBSITE_ID,
-  absoluteImageUrl,
   toISOWithTZ,
   stripForMeta,
   articleMetaDescription,
 } from "@/lib/seo";
+import {
+  articleShareImage,
+  dalimssNewsEducationOrganization,
+  educationSourceOrganization,
+} from "@/lib/educationBrand";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { type AuthorBoxProfile } from "@/lib/authorBoxes";
 import { articleAuthorView } from "@/lib/guestAuthor";
@@ -63,7 +67,16 @@ export function ArticleJsonLd({
   headline: headlineOverride,
 }: ArticleJsonLdProps) {
   const url = `${SITE_URL}${articlePath(article.slug)}`;
-  const imageUrl = absoluteImageUrl(article.mediaUrl);
+  const share = articleShareImage({
+    mediaUrl: article.mediaUrl,
+    category: article.category,
+    slug: article.slug,
+  });
+  const imageUrl = share.url;
+  const educationSource = educationSourceOrganization(
+    article.category,
+    article.slug
+  );
   const sources = normalizeArticleSources(article.sourceUrls);
   const citations = [
     ...sources.map((source) => source.url),
@@ -102,17 +115,17 @@ export function ArticleJsonLd({
     imageUrl: authorImage || authorProfile?.photoUrl,
     bio: authorProfile?.bio,
   });
-  // Article rows do not store pixel size. 1200×675 matches the Open Graph
-  // image dimensions already declared on article pages.
+  // Story art is declared at the Open Graph size. Education stories with no
+  // image use the section share card instead of the site logo.
   const image = !imageUrl
     ? []
-    : displayCaption.ai
+    : displayCaption.ai && !share.fallback
       ? [
           {
             "@type": "ImageObject",
             url: imageUrl,
-            width: 1200,
-            height: 675,
+            width: share.width,
+            height: share.height,
             caption: displayCaption.text,
             description: "AI-generated illustration for Dalimss News.",
             creditText: "AI-generated illustration for Dalimss News",
@@ -127,8 +140,8 @@ export function ArticleJsonLd({
           {
             "@type": "ImageObject",
             url: imageUrl,
-            width: 1200,
-            height: 675,
+            width: share.width,
+            height: share.height,
           },
         ];
 
@@ -174,14 +187,28 @@ export function ArticleJsonLd({
         height: 512,
       },
     },
+    ...(educationSource ? { sourceOrganization: educationSource } : {}),
   };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-      }}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      {educationSource ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(dalimssNewsEducationOrganization()).replace(
+              /</g,
+              "\\u003c"
+            ),
+          }}
+        />
+      ) : null}
+    </>
   );
 }

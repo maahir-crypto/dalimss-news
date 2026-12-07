@@ -1,8 +1,10 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { EducationBrandBand } from "@/components/EducationBrandBand";
 import { ReactNode, useEffect, useState } from "react";
 import Script from "next/script";
 import { useRouter } from "next/router";
+import { isEducationHubPath } from "@/lib/educationBrand";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 interface LayoutProps {
@@ -42,8 +44,12 @@ function isNoAdsPath(pathname: string): boolean {
 }
 
 const Layout = ({ children }: LayoutProps) => {
-  const { pathname } = useRouter();
+  const { pathname, asPath } = useRouter();
   const showAds = !isNoAdsPath(pathname);
+  const showEducationBand =
+    pathname !== "/404" &&
+    pathname !== "/_error" &&
+    isEducationHubPath(asPath);
   // Load the AdSense script only on the real site, never on preview,
   // vercel.app or proxied copies, so stray traffic is not counted.
   const [onProdHost, setOnProdHost] = useState(false);
@@ -86,6 +92,7 @@ const Layout = ({ children }: LayoutProps) => {
         Skip to main content
       </a>
       <Nav />
+      {showEducationBand ? <EducationBrandBand /> : null}
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>
