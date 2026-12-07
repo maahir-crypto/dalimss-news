@@ -9,6 +9,7 @@ import {
   listingPath,
   listingRelHrefs,
   listingTotalPages,
+  hubPageShowsLeadRail,
   listingWindow,
   parsePageParam,
   slicePage,
@@ -118,15 +119,19 @@ function ids(page: number, pageSize: number): number[] {
   assert.equal(withPageSuffix(techDescription, 1), techDescription);
   assert.equal(
     withPageSuffix(techTitle, 2),
-    `${techTitle} \u2013 Page 2`
+    `${techTitle} | Page 2`
   );
   assert.equal(
     withPageSuffix(techDescription, 2),
-    `${techDescription} \u2013 Page 2`
+    `${techDescription} | Page 2`
   );
-  assert.equal(withPageSuffix("Gurugram News", 4).endsWith("\u2013 Page 4"), true);
+  assert.equal(withPageSuffix("Gurugram News", 4).endsWith("| Page 4"), true);
+  assert.equal(withPageSuffix("Gurugram News", 4).includes("\u2013"), false);
   assert.equal(withPageSuffix("Gurugram News", 4).includes(" - Page"), false);
   assert.equal(withPageSuffix(techTitle, 2).includes("Page 1"), false);
+  assert.equal(hubPageShowsLeadRail(1), true);
+  assert.equal(hubPageShowsLeadRail(2), false);
+  assert.equal(hubPageShowsLeadRail(4), false);
 }
 
 {

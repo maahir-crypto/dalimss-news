@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { hubUpdatedLabel, latestArticleIso, purvanchalHubCopy } from "./hubSeo";
+import { readFileSync } from "node:fs";
+import { PURVANCHAL_DISTRICTS } from "./purvanchal";
+import { TOPIC_HUBS } from "./topicHubs";
+import { hubPageShowsLeadRail } from "./pagination";
+import {
+  englishHubOlderStoriesCopy,
+  hubUpdatedLabel,
+  latestArticleIso,
+  purvanchalHubCopy,
+  purvanchalOlderStoriesCopy,
+} from "./hubSeo";
 
 assert.equal(latestArticleIso([]), null);
 assert.equal(latestArticleIso([{ createdAt: null }, { createdAt: "bad" }]), null);
@@ -28,4 +38,92 @@ assert.ok(hub.title.includes("पूर्वी उत्तर प्रदे
 assert.ok(hub.metaDescription.includes("Eastern UP"));
 assert.ok(district.title.startsWith("गोरखपुर समाचार"));
 assert.ok(district.metaDescription.includes("Gorakhpur news in Hindi"));
+
+assert.equal(hubPageShowsLeadRail(1), true);
+assert.equal(hubPageShowsLeadRail(2), false);
+const gurugram = englishHubOlderStoriesCopy(TOPIC_HUBS.gurugram.title, 2);
+assert.equal(gurugram.h1, "Gurugram news: older stories, page 2");
+assert.equal(
+  gurugram.title,
+  "Gurugram News: Older Stories, Page 2 | Dalimss News"
+);
+assert.equal(
+  gurugram.description,
+  "This page lists older Gurugram stories, page 2."
+);
+assert.equal(
+  TOPIC_HUBS.gurugram.h1,
+  "Gurugram News Today: Latest Gurgaon News"
+);
+assert.equal(
+  TOPIC_HUBS.gurugram.seoTitle,
+  "Gurugram News Today: Latest Gurgaon News | Dalimss News"
+);
+assert.equal(
+  TOPIC_HUBS.gurugram.description,
+  "Latest Gurugram (Gurgaon) news today from Dalimss News: verified civic, traffic, real estate, corporate, neighbourhood and Haryana reporting."
+);
+const varanasi = englishHubOlderStoriesCopy(TOPIC_HUBS.varanasi.title, 3);
+assert.equal(varanasi.h1, "Varanasi news: older stories, page 3");
+assert.equal(
+  varanasi.title,
+  "Varanasi News: Older Stories, Page 3 | Dalimss News"
+);
+assert.equal(
+  varanasi.description,
+  "This page lists older Varanasi stories, page 3."
+);
+assert.equal(
+  TOPIC_HUBS.varanasi.h1,
+  "Varanasi News Today: Latest Banaras News"
+);
+for (const topic of Object.values(TOPIC_HUBS)) {
+  const copy = englishHubOlderStoriesCopy(topic.title, 2);
+  const blob = `${copy.h1}\n${copy.title}\n${copy.description}`;
+  assert.equal(/\b(today|latest)\b/i.test(blob), false, topic.slug);
+  assert.equal(/[\u2013\u2014]/.test(blob), false, topic.slug);
+  assert.match(copy.h1, /older stories, page 2$/);
+  assert.match(copy.title, /\| Dalimss News$/);
+  assert.match(copy.description, /lists older .+ stories, page 2/);
+}
+const olderIndex = purvanchalOlderStoriesCopy(undefined, 2);
+assert.equal(hub.h1, "पूर्वांचल समाचार: पूर्वी उत्तर प्रदेश की आज की ताजा खबरें");
+assert.equal(olderIndex.h1, "पूर्वांचल समाचार: पुरानी खबरें, पृष्ठ 2");
+assert.equal(
+  olderIndex.title,
+  "पूर्वांचल समाचार: पुरानी खबरें, पृष्ठ 2 | Dalimss News"
+);
+assert.equal(
+  olderIndex.description,
+  "पूर्वांचल की पुरानी खबरों की सूची, पृष्ठ 2."
+);
+assert.equal(/ताजा|आज|today|latest/i.test(`${olderIndex.h1}\n${olderIndex.title}\n${olderIndex.description}`), false);
+const gorakhpur = PURVANCHAL_DISTRICTS.find((item) => item.slug === "gorakhpur");
+assert.ok(gorakhpur);
+const olderDistrict = purvanchalOlderStoriesCopy(gorakhpur, 4);
+assert.equal(district.h1, "गोरखपुर समाचार: आज की ताजा खबरें");
+assert.equal(olderDistrict.h1, "गोरखपुर समाचार: पुरानी खबरें, पृष्ठ 4");
+assert.equal(
+  olderDistrict.title,
+  "गोरखपुर समाचार: पुरानी खबरें, पृष्ठ 4 | Dalimss News"
+);
+assert.equal(
+  olderDistrict.description,
+  "गोरखपुर की पुरानी खबरों की सूची, पृष्ठ 4."
+);
+assert.equal(/ताजा|आज/.test(`${olderDistrict.h1}\n${olderDistrict.description}`), false);
+const topicPage = readFileSync(
+  new URL("../components/TopicHubPage.tsx", import.meta.url),
+  "utf8"
+);
+const purvanchalPage = readFileSync(
+  new URL("../components/PurvanchalHubPage.tsx", import.meta.url),
+  "utf8"
+);
+assert.match(topicPage, /hubPageShowsLeadRail\(page\) && cityToday/);
+assert.match(topicPage, /hubPageShowsLeadRail\(page\) \? \([\s\S]*<LatestStories/);
+assert.match(topicPage, /englishHubOlderStoriesCopy\(hub\.title, page\)/);
+assert.match(topicPage, /hub\.seoTitle \|\|/);
+assert.match(purvanchalPage, /purvanchalOlderStoriesCopy\(district, page\)/);
+assert.match(purvanchalPage, /rel="canonical"/);
 console.log("hubSeo.test.ts ok");

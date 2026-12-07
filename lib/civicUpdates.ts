@@ -118,6 +118,8 @@ export const CIVIC_UPDATE_GROUPS: readonly CivicGroupDefinition[] = [
       "water",
       "supply",
       "sewer",
+      "sewage",
+      "drain",
       "nagar nigam",
       "VDA",
       "corridor",

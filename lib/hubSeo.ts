@@ -50,3 +50,34 @@ export function purvanchalHubCopy(district?: District) {
       "पूर्वांचल समाचार और पूर्वी उत्तर प्रदेश न्यूज़: गोरखपुर, आजमगढ़, जौनपुर, गाजीपुर, बलिया, मऊ समेत 16 जिलों की ताजा खबरें हिंदी में। Purvanchal and Eastern UP news in Hindi.",
   };
 }
+
+function hubPlaceName(title: string): string {
+  return title.replace(/\s+News$/i, "").trim();
+}
+
+/** Title, H1 and meta description for an English topic hub on page N >= 2. */
+export function englishHubOlderStoriesCopy(
+  title: string,
+  page: number
+): { h1: string; title: string; description: string } {
+  const name = hubPlaceName(title);
+  return {
+    h1: `${name} news: older stories, page ${page}`,
+    title: `${name} News: Older Stories, Page ${page} | Dalimss News`,
+    description: `This page lists older ${name} stories, page ${page}.`,
+  };
+}
+
+/** Title, H1 and meta description for a Hindi Purvanchal hub on page N >= 2. */
+export function purvanchalOlderStoriesCopy(
+  district: { nameHi: string } | undefined,
+  page: number
+): { h1: string; title: string; description: string } {
+  const name = district?.nameHi || "पूर्वांचल";
+  const h1 = `${name} समाचार: पुरानी खबरें, पृष्ठ ${page}`;
+  return {
+    h1,
+    title: `${h1} | Dalimss News`,
+    description: `${name} की पुरानी खबरों की सूची, पृष्ठ ${page}.`,
+  };
+}

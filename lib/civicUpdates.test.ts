@@ -220,6 +220,22 @@ function labelsOf(stories: CivicStorySource[]) {
     })?.id,
     undefined
   );
+  assert.equal(
+    civicGroupForStory({
+      slug: "varanasi-varuna-drains-mayor-18-month-sewage-target",
+    })?.id,
+    "utilities"
+  );
+  assert.equal(
+    civicGroupForStory({ title: "Sewage overflow beside the lane" })?.id,
+    "utilities"
+  );
+  assert.equal(civicGroupForStory({ title: "Open drains in the ward" })?.id, "utilities");
+  assert.equal(
+    civicGroupForStory({ title: "The tank drained overnight" })?.id,
+    "utilities"
+  );
+  assert.equal(civicGroupForStory({ title: "Ward drainage plan" })?.id, undefined);
 }
 
 {
