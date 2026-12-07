@@ -7,6 +7,7 @@ import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { createUniqueArticleSlug } from "@/lib/articleSlugs";
 import { normalizeArticleSources } from "@/lib/articleSources";
+import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import { canonicalAuthorName, stripForMeta } from "@/lib/seo";
 import { Prisma } from "@prisma/client";
 
@@ -124,6 +125,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         mediaType,
         mediaItems: mediaItems || undefined,
         customAuthor: byline,
+        ...guestAuthorWriteData(req.body),
         category: category || undefined,
         metaTitle: cleanMetaTitle,
         readTimeInMinutes: readTimeMinutes(content),

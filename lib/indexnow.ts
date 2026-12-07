@@ -1,6 +1,7 @@
 import { waitUntil } from "@vercel/functions";
 import { getCategoriesByDbValue } from "@/lib/categories";
 import { sectionPath } from "@/lib/publicPaths";
+import { publicAuthorName } from "@/lib/guestAuthor";
 import { SITE_URL, authorSlug, canonicalArticleSlug } from "@/lib/seo";
 
 const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
@@ -64,7 +65,9 @@ export function indexNowUrlsForArticle(article: {
   language?: string | null;
 }): string[] {
   const urls = [articleUrl(article.slug)];
-  const author = article.customAuthor ? authorSlug(article.customAuthor) : "";
+  const author = article.customAuthor
+    ? authorSlug(publicAuthorName(article.customAuthor))
+    : "";
   if (author) urls.push(`${SITE_URL}/author/${author}`);
 
   if (article.language === "hi") {

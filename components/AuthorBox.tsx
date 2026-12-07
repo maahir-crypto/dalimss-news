@@ -10,10 +10,28 @@ export interface AuthorFallback {
   topCategory: string | null;
 }
 
+export interface GuestAuthorView {
+  name: string;
+  roleLine: string;
+  contributorLine: string;
+  bio: string;
+  pieceLine: string;
+  initials: string;
+  moreFromLabel: string;
+  moreFromHref?: string | null;
+  photoUrl?: string | null;
+  photoAlt?: string | null;
+}
+
 interface AuthorBoxProps {
   author?: AuthorBoxProfile | null;
   fallback?: AuthorFallback | null;
   language?: string | null;
+  /**
+   * Guest card. The name is the person only. Title and organisation sit
+   * on the next line. Staff boxes leave this unset.
+   */
+  guestView?: GuestAuthorView | null;
   /**
    * Archive link for a guest who has other published articles.
    * Leave unset when this piece is their only one.
@@ -67,12 +85,89 @@ function authorInitials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
+function AuthorPhoto({
+  src,
+  alt,
+}: {
+  src: string;
+  alt: string;
+}) {
+  if (isOptimizableImageSrc(src)) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        width={80}
+        height={80}
+        sizes="80px"
+        quality={70}
+        loading="lazy"
+        className="h-20 w-20 shrink-0 rounded-full object-cover"
+      />
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={80}
+      height={80}
+      loading="lazy"
+      className="h-20 w-20 shrink-0 rounded-full object-cover"
+    />
+  );
+}
+
 export function AuthorBox({
   author,
   fallback,
   language,
+  guestView,
   moreFromHref,
 }: AuthorBoxProps) {
+  if (guestView?.name) {
+    const isHindiGuest = language === "hi";
+    const photo = guestView.photoUrl?.trim() || "";
+    return (
+      <section className="mt-8 rounded-lg border border-gray-200 bg-gray-50 px-4 py-4 sm:px-5">
+        <h2 className="mb-4 text-base font-bold text-gray-900">
+          {isHindiGuest ? "लेखक के बारे में" : "About the author"}
+        </h2>
+        <div className="flex flex-col items-start gap-4 sm:flex-row">
+          {photo ? (
+            <AuthorPhoto src={photo} alt={guestView.photoAlt || guestView.name} />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gray-200 text-xl font-semibold text-gray-800"
+            >
+              {guestView.initials}
+            </div>
+          )}
+          <div className="min-w-0 text-sm leading-relaxed text-gray-700">
+            <p className="font-semibold text-gray-900">{guestView.name}</p>
+            {guestView.roleLine ? (
+              <p className="mb-2 text-gray-600">{guestView.roleLine}</p>
+            ) : null}
+            <p>{guestView.contributorLine}</p>
+            {guestView.bio ? <p className="mt-2">{guestView.bio}</p> : null}
+            {guestView.pieceLine ? <p className="mt-2">{guestView.pieceLine}</p> : null}
+            {guestView.moreFromHref ? (
+              <p className="mt-2">
+                <a
+                  href={guestView.moreFromHref}
+                  className="font-medium text-blue-600 hover:underline"
+                >
+                  {guestView.moreFromLabel}
+                </a>
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (!author && !fallback?.name) return null;
 
   if (author?.guest && author.contributors && author.contributors.length > 0) {

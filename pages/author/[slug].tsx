@@ -18,7 +18,10 @@ import {
   formatDateIST,
 } from "@/lib/seo";
 import { getCategoriesByDbValue } from "@/lib/categories";
-import { articleIdsForAuthorVariants } from "@/lib/authorMatch";
+import {
+  articleIdsForAuthorVariants,
+  findGuestAuthorBySlug,
+} from "@/lib/authorMatch";
 import prisma from "@/lib/prisma";
 import { getAuthorPortrait } from "@/lib/author-portraits";
 import {
@@ -26,6 +29,14 @@ import {
   formatAuthorRole,
   getAuthorBox,
 } from "@/lib/authorBoxes";
+import {
+  guestContributorLine,
+  guestSchemaJobTitle,
+  isGuestAuthor,
+  publicAuthorName,
+  resolveGuestIdentity,
+  storyInEducation,
+} from "@/lib/guestAuthor";
 import {
   LISTING_PAGE_SIZE,
   listingExcerpt,
@@ -44,6 +55,12 @@ interface Props {
   totalPages: number;
   totalCount: number;
   pageLanguage: "en" | "hi";
+  guestProfile: {
+    roleLine: string;
+    jobTitle: string;
+    organizationName: string;
+    inEducation: boolean;
+  } | null;
   profile: {
     bio: string | null;
     beat: string | null;
@@ -76,6 +93,7 @@ export default function AuthorPage({
   totalPages,
   totalCount,
   pageLanguage,
+  guestProfile = null,
 }: Props) {
   const hindiPage = pageLanguage === "hi";
   const profileUrl = `${SITE_URL}/author/${authorSlugStr}`;
@@ -113,21 +131,47 @@ export default function AuthorPage({
       ? { alternateName: curated.alternateName }
       : {}),
     url: profileUrl,
-    worksFor: curated
+    ...(guestProfile
       ? {
-          "@type":
-            curated.organizationName === SITE_NAME
-              ? "NewsMediaOrganization"
-              : "Organization",
-          name: curated.organizationName,
-          ...(curated.organizationName === SITE_NAME
-            ? { "@id": ORGANIZATION_ID }
+          ...(guestSchemaJobTitle(
+            guestProfile.jobTitle,
+            guestProfile.organizationName
+          )
+            ? {
+                jobTitle: guestSchemaJobTitle(
+                  guestProfile.jobTitle,
+                  guestProfile.organizationName
+                ),
+              }
+            : {}),
+          ...(guestProfile.organizationName.trim() &&
+          guestProfile.organizationName.trim().toLowerCase() !==
+            SITE_NAME.toLowerCase()
+            ? {
+                affiliation: {
+                  "@type": "Organization",
+                  name: guestProfile.organizationName,
+                },
+              }
             : {}),
         }
       : {
-          "@id": ORGANIZATION_ID,
-        },
-    ...(curated?.jobTitle ? { jobTitle: curated.jobTitle } : {}),
+          worksFor: curated
+            ? {
+                "@type":
+                  curated.organizationName === SITE_NAME
+                    ? "NewsMediaOrganization"
+                    : "Organization",
+                name: curated.organizationName,
+                ...(curated.organizationName === SITE_NAME
+                  ? { "@id": ORGANIZATION_ID }
+                  : {}),
+              }
+            : {
+                "@id": ORGANIZATION_ID,
+              },
+          ...(curated?.jobTitle ? { jobTitle: curated.jobTitle } : {}),
+        }),
     ...(curated?.alumniOf && curated.alumniOf.length > 0
       ? {
           alumniOf:
@@ -150,11 +194,15 @@ export default function AuthorPage({
         ? { sameAs: [profile.professionalUrl] }
         : {}),
     ...(!curated && profile?.email ? { email: profile.email } : {}),
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "Newsroom",
-      email: "editor@dalimss.news",
-    },
+    ...(guestProfile
+      ? {}
+      : {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "Newsroom",
+            email: "editor@dalimss.news",
+          },
+        }),
   };
 
   const profilePageSchema = {
@@ -268,11 +316,17 @@ export default function AuthorPage({
                 {authorName}
               </h1>
               <p className="text-gray-500 text-sm mb-4">
-                {curated
-                  ? formatAuthorRole(curated)
-                  : hindiPage
-                    ? `${SITE_NAME} के प्रकाशित लेखक`
-                    : `Published contributor at ${SITE_NAME}`}
+                {guestProfile
+                  ? guestProfile.roleLine ||
+                    guestContributorLine(
+                      guestProfile.inEducation,
+                      hindiPage ? "hi" : "en"
+                    )
+                  : curated
+                    ? formatAuthorRole(curated)
+                    : hindiPage
+                      ? `${SITE_NAME} के प्रकाशित लेखक`
+                      : `Published contributor at ${SITE_NAME}`}
               </p>
               <p className="text-gray-600 text-sm leading-relaxed max-w-2xl mb-4">
                 {curated?.bio ||
@@ -454,7 +508,18 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
   try {
     const ids = await articleIdsForAuthorVariants(authorVariants);
-    if (ids.length === 0) return { notFound: true };
+    if (ids.length === 0) {
+      const legacy = await findGuestAuthorBySlug(slug);
+      if (legacy && legacy.slug !== slug) {
+        return {
+          redirect: {
+            destination: listingPath(`/author/${legacy.slug}`, page),
+            permanent: true,
+          },
+        };
+      }
+      return { notFound: true };
+    }
     const where = { id: { in: ids } };
 
     const totalCount = await prisma.article.count({ where });
@@ -466,15 +531,51 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const displaySample = await prisma.article.findFirst({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { customAuthor: true },
+      select: {
+        customAuthor: true,
+        authorType: true,
+        category: true,
+        tags: true,
+        reportingBasis: true,
+      },
     });
-    const fromArticle = canonicalAuthorName(
+    const stored = canonicalAuthorName(
       displaySample?.customAuthor || authorName
     );
-    const displayName =
-      fromArticle.toLowerCase() === authorName.toLowerCase()
+    const curatedForGuest =
+      getAuthorBox(stored) || getAuthorBox(publicAuthorName(stored));
+    const guest = isGuestAuthor({
+      customAuthor: stored,
+      authorType: displaySample?.authorType,
+      category: displaySample?.category,
+      tags: displaySample?.tags,
+      reportingBasis: displaySample?.reportingBasis,
+      curatedGuest: Boolean(curatedForGuest?.guest),
+      curatedStaff: Boolean(curatedForGuest && !curatedForGuest.guest),
+    });
+    const identity = resolveGuestIdentity({
+      customAuthor: stored,
+      jobTitle:
+        guest && curatedForGuest?.guest ? curatedForGuest.jobTitle : undefined,
+      organizationName:
+        guest && curatedForGuest?.guest
+          ? curatedForGuest.organizationName
+          : undefined,
+    });
+    const displayName = guest
+      ? identity.name
+      : stored.toLowerCase() === authorName.toLowerCase() ||
+          publicAuthorName(stored).toLowerCase() === authorName.toLowerCase()
         ? authorName
-        : fromArticle;
+        : stored;
+    const guestProfile = guest
+      ? {
+          roleLine: identity.roleLine,
+          jobTitle: identity.jobTitle,
+          organizationName: identity.organizationName,
+          inEducation: storyInEducation(displaySample?.category),
+        }
+      : null;
     const authorSlugStr = authorSlug(displayName);
     if (slug !== authorSlugStr) {
       return {
@@ -548,7 +649,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       mediaUrl: article.mediaUrl,
       mediaType: article.mediaType as Article["mediaType"],
       createdAt: article.createdAt.toISOString(),
-      authorName: canonicalAuthorName(
+      authorName: publicAuthorName(
         article.customAuthor || "Dalimss News Desk"
       ),
       authorAvatarUrl: "",
@@ -581,6 +682,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         firstPublished: earliest?.createdAt.toISOString() || "",
         beats,
         profile,
+        guestProfile,
         page,
         totalPages,
         totalCount,

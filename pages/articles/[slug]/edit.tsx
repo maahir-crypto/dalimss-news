@@ -30,6 +30,7 @@ interface Article {
   mediaType?: "image" | "video" | null;
   mediaItems?: MediaItem[] | null;
   customAuthor?: string | null;
+  authorType?: string | null;
   category?: string | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
@@ -53,6 +54,7 @@ const EditArticle: React.FC<Props> = ({ article }) => {
   const [slugEdited, setSlugEdited] = useState(false);
   const [content, setContent] = useState(article?.content || "");
   const [customAuthor, setCustomAuthor] = useState(article?.customAuthor || "");
+  const [guestAuthor, setGuestAuthor] = useState(article?.authorType === "guest");
   const getInitialCategories = (): string[] => {
     if (!article?.category) return ["India"];
     return article.category.split(",").map(c => c.trim()).filter(Boolean);
@@ -268,6 +270,7 @@ const EditArticle: React.FC<Props> = ({ article }) => {
           mediaType: primaryMedia?.type || null,
           mediaItems: allMediaItems,
           customAuthor,
+          authorType: guestAuthor ? "guest" : null,
           category: selectedCategories.join(", "),
           sourceUrl,
           sourceUrls: parsedSources,
@@ -375,6 +378,18 @@ const EditArticle: React.FC<Props> = ({ article }) => {
           onChange={(e) => setCustomAuthor(e.target.value)}
           required
         />
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={guestAuthor}
+            onChange={(e) => setGuestAuthor(e.target.checked)}
+          />
+          <span>
+            Guest contributor. Saves authorType as guest. A byline written as
+            “Name, Title, Organisation” still shows only the name in public.
+          </span>
+        </label>
 
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1">

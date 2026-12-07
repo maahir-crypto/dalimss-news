@@ -31,6 +31,7 @@ const NewArticle: React.FC = () => {
   const [mediaFiles, setMediaFiles] = useState<MediaEntry[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["India"]);
   const [customAuthor, setCustomAuthor] = useState("");
+  const [guestAuthor, setGuestAuthor] = useState(false);
   const [sourceUrl, setSourceUrl] = useState("");
   const [sourceLinks, setSourceLinks] = useState("");
   const [reportingBasis, setReportingBasis] = useState("");
@@ -207,6 +208,7 @@ const NewArticle: React.FC = () => {
           mediaItems: uploadedItems.length > 0 ? uploadedItems : undefined,
           category: selectedCategories.join(", "),
           customAuthor,
+          authorType: guestAuthor ? "guest" : null,
           sourceUrl,
           sourceUrls: parsedSources,
           reportingBasis,
@@ -316,6 +318,18 @@ const NewArticle: React.FC = () => {
           onChange={(e) => setCustomAuthor(e.target.value)}
           required
         />
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={guestAuthor}
+            onChange={(e) => setGuestAuthor(e.target.checked)}
+          />
+          <span>
+            Guest contributor. Saves authorType as guest. A byline written as
+            “Name, Title, Organisation” still shows only the name in public.
+          </span>
+        </label>
 
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1">

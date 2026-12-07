@@ -46,6 +46,14 @@ treated as original reporting.
    `human_reviewed=true`. The publishing API rejects automated bylines and
    incomplete reporting metadata.
 
+   Guest contributors: set `authorType` to `"guest"` on the publish body
+   (`guest: true` is the same flag). The site then treats that byline as a
+   guest on every current and future story. A byline may stay
+   `Name, Title, Organisation`; the stored text is not rewritten, and the
+   public page shows the name on its own line. Optional `jobTitle` and
+   `organization` override that split when the pipeline has them separately.
+   Omit the flag for staff. `authorType: "staff"` forces the staff byline.
+
 ## Running
 
 - **Development**:
