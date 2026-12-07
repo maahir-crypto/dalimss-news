@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { authorBoxes } from "./authorBoxes";
+import { authorBoxes, getAuthorBox } from "./authorBoxes";
 import {
+  articleAuthorView,
+  authorPageTarget,
   authorTypeFromPipeline,
   buildArticleAuthorNode,
   expandAuthorLookupNames,
@@ -11,6 +14,22 @@ import {
   publicAuthorPath,
   resolveGuestIdentity,
 } from "./guestAuthor";
+
+const ARCHANA_LIVE = JSON.parse(
+  readFileSync(
+    new URL("./fixtures/archana-s-mankotia.json", import.meta.url),
+    "utf8"
+  )
+) as {
+  customAuthor: string;
+  category: string;
+  tags: string;
+  reportingBasis: string;
+  language: string | null;
+  authorType: string | null;
+  authorJobTitle: string | null;
+  authorOrganization: string | null;
+};
 
 const ARCHANA =
   "Archana S Mankotia, Director, Maharani Gayatri Devi Girls' School";
@@ -346,5 +365,137 @@ describe("author lookup", () => {
     assert.equal(authorTypeFromPipeline({ guest: true }), "guest");
     assert.equal(authorTypeFromPipeline({ authorType: "staff" }), "staff");
     assert.equal(authorTypeFromPipeline({ authorType: "" }), null);
+  });
+});
+
+describe("Archana live article payload", () => {
+  it("splits the byline the production page actually stores", () => {
+    const view = articleAuthorView({
+      ...ARCHANA_LIVE,
+      sourcesText: ARCHANA_LIVE.reportingBasis,
+      storyCount: 1,
+    });
+    assert.equal(view.guest, true);
+    assert.equal(view.name, "Archana S Mankotia");
+    assert.equal(
+      view.roleLine,
+      "Director, Maharani Gayatri Devi Girls' School"
+    );
+    assert.equal(
+      view.contributorLine,
+      "Guest contributor to Dalimss News Education"
+    );
+    assert.equal(view.pieceLine, "Contributed 1 piece to Dalimss News");
+    assert.equal(view.bio, "");
+    assert.equal(view.initials, "AS");
+    assert.equal(view.moreFromLabel, "More from Archana S Mankotia");
+    assert.equal(view.authorPath, "/author/archana-s-mankotia");
+    assert.equal(view.name.includes(","), false);
+
+    const schema = view.schemaAuthor as {
+      name: string;
+      url: string;
+      jobTitle?: string;
+      affiliation?: { name: string };
+      worksFor?: unknown;
+    };
+    assert.equal(schema.name, "Archana S Mankotia");
+    assert.equal(schema.jobTitle, "Director");
+    assert.equal(
+      schema.affiliation?.name,
+      "Maharani Gayatri Devi Girls' School"
+    );
+    assert.equal(
+      schema.url,
+      "https://dalimss.news/author/archana-s-mankotia"
+    );
+    assert.equal(schema.worksFor, undefined);
+    assert.equal(JSON.stringify(schema).includes("worksFor"), false);
+  });
+
+  it("still splits when the byline uses a nbsp or a curly apostrophe", () => {
+    const curly = ARCHANA_LIVE.customAuthor
+      .replace(/ /g, "\u00A0")
+      .replace(/'/g, "\u2019");
+    const view = articleAuthorView({
+      ...ARCHANA_LIVE,
+      customAuthor: curly,
+      sourcesText: ARCHANA_LIVE.reportingBasis,
+      storyCount: 1,
+    });
+    assert.equal(view.name, "Archana S Mankotia");
+    assert.equal(view.roleLine.includes("Director"), true);
+    assert.equal(view.authorPath, "/author/archana-s-mankotia");
+  });
+
+  it("keeps the clean author URL and does not send it to the long slug", () => {
+    const clean = authorPageTarget(
+      "archana-s-mankotia",
+      ARCHANA_LIVE.customAuthor
+    );
+    assert.equal(clean.displayName, "Archana S Mankotia");
+    assert.equal(clean.canonicalSlug, "archana-s-mankotia");
+
+    const long = authorPageTarget(
+      "archana-s-mankotia-director-maharani-gayatri-devi-girls-school",
+      ARCHANA_LIVE.customAuthor
+    );
+    assert.equal(long.displayName, "Archana S Mankotia");
+    assert.equal(long.canonicalSlug, "archana-s-mankotia");
+    assert.notEqual(
+      long.canonicalSlug,
+      "archana-s-mankotia-director-maharani-gayatri-devi-girls-school"
+    );
+  });
+});
+
+describe("staff allowlist", () => {
+  const staffBylines = [
+    "Fizaa Madhok, Additional Director, Dalimss Sunbeam Group of Schools",
+    "Maahir Madhok, Founder and CEO, Dalimss News",
+    "Jhinuk Barman, Content Head, Education, Dalimss News",
+    "Saurav Yadav, Editor-in-Chief, Dalimss News",
+    "Dalimss Editorial Team",
+  ];
+
+  for (const byline of staffBylines) {
+    it(`does not treat ${byline} as a guest`, () => {
+      assert.equal(
+        isGuestAuthor({
+          customAuthor: byline,
+          category: "Education, Opinion",
+          tags: "Education Voices, contributor",
+          reportingBasis:
+            "Guest email Q&A sent to Dalimss News Education. A column contributed by the writer.",
+        }),
+        false
+      );
+    });
+  }
+
+  it("looks up Fizaa's staff record from the clean name inside a title byline", () => {
+    const box = getAuthorBox(
+      "Fizaa Madhok, Additional Director, Dalimss Sunbeam Group of Schools"
+    );
+    assert.equal(box?.name, "Fizaa Madhok");
+    assert.equal(box?.guest, undefined);
+    assert.equal(box?.photoUrl, authorBoxes["Fizaa Madhok"].photoUrl);
+    const view = articleAuthorView({
+      customAuthor:
+        "Fizaa Madhok, Additional Director, Dalimss Sunbeam Group of Schools",
+      category: "Education",
+      tags: "Education Voices",
+    });
+    assert.equal(view.guest, false);
+    assert.equal(view.name, "Fizaa Madhok");
+    assert.equal(view.curated?.bio, authorBoxes["Fizaa Madhok"].bio);
+    const schema = view.schemaAuthor as {
+      name: string;
+      worksFor?: { name: string };
+      affiliation?: unknown;
+    };
+    assert.equal(schema.name, "Fizaa Madhok");
+    assert.equal(schema.worksFor?.name, "Dalimss Sunbeam Group of Schools");
+    assert.equal(schema.affiliation, undefined);
   });
 });

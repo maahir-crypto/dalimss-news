@@ -30,6 +30,7 @@ import {
   getAuthorBox,
 } from "@/lib/authorBoxes";
 import {
+  authorPageTarget,
   guestContributorLine,
   guestSchemaJobTitle,
   isGuestAuthor,
@@ -507,10 +508,11 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const authorVariants = authorNameVariants(authorName);
 
   try {
-    const ids = await articleIdsForAuthorVariants(authorVariants);
+    let ids = await articleIdsForAuthorVariants(authorVariants);
     if (ids.length === 0) {
       const legacy = await findGuestAuthorBySlug(slug);
-      if (legacy && legacy.slug !== slug) {
+      if (!legacy) return { notFound: true };
+      if (legacy.slug !== slug) {
         return {
           redirect: {
             destination: listingPath(`/author/${legacy.slug}`, page),
@@ -518,7 +520,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           },
         };
       }
-      return { notFound: true };
+      ids = await articleIdsForAuthorVariants([legacy.byline, legacy.name]);
+      if (ids.length === 0) return { notFound: true };
     }
     const where = { id: { in: ids } };
 
@@ -562,12 +565,16 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           ? curatedForGuest.organizationName
           : undefined,
     });
-    const displayName = guest
-      ? identity.name
-      : stored.toLowerCase() === authorName.toLowerCase() ||
-          publicAuthorName(stored).toLowerCase() === authorName.toLowerCase()
-        ? authorName
-        : stored;
+    const pageTarget = authorPageTarget(slug, stored);
+    const displayName = pageTarget.displayName || authorName;
+    if (slug !== pageTarget.canonicalSlug) {
+      return {
+        redirect: {
+          destination: listingPath(`/author/${pageTarget.canonicalSlug}`, page),
+          permanent: true,
+        },
+      };
+    }
     const guestProfile = guest
       ? {
           roleLine: identity.roleLine,
@@ -576,15 +583,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           inEducation: storyInEducation(displaySample?.category),
         }
       : null;
-    const authorSlugStr = authorSlug(displayName);
-    if (slug !== authorSlugStr) {
-      return {
-        redirect: {
-          destination: listingPath(`/author/${authorSlugStr}`, page),
-          permanent: true,
-        },
-      };
-    }
+    const authorSlugStr = pageTarget.canonicalSlug;
     if (page === 1 && context.query.page !== undefined) {
       return {
         redirect: {

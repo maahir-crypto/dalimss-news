@@ -203,14 +203,7 @@ import { loadRelatedCandidatePool } from "@/lib/relatedCandidatePool";
 import { normalizeImageCaption } from "@/lib/imageCaption";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { getAuthorBox } from "@/lib/authorBoxes";
-import { getAuthorPortrait } from "@/lib/author-portraits";
-import {
-  guestAuthorCard,
-  isGuestAuthor,
-  publicAuthorName,
-  publicAuthorPath,
-  resolveGuestIdentity,
-} from "@/lib/guestAuthor";
+import { articleAuthorView, publicAuthorName } from "@/lib/guestAuthor";
 import {
   getAuthorPublicationStats,
   type AuthorPublicationStats,
@@ -294,68 +287,33 @@ const ArticlePage: React.FC<Props> = ({
   const authorName = canonicalAuthorName(
     article.customAuthor || "Dalimss News Desk"
   );
-  const hasNamedByline = Boolean(article.customAuthor?.trim());
-  const newsroomByline = !hasNamedByline || isNewsroomByline(authorName);
-  const authorPath = hasNamedByline ? publicAuthorPath(authorName) : "/authors";
-  const authorUrl = `${SITE_URL}${authorPath}`;
-  const curatedAuthor = newsroomByline ? null : getAuthorBox(authorName);
   const sourcesText = [
     article.reportingBasis,
     ...visibleSources.map((source) => source.label),
   ]
     .filter(Boolean)
     .join("\n");
-  const guest =
-    !newsroomByline &&
-    isGuestAuthor({
-      customAuthor: authorName,
-      authorType: article.authorType,
-      category: article.category,
-      tags: article.tags,
-      reportingBasis: article.reportingBasis,
-      sourcesText,
-      curatedGuest: Boolean(curatedAuthor?.guest),
-      curatedStaff: Boolean(curatedAuthor && !curatedAuthor.guest),
-    });
-  const guestIdentity = resolveGuestIdentity({
-    customAuthor: authorName,
-    jobTitle: guest
-      ? article.authorJobTitle ||
-        (curatedAuthor?.guest ? curatedAuthor.jobTitle : "")
-      : "",
-    organizationName: guest
-      ? article.authorOrganization ||
-        (curatedAuthor?.guest ? curatedAuthor.organizationName : "")
-      : "",
+  const authorView = articleAuthorView({
+    customAuthor: article.customAuthor,
+    authorType: article.authorType,
+    authorJobTitle: article.authorJobTitle,
+    authorOrganization: article.authorOrganization,
+    category: article.category,
+    tags: article.tags,
+    reportingBasis: article.reportingBasis,
+    sourcesText,
+    language: article.language,
+    storyCount: authorStats?.storyCount,
+    bio: authorRecord?.bio,
+    imageUrl: authorRecord?.imageUrl,
   });
-  const guestPhoto = guest
-    ? (
-        curatedAuthor?.photoUrl ||
-        getAuthorPortrait(guestIdentity.name) ||
-        authorRecord?.imageUrl ||
-        ""
-      ).trim()
-    : "";
-  const guestBio = guest
-    ? (
-        (curatedAuthor?.guest ? curatedAuthor.bio : "") ||
-        authorRecord?.bio ||
-        ""
-      ).trim()
-    : "";
-  const guestCard =
-    guest && !(curatedAuthor?.guest && curatedAuthor.contributors?.length)
-      ? guestAuthorCard({
-          customAuthor: authorName,
-          language: article.language,
-          category: article.category,
-          jobTitle: guestIdentity.jobTitle,
-          organizationName: guestIdentity.organizationName,
-          bio: guestBio,
-          storyCount: authorStats?.storyCount ?? null,
-        })
-      : null;
-  const displayName = guestCard?.name || authorName;
+  const authorPath = authorView.authorPath;
+  const authorUrl = `${SITE_URL}${authorPath}`;
+  const curatedAuthor = authorView.curated;
+  const newsroomByline = authorView.newsroom;
+  const displayName = authorView.guest ? authorView.name : authorName;
+  const guestCard = authorView.guest && !authorView.joint ? authorView : null;
+  const guestPhoto = authorView.photoUrl;
 
   const canonicalUrl = `${SITE_URL}${articlePath(
     duplicateCanonicalSlug(article.slug)
