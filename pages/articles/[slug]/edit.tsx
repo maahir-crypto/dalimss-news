@@ -234,12 +234,13 @@ const EditArticle: React.FC<Props> = ({ article }) => {
     try {
       // Upload all new files
       const uploadedNewItems: MediaItem[] = [];
+      const imageWarnings: string[] = [];
 
       if (newFiles.length > 0) {
         setUploadingMedia(true);
         for (let index = 0; index < newFiles.length; index++) {
           const entry = newFiles[index];
-          const url = await uploadArticleMedia(
+          const uploaded = await uploadArticleMedia(
             entry.file,
             entry.type,
             (percentage) =>
@@ -247,7 +248,8 @@ const EditArticle: React.FC<Props> = ({ article }) => {
                 Math.round(((index + percentage / 100) / newFiles.length) * 100)
               )
           );
-          uploadedNewItems.push({ url, type: entry.type });
+          uploadedNewItems.push({ url: uploaded.url, type: entry.type });
+          imageWarnings.push(...uploaded.imageWarnings);
         }
         setUploadingMedia(false);
         setUploadProgress(100);
@@ -291,6 +293,14 @@ const EditArticle: React.FC<Props> = ({ article }) => {
       if (!resp.ok) {
         throw new Error(updatedData.error || "Failed to update article");
       }
+
+      const savedWarnings = Array.isArray(updatedData.imageWarnings)
+        ? updatedData.imageWarnings
+        : [];
+      const uniqueWarnings = [...imageWarnings, ...savedWarnings].filter(
+        (warning, index, all) => all.indexOf(warning) === index
+      );
+      if (uniqueWarnings.length) alert(uniqueWarnings.join("\n\n"));
 
       router.push(`/articles/${updatedData.slug}`);
     } catch (err: any) {

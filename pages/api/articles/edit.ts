@@ -9,6 +9,7 @@ import { createUniqueArticleSlug } from "@/lib/articleSlugs";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import { canonicalAuthorName, stripForMeta } from "@/lib/seo";
+import { FeaturedImageError, normalizeLeadMedia } from "@/lib/featuredImage";
 import { Prisma } from "@prisma/client";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -111,6 +112,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
+    let lead;
+    try {
+      lead = await normalizeLeadMedia({ mediaUrl, mediaType, mediaItems });
+    } catch (error) {
+      if (error instanceof FeaturedImageError) {
+        return res.status(400).json({ error: error.message });
+      }
+      throw error;
+    }
+
     const updatedArticle = await prisma.article.update({
       where: { slug },
       data: {
@@ -121,9 +132,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         sourceUrls: normalizedSources as unknown as Prisma.InputJsonValue,
         reportingBasis: reportingBasis.trim(),
         language,
-        mediaUrl,
-        mediaType,
-        mediaItems: mediaItems || undefined,
+        mediaUrl: lead.mediaUrl,
+        mediaType: lead.mediaType,
+        mediaItems: lead.mediaItems || undefined,
+        imageWidth: lead.imageWidth,
+        imageHeight: lead.imageHeight,
         customAuthor: byline,
         ...guestAuthorWriteData(req.body),
         category: category || undefined,
@@ -159,7 +172,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       },
     });
 
-    return res.status(200).json(updatedArticle);
+    return res.status(200).json({ ...updatedArticle, imageWarnings: lead.imageWarnings });
   } catch (error) {
     console.error("Update error:", error);
     return res.status(500).json({ error: "Internal Server Error" });

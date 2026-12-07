@@ -92,6 +92,9 @@ model Article {
   tags            String?   // Added for SEO
   imageAltText    String?   // Added for SEO
   imageCaption    String?
+  /// Pixel size of the canonical featured image. 1600x900 after 16:9 cover crop.
+  imageWidth      Int?
+  imageHeight     Int?
 }
 
 model AuthorProfile {

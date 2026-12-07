@@ -127,7 +127,7 @@ export function ArticleJsonLd({
     imageUrl: authorImage || authorProfile?.photoUrl,
     bio: authorProfile?.bio,
   });
-  // Story art is declared at the Open Graph size. Education stories with no
+  // Story art is the 1600×900 featured image. Education stories with no
   // image use the section share card instead of the site logo.
   const image = !imageUrl
     ? []

@@ -37,7 +37,7 @@ const NewsShortCard = ({ article }: Props) => {
       </div>
 
       {/* 2. Image Section */}
-      <div className="relative w-full h-[260px] bg-gray-100">
+      <div className="story-frame w-full">
         {article.mediaUrl ? (
           <ImageWithFallback
             src={article.mediaUrl}

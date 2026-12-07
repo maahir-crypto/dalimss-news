@@ -109,7 +109,7 @@ export default function AllArticlesPage({
             <div className="lg:col-span-7">
               <div className="h-full border border-gray-100 rounded-lg overflow-hidden group relative">
                 {heroArticle.mediaUrl && (
-                  <div className="relative h-64 w-full overflow-hidden md:h-96">
+                  <div className="story-frame w-full">
                     <ArticleMediaPreview
                       src={heroArticle.mediaUrl}
                       mediaType={heroArticle.mediaType}

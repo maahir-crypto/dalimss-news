@@ -17,6 +17,7 @@ import {
   sameEventWarning,
   wantsSameEventOverride,
 } from "@/lib/findSameEventArticle";
+import { FeaturedImageError, normalizeLeadMedia } from "@/lib/featuredImage";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // 1. Validations
@@ -131,6 +132,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: "source_url must be a valid HTTP(S) URL" });
     }
 
+    let lead;
+    try {
+      lead = await normalizeLeadMedia({
+        mediaUrl: typeof image_url === "string" ? image_url : null,
+        mediaType,
+      });
+    } catch (error) {
+      if (error instanceof FeaturedImageError) {
+        return res.status(400).json({ error: error.message });
+      }
+      throw error;
+    }
+
     // Create Article
     const article = await prisma.article.create({
       data: {
@@ -142,8 +156,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         sourceUrls: sourceUrls as unknown as Prisma.InputJsonValue,
         reportingBasis: reporting_basis.trim(),
         language: language === "hi" ? "hi" : "en",
-        mediaUrl: image_url,
+        mediaUrl: lead.mediaUrl,
         mediaType: mediaType,
+        imageWidth: lead.imageWidth,
+        imageHeight: lead.imageHeight,
         customAuthor: byline,
         // Guest contributors: authorType "guest", or guest: true.
         // Optional jobTitle and organization override a "Name, Title, Org" byline.
@@ -159,7 +175,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     notifyIndexNow(indexNowUrlsForArticle(article));
     await revalidateArticlePaths(res, article);
 
-    return res.status(200).json({ success: true, article });
+    return res.status(200).json({
+      success: true,
+      article,
+      imageWarnings: lead.imageWarnings,
+    });
   } catch (error) {
     console.error("Pipeline Publish Error:", error);
     return res.status(500).json({ error: "Internal Server Error", details: (error as any).message });

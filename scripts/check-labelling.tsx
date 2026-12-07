@@ -348,8 +348,8 @@ assert.deepEqual(aiJson.image[0].creator, {
   "@id": "https://dalimss.news/#organization",
   name: "Dalimss News",
 });
-assert.equal(aiJson.image[0].width, 1200);
-assert.equal(aiJson.image[0].height, 630);
+assert.equal(aiJson.image[0].width, 1600);
+assert.equal(aiJson.image[0].height, 900);
 assert.equal(aiJson.image[0].copyrightNotice, undefined);
 assert.equal(aiJson.image[0].license, undefined);
 assert.equal(JSON.stringify(aiJson).includes(DISCLOSURE), false);
@@ -372,8 +372,8 @@ assert.deepEqual(creditJson.image, [
   {
     "@type": "ImageObject",
     url: "https://dalimss.news/articles/image/xiaomi.jpg",
-    width: 1200,
-    height: 630,
+    width: 1600,
+    height: 900,
   },
 ]);
 assert.equal(JSON.stringify(creditJson).includes(DISCLOSURE), false);

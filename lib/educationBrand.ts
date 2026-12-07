@@ -13,6 +13,7 @@ import {
   absoluteImageUrl,
   trimTitleAtWordBoundary,
 } from "@/lib/seo";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 
 export const DNE_NAME = "Dalimss News Education";
 export const DNE_SHORT_NAME = "DN Education";
@@ -159,8 +160,8 @@ export function articleShareImage(input: {
   if (input.mediaUrl) {
     return {
       url: absoluteImageUrl(input.mediaUrl),
-      width: 1200,
-      height: 675,
+      width: FEATURED_IMAGE_WIDTH,
+      height: FEATURED_IMAGE_HEIGHT,
       fallback: false,
     };
   }

@@ -25,6 +25,7 @@ import {
   dalimssNewsEducationOrganization,
 } from "@/lib/educationBrand";
 import { getCategoryBySlug, Category } from "@/lib/categories";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { articlePath, sectionPath } from "@/lib/publicPaths";
 import {
@@ -164,8 +165,8 @@ export default function CategoryPage({
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={heroOgImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image:width" content={heroArticle?.mediaUrl ? String(FEATURED_IMAGE_WIDTH) : "1200"} />
+        <meta property="og:image:height" content={heroArticle?.mediaUrl ? String(FEATURED_IMAGE_HEIGHT) : "630"} />
         <meta property="og:locale" content="en_IN" />
 
         {/* Twitter Card */}
@@ -256,16 +257,7 @@ export default function CategoryPage({
                   <div className="lg:col-span-8">
                     <div className="h-full border border-gray-100 rounded-lg overflow-hidden group bg-white hover:shadow-md transition-shadow">
                       {heroArticle.mediaUrl && (
-                        <div className="relative h-64 w-full overflow-hidden bg-black md:h-[450px]">
-                          {heroArticle.mediaType !== "video" && (
-                            <div
-                              className="absolute inset-0 hidden scale-110 bg-cover bg-center opacity-50 blur-xl md:block"
-                              style={{
-                                backgroundImage: `url(${heroArticle.mediaUrl})`,
-                              }}
-                              aria-hidden="true"
-                            />
-                          )}
+                        <div className="story-frame w-full">
                           <ArticleMediaPreview
                             src={heroArticle.mediaUrl}
                             mediaType={heroArticle.mediaType}
@@ -273,7 +265,7 @@ export default function CategoryPage({
                             priority={heroArticle.mediaType !== "video"}
                             sizes="(max-width: 768px) 100vw, 768px"
                             quality={70}
-                            className="z-10 object-contain transition-transform duration-700 group-hover:scale-105"
+                            className="z-10 object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                         </div>
                       )}

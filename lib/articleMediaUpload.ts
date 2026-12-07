@@ -14,7 +14,24 @@ export async function uploadArticleMedia(
   file: File,
   kind: ArticleMediaKind,
   onProgress?: (percentage: number) => void
-) {
+): Promise<{ url: string; imageWarnings: string[] }> {
+  if (kind === "image") {
+    onProgress?.(5);
+    const body = new FormData();
+    body.append("file", file);
+    body.append("featured", "1");
+    const response = await fetch("/api/articles/upload", { method: "POST", body });
+    const payload = await response.json().catch(() => ({} as { error?: string; url?: string; imageWarnings?: string[] }));
+    if (!response.ok || !payload.url) {
+      throw new Error(payload.error || "Upload failed");
+    }
+    onProgress?.(100);
+    return {
+      url: payload.url,
+      imageWarnings: Array.isArray(payload.imageWarnings) ? payload.imageWarnings : [],
+    };
+  }
+
   const blob = await upload(
     `dalimss-news/articles/${kind}/${Date.now()}-${safeFilename(file.name)}`,
     file,
@@ -28,5 +45,5 @@ export async function uploadArticleMedia(
     }
   );
 
-  return blob.url;
+  return { url: blob.url, imageWarnings: [] };
 }

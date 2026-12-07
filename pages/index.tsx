@@ -18,6 +18,7 @@ import {
   formatDateIST,
 } from "@/lib/seo";
 import { LISTING_REVALIDATE_SECONDS } from "@/lib/publicCache";
+import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 import { loadHomePage, type HomeSection } from "@/lib/homeListing";
 import { articlePath } from "@/lib/publicPaths";
 import { useRouter } from "next/router";
@@ -270,8 +271,8 @@ export default function HomePage({
         <meta property="og:description" content={HOME_DESCRIPTION} />
         <meta property="og:url" content={siteUrl} />
         <meta property="og:image" content={heroOgImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image:width" content={heroArticle?.mediaUrl ? String(FEATURED_IMAGE_WIDTH) : "1200"} />
+        <meta property="og:image:height" content={heroArticle?.mediaUrl ? String(FEATURED_IMAGE_HEIGHT) : "630"} />
         <meta property="og:locale" content="en_IN" />
         <meta property="og:locale:alternate" content="hi_IN" />
 
@@ -309,16 +310,7 @@ export default function HomePage({
             <div className="lg:col-span-7">
               <div className="h-full overflow-hidden rounded-lg border border-gray-100 bg-white group hover:shadow-md transition-shadow">
                 {heroArticle.mediaUrl && (
-                  <div className="relative h-64 w-full overflow-hidden bg-black md:h-[500px]">
-                    {heroArticle.mediaType !== "video" && (
-                      <div
-                        className="absolute inset-0 hidden scale-110 bg-cover bg-center opacity-50 blur-xl md:block"
-                        style={{
-                          backgroundImage: `url(${heroArticle.mediaUrl})`,
-                        }}
-                        aria-hidden="true"
-                      />
-                    )}
+                  <div className="story-frame w-full">
                     <ArticleMediaPreview
                       src={heroArticle.mediaUrl}
                       mediaType={heroArticle.mediaType}
@@ -326,7 +318,7 @@ export default function HomePage({
                       priority={heroArticle.mediaType !== "video"}
                       sizes="(max-width: 768px) 100vw, 720px"
                       quality={70}
-                      className="z-10 object-contain transition-transform duration-700 group-hover:scale-105"
+                      className="z-10 object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>
                 )}
