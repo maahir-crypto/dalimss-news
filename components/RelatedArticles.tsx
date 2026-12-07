@@ -6,7 +6,7 @@ import Image from "next/image";
 import { decodeEntities } from "@/lib/decodeEntities";
 import { formatDateIST } from "@/lib/seo";
 import { articlePath } from "@/lib/publicPaths";
-import { getCategoriesByDbValue } from "@/lib/categories";
+import { relatedStoryCategoryLabel } from "@/lib/educationBrand";
 import { isOptimizableImageSrc } from "@/lib/optimizableImage";
 
 interface RelatedArticle {
@@ -56,11 +56,11 @@ export function RelatedArticles({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
         {stories.map((article) => {
           const title = decodeEntities(article.title);
-          const category = getCategoriesByDbValue(article.category)[0];
-          const categoryName =
-            itemLang === "hi" && category?.nameHi
-              ? category.nameHi
-              : category?.name || article.category;
+          const categoryName = relatedStoryCategoryLabel(
+            article.category,
+            article.slug,
+            itemLang === "hi"
+          );
 
           return (
           <Link

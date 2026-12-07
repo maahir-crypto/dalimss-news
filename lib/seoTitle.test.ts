@@ -115,7 +115,8 @@ function assertWordBoundary(full: string): void {
     new URL("../pages/category/[slug].tsx", import.meta.url),
     "utf8"
   );
-  assert.ok(categoryPage.includes("listName={`${category.name} News breadcrumb`}"));
+  assert.ok(categoryPage.includes("`${category.name} News breadcrumb`"));
+  assert.ok(categoryPage.includes("Dalimss News Education breadcrumb"));
   const education = CATEGORIES.find((item) => item.slug === "education");
   assert.ok(education?.intro?.includes("CBSE and UP Board"));
   assert.equal(education?.intro?.includes("\u2014"), false);

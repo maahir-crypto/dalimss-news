@@ -18,6 +18,12 @@ import {
   formatDateIST,
   itemListSchema,
 } from "@/lib/seo";
+import {
+  DNE_NAME,
+  DNE_OG_IMAGE,
+  DNE_SHORT_NAME,
+  dalimssNewsEducationOrganization,
+} from "@/lib/educationBrand";
 import { getCategoryBySlug, Category } from "@/lib/categories";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { articlePath, sectionPath } from "@/lib/publicPaths";
@@ -110,9 +116,12 @@ export default function CategoryPage({
       ? `${decodeEntities(heroArticle.content.replace(/<[^>]+>/g, "")).slice(0, 200)}...`
       : "";
   const gridArticles = articleList.slice(1);
-  const heroOgImage = heroArticle
+  const educationHub = category.slug === "education";
+  const heroOgImage = heroArticle?.mediaUrl
     ? absoluteImageUrl(heroArticle.mediaUrl)
-    : `${SITE_URL}/logo.png`;
+    : educationHub
+      ? DNE_OG_IMAGE
+      : `${SITE_URL}/logo.png`;
 
   const storyItems = articles.map((article) => ({
     name: decodeEntities(article.title),
@@ -175,17 +184,42 @@ export default function CategoryPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }}
         />
+        {educationHub ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(dalimssNewsEducationOrganization()).replace(
+                /</g,
+                "\\u003c"
+              ),
+            }}
+          />
+        ) : null}
       </Head>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumbs */}
         <Breadcrumbs
-          listName={`${category.name} News breadcrumb`}
-          items={[{ name: category.name, href: canonicalPath }]}
+          listName={
+            educationHub
+              ? "Dalimss News Education breadcrumb"
+              : `${category.name} News breadcrumb`
+          }
+          items={[
+            {
+              name: educationHub ? DNE_NAME : category.name,
+              href: canonicalPath,
+            },
+          ]}
         />
 
         {/* Category Header */}
         <div className="border-b-2 border-red-600 pb-3 mb-8">
+          {educationHub ? (
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-red-700">
+              {DNE_NAME}
+            </p>
+          ) : null}
           <h1 className="text-3xl md:text-4xl font-bold font-serif text-gray-900">
             {heading}
             {category.nameHi && (
@@ -204,7 +238,7 @@ export default function CategoryPage({
         {articleList.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-gray-400 text-xl">
-              No articles found in {category.name}.
+              No articles found in {educationHub ? DNE_NAME : category.name}.
             </p>
             <Link
               href="/"
@@ -254,7 +288,7 @@ export default function CategoryPage({
                         </p>
                         <div className="mt-4 flex items-center text-xs text-gray-500 font-semibold uppercase tracking-wider">
                           <span className="text-red-600 mr-2">
-                            {category.name}
+                            {educationHub ? DNE_SHORT_NAME : category.name}
                           </span>
                           <time dateTime={heroArticle.createdAt}>
                             •{" "}
@@ -273,7 +307,7 @@ export default function CategoryPage({
                   <div className="lg:col-span-4">
                     <div className="bg-gray-50 rounded-lg p-5 border border-gray-100 h-full">
                       <h3 className="text-lg font-bold font-serif text-gray-800 border-b border-red-600 pb-2 mb-4">
-                        More in {category.name}
+                        More in {educationHub ? DNE_NAME : category.name}
                       </h3>
                       <div className="flex flex-col gap-0">
                         {articleList.slice(1, 7).map((article) => (
