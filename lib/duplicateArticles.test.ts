@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 49);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 52);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -469,3 +469,19 @@ loadRedirects()
     console.error(error);
     process.exit(1);
   });
+
+// 8 Dec 2026 same-event merges.
+{
+  const pairs: [string, string][] = [
+    ["varanasi-karaundi-rojgar-mela-documents-dec15-16-2026", "varanasi-karaundi-job-fair-registration-dec15-2026"],
+    ["gurugram-workplace-awards-december18-notice-december7", "gurugram-workplace-award-december18-confirmation-dec7"],
+    ["gurugram-fortis-six-hospitals-gleneagles-deal-december7", "gurugram-fortis-gleneagles-vote-december8-notice-dec7"],
+  ];
+  for (const [copy, keeper] of pairs) {
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(isDuplicateArticleCopy(keeper), false);
+    assert.equal(duplicateCanonicalSlug(copy), keeper);
+  }
+}

@@ -609,7 +609,15 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
     href: "/varanasi-news",
     label: "Varanasi news today",
   });
-  assert.deepEqual(civicArticleHubLink(hub, null, "en"), hub);
+  // 8 Dec 2026: non-civic English Varanasi stories also use "Varanasi news today".
+  assert.deepEqual(civicArticleHubLink(hub, null, "en"), {
+    href: "/varanasi-news",
+    label: "Varanasi news today",
+  });
+  assert.deepEqual(civicArticleHubLink(hub, null, null), {
+    href: "/varanasi-news",
+    label: "Varanasi news today",
+  });
   const hiHub = { href: "/varanasi-news", label: "और वाराणसी समाचार" };
   assert.deepEqual(civicArticleHubLink(hiHub, civic, "hi"), hiHub);
   const gHub = { href: "/gurugram-news", label: "More Gurugram news" };
@@ -738,7 +746,7 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
     language: "en",
   });
   assert.deepEqual(visit, {
-    hub: { href: "/varanasi-news", label: "More Varanasi news" },
+    hub: { href: "/varanasi-news", label: "Varanasi news today" },
     civic: null,
   });
   const visitCivic = articleCityAnchors({
@@ -771,6 +779,6 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
       category: "India, Gurugram, Varanasi",
       language: "en",
     }).hub,
-    { href: "/varanasi-news", label: "More Varanasi news" }
+    { href: "/varanasi-news", label: "Varanasi news today" }
   );
 }
