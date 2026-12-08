@@ -15,6 +15,7 @@ import {
   canonicalAuthorName,
   authorNameVariants,
   absoluteImageUrl,
+  isNewsroomByline,
   formatDateIST,
 } from "@/lib/seo";
 import { getCategoriesByDbValue } from "@/lib/categories";
@@ -111,13 +112,24 @@ export default function AuthorPage({
       : `Articles by ${authorName} | ${SITE_NAME}`;
   const curated = getAuthorBox(authorName);
   const curatedSameAs = authorSameAsUrls(curated);
-  const portraitUrl =
-    curated?.photoUrl || getAuthorPortrait(authorName) || profile?.imageUrl;
+  // Dalimss News Desk and other desk labels are the newsroom, not a person.
+  const newsroom = isNewsroomByline(authorName);
+  const portraitUrl = newsroom
+    ? "/logo-square.png"
+    : curated?.photoUrl || getAuthorPortrait(authorName) || profile?.imageUrl;
   const absolutePortraitUrl = portraitUrl
     ? absoluteImageUrl(portraitUrl)
     : `${SITE_URL}/logo.png`;
-  const pageDescription =
-    curated?.bio ||
+  const newsroomLine = hindiPage
+    ? `${authorName} के नाम से छपी खबरें ${SITE_NAME} न्यूज़रूम की ओर से हैं.`
+    : `${authorName} covers stories from the ${SITE_NAME} newsroom.`;
+  const pageDescription = newsroom
+    ? `${newsroomLine} ${
+        hindiPage
+          ? "हर लेख में रिपोर्टिंग का आधार, स्रोत और अपडेट का समय दिया गया है."
+          : "Each article names its reporting basis, sources and update history."
+      }`
+    : curated?.bio ||
     profile?.bio ||
     (hindiPage
       ? `${SITE_NAME} पर ${authorName} के ${totalCount} लेख पढ़ें.`
@@ -206,6 +218,20 @@ export default function AuthorPage({
         }),
   };
 
+  const deskSchema = {
+    "@type": "Organization",
+    "@id": `${profileUrl}#desk`,
+    name: authorName,
+    url: profileUrl,
+    parentOrganization: { "@id": ORGANIZATION_ID },
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo-square.png`,
+      width: 512,
+      height: 512,
+    },
+  };
+
   const profilePageSchema = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -213,7 +239,7 @@ export default function AuthorPage({
     description: pageDescription,
     url: canonicalUrl,
     ...(hindiPage ? { inLanguage: "hi" } : {}),
-    mainEntity: personSchema,
+    mainEntity: newsroom ? deskSchema : personSchema,
     publisher: {
       "@type": "NewsMediaOrganization",
       "@id": ORGANIZATION_ID,
@@ -233,6 +259,7 @@ export default function AuthorPage({
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
         <link rel="canonical" href={canonicalUrl} />
+        {totalCount === 0 && <meta name="robots" content="noindex,follow" />}
         {page > 1 && (
           <link
             rel="prev"
@@ -295,14 +322,20 @@ export default function AuthorPage({
                 <img
                   src={portraitUrl}
                   alt={
-                    curated?.photoAlt ||
+                    newsroom
+                      ? `${SITE_NAME} logo`
+                      : curated?.photoAlt ||
                     (hindiPage
                       ? `${authorName} का चित्र`
                       : `Portrait of ${authorName}`)
                   }
                   width={112}
                   height={112}
-                  className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-md md:h-28 md:w-28"
+                  className={
+                    newsroom
+                      ? "h-24 w-24 rounded-full border-4 border-white bg-white object-contain p-2 shadow-md md:h-28 md:w-28"
+                      : "h-24 w-24 rounded-full border-4 border-white object-cover shadow-md md:h-28 md:w-28"
+                  }
                 />
               ) : (
                 <div className="w-24 h-24 md:w-28 md:h-28 bg-red-50 rounded-full flex items-center justify-center border-4 border-white shadow-md">
@@ -317,7 +350,11 @@ export default function AuthorPage({
                 {authorName}
               </h1>
               <p className="text-gray-500 text-sm mb-4">
-                {guestProfile
+                {newsroom
+                  ? hindiPage
+                    ? `${SITE_NAME} न्यूज़रूम`
+                    : `${SITE_NAME} newsroom`
+                  : guestProfile
                   ? guestProfile.roleLine ||
                     guestContributorLine(
                       guestProfile.inEducation,
@@ -330,7 +367,9 @@ export default function AuthorPage({
                       : `Published contributor at ${SITE_NAME}`}
               </p>
               <p className="text-gray-600 text-sm leading-relaxed max-w-2xl mb-4">
-                {curated?.bio ||
+                {newsroom
+                  ? pageDescription
+                  : curated?.bio ||
                   profile?.bio ||
                   (hindiPage
                     ? `इस पृष्ठ पर ${authorName} के नाम से छपी खबरें एक जगह हैं. हर लेख में रिपोर्टिंग का आधार, स्रोत और अपडेट का समय दिया गया है.`
@@ -510,6 +549,31 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   try {
     let ids = await articleIdsForAuthorVariants(authorVariants);
     if (ids.length === 0) {
+      // A staff journalist with a curated photo and bio gets a page before
+      // the first story. It is noindex until a story exists.
+      const staffBox = getAuthorBox(authorName);
+      if (staffBox && !staffBox.guest && page === 1) {
+        if (context.query.page !== undefined) {
+          return { redirect: { destination: `/author/${canonicalSlug}`, permanent: true } };
+        }
+        setPublicPageCache(context.req, context.res);
+        return {
+          props: {
+            authorName: staffBox.name,
+            authorSlugStr: canonicalSlug,
+            articles: [],
+            firstPublished: "",
+            beats: [],
+            profile: null,
+            guestProfile: null,
+            page: 1,
+            totalPages: 0,
+            totalCount: 0,
+            pageLanguage: "en",
+            htmlLang: "en",
+          },
+        };
+      }
       const legacy = await findGuestAuthorBySlug(slug);
       if (!legacy) return { notFound: true };
       if (legacy.slug !== slug) {

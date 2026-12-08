@@ -408,6 +408,10 @@ export function expandAuthorLookupNames(variants: string[]): string[] {
     const canonical = canonicalAuthorName(variant);
     if (!canonical) continue;
     names.add(canonical);
+    // Stored spellings that map to a canonical name (a typo, or a departed
+    // journalist now shown as Dalimss News Desk) must still match their rows.
+    const raw = variant.trim();
+    if (raw && raw.toLowerCase() !== canonical.toLowerCase()) names.add(raw);
     const split = splitAuthorByline(canonical);
     if (split.split && split.name) names.add(split.name);
   }
