@@ -471,6 +471,28 @@ const nextConfig = {
           "/articles/gurugram-land-registry-acb-three-tehsils-december4",
         permanent: true,
       },
+      // 8 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source:
+          "/articles/varanasi-karaundi-rojgar-mela-documents-dec15-16-2026",
+        destination:
+          "/articles/varanasi-karaundi-job-fair-registration-dec15-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-workplace-awards-december18-notice-december7",
+        destination:
+          "/articles/gurugram-workplace-award-december18-confirmation-dec7",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/gurugram-fortis-six-hospitals-gleneagles-deal-december7",
+        destination:
+          "/articles/gurugram-fortis-gleneagles-vote-december8-notice-dec7",
+        permanent: true,
+      },
     ];
   },
 

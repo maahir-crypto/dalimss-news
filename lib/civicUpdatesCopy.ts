@@ -64,7 +64,7 @@ export const CIVIC_UPDATES_CITATION = `Suggested citation: Dalimss News, Varanas
 
 export const CIVIC_UPDATES_DATASET_LABEL = "Download the dataset snapshot (CSV)";
 
-/** Hub anchor on civic Varanasi advisories (English), replacing "More Varanasi news". */
+/** Hub anchor on every English Varanasi story (8 Dec 2026: all Varanasi stories, not only civic advisories), replacing "More Varanasi news". */
 export const CIVIC_ARTICLE_HUB_LABEL = "Varanasi news today";
 
 /** Hub anchor on civic Gurugram stories (English), replacing "More Gurugram news". */
@@ -72,7 +72,7 @@ export const GURUGRAM_ARTICLE_HUB_LABEL = "Gurugram news today";
 
 /**
  * English civic stories use a "news today" hub label.
- * Varanasi does this when the civic tracker link is present.
+ * Every English Varanasi story uses it (civic tracker link or not).
  * Gurugram does this when the story matches a Gurugram civic group.
  * There is no Gurugram tracker page. Hindi stories keep their hub label.
  */
@@ -84,7 +84,7 @@ export function civicArticleHubLink(
 ): { href: string; label: string } | null {
   if (!hubLink) return hubLink;
   if (language === "hi") return hubLink;
-  if (hubLink.href === "/varanasi-news" && civicLink) {
+  if (hubLink.href === "/varanasi-news") {
     return { href: hubLink.href, label: CIVIC_ARTICLE_HUB_LABEL };
   }
   if (hubLink.href === "/gurugram-news" && gurugramCivic) {

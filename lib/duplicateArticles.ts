@@ -139,6 +139,13 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "gurugram-mcg-joint-commissioner-postings-december6",
   "gurugram-three-tehsils-land-registry-probe-december4":
     "gurugram-land-registry-acb-three-tehsils-december4",
+  // 8 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+  "varanasi-karaundi-rojgar-mela-documents-dec15-16-2026":
+    "varanasi-karaundi-job-fair-registration-dec15-2026",
+  "gurugram-workplace-awards-december18-notice-december7":
+    "gurugram-workplace-award-december18-confirmation-dec7",
+  "gurugram-fortis-six-hospitals-gleneagles-deal-december7":
+    "gurugram-fortis-gleneagles-vote-december8-notice-dec7",
 };
 
 /** Slug whose URL should be the canonical for this article. */
