@@ -406,6 +406,12 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     ...categoryUrls,
     ...priceHubEntries,
     ...authorUrls,
+    {
+      loc: absoluteUrl("/author/dalimss-news-desk"),
+      lastmod: newestArticle,
+      changefreq: "weekly",
+      priority: "0.3",
+    },
     ...storyUrls,
     ...episodeUrls,
     ...Array.from(articleUrls.values()).map(

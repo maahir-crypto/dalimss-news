@@ -32,6 +32,11 @@ export const editorialTeam: TeamMember[] = [
     slug: "aditya-rudraksh-sehgal",
     title: "Journalist, Varanasi and Automotive",
   },
+  { name: "Ajay Verma", slug: "ajay-verma", title: "News Editor" },
+  { name: "Anamika Pandey", slug: "anamika-pandey", title: "Senior Journalist" },
+  { name: "Sonu Kumar", slug: "sonu-kumar", title: "Journalist" },
+  { name: "Riya Singh", slug: "riya-singh", title: "Journalist" },
+  { name: "Saisa Khandelwal", slug: "saisa-khandelwal", title: "Intern Reporter" },
 ];
 
 export interface BusinessTeamMember {
