@@ -26,6 +26,7 @@ const article = {
   assert.equal(tags.includes("listing-gurugram-news"), true);
   assert.equal(tags.includes("listing-varanasi-airport-news"), true);
   assert.equal(tags.includes("listing-varanasi-news-civic-updates"), true);
+  assert.equal(tags.includes("listing-gurugram-news-civic-updates"), false);
   assert.equal(tags.includes("listing-category-automotive"), false);
 }
 
@@ -65,6 +66,7 @@ const article = {
   });
   assert.equal(traffic.includes("listing-varanasi-news"), true);
   assert.equal(traffic.includes("listing-varanasi-news-civic-updates"), true);
+  assert.equal(traffic.includes("listing-gurugram-news-civic-updates"), false);
 }
 
 {
@@ -115,4 +117,58 @@ console.log("revalidate.test.ts ok");
   });
   assert.ok(removed.includes("listing-purvanchal-news"));
   assert.ok(removed.includes("listing-purvanchal-news-jaunpur"));
+}
+
+{
+  const sealing = listingHtmlCacheTags({
+    slug: "gurugram-mcg-sealing-drive",
+    language: "en",
+    title: "MCG sealing drive in Gurugram markets",
+    category: "Gurugram",
+  });
+  assert.equal(sealing.includes("listing-gurugram-news"), true);
+  assert.equal(sealing.includes("listing-gurugram-news-civic-updates"), true);
+  assert.equal(sealing.includes("listing-varanasi-news-civic-updates"), false);
+  assert.equal(articleRevalidatePaths({
+    slug: "gurugram-mcg-sealing-drive",
+    language: "en",
+    title: "MCG sealing drive in Gurugram markets",
+    category: "Gurugram",
+  }).includes("/gurugram-news/civic-updates"), false);
+}
+
+{
+  const lease = listingHtmlCacheTags({
+    slug: "gurugram-office-lease",
+    language: "en",
+    title: "Gurugram office lease signed",
+    category: "Gurugram",
+  });
+  assert.equal(lease.includes("listing-gurugram-news"), true);
+  assert.equal(lease.includes("listing-gurugram-news-civic-updates"), false);
+}
+
+{
+  const hindiPower = listingHtmlCacheTags({
+    slug: "gurugram-dhbvn-power-cut",
+    language: "hi",
+    title: "DHBVN power cut in Gurugram sectors",
+    category: "Gurugram",
+  });
+  assert.deepEqual(hindiPower, ["listing-gurugram-news-civic-updates"]);
+}
+
+{
+  const edited = listingHtmlCacheTags({
+    slug: "gurugram-city-note",
+    language: "en",
+    title: "Gurugram market hours",
+    category: "Gurugram",
+    previous: {
+      language: "en",
+      title: "Gurugram traffic diversion",
+      category: "Gurugram",
+    },
+  });
+  assert.equal(edited.includes("listing-gurugram-news-civic-updates"), true);
 }

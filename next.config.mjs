@@ -493,6 +493,14 @@ const nextConfig = {
           "/articles/gurugram-fortis-gleneagles-vote-december8-notice-dec7",
         permanent: true,
       },
+      // 9 Dec 2026 same-event merge. Keeper kept (no unique facts in the copy).
+      {
+        source:
+          "/articles/gurugram-cbse-affiliation-meeting-register-december15",
+        destination:
+          "/articles/cbse-open-house-affiliation-meeting-registration",
+        permanent: true,
+      },
     ];
   },
 

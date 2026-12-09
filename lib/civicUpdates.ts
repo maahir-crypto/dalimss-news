@@ -19,6 +19,8 @@ import {
   CIVIC_UPDATES_GROUP_LIMIT,
   CIVIC_UPDATES_INDEX_MIN,
   CIVIC_UPDATES_PATH,
+  GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+  GURUGRAM_CIVIC_UPDATES_PATH,
   civicArticleHubLink,
   civicWindowStart,
 } from "@/lib/civicUpdatesCopy";
@@ -42,6 +44,17 @@ export {
   CIVIC_UPDATES_TRACKER_LABEL,
   CIVIC_UPDATES_WINDOW_DAYS,
   CIVIC_UPDATES_WINDOW_MS,
+  GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+  GURUGRAM_CIVIC_UPDATES_CANONICAL,
+  GURUGRAM_CIVIC_UPDATES_DESCRIPTION,
+  GURUGRAM_CIVIC_UPDATES_H1,
+  GURUGRAM_CIVIC_UPDATES_INTRO,
+  GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
+  GURUGRAM_CIVIC_UPDATES_MORE_LABEL,
+  GURUGRAM_CIVIC_UPDATES_PATH,
+  GURUGRAM_CIVIC_UPDATES_TITLE,
+  GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE,
+  GURUGRAM_CIVIC_UPDATES_TRACKER_LABEL,
   civicLastUpdatedLabel,
   civicUpdatesRobots,
   civicWindowStart,
@@ -317,7 +330,8 @@ export type GurugramCivicGroupId =
   | "traffic"
   | "agencies"
   | "utilities"
-  | "weather";
+  | "weather"
+  | "property";
 
 export type GurugramCivicGroup = {
   id: GurugramCivicGroupId;
@@ -326,9 +340,10 @@ export type GurugramCivicGroup = {
 };
 
 /**
- * Gurugram civic groups. Same whole-word matcher as the Varanasi groups,
- * on title, slug, tags and category. Acronyms match the token only, so
- * GRAP does not match grapes. There is no Gurugram tracker page.
+ * Gurugram civic groups for /gurugram-news/civic-updates.
+ * Same whole-word matcher as the Varanasi groups, on title, slug, tags
+ * and category. Acronyms match the token only, so GRAP does not match
+ * grape or grapes, and RERA, HRERA and DTCP match the token only.
  */
 export const GURUGRAM_CIVIC_GROUPS: readonly GurugramCivicGroup[] = [
   {
@@ -367,6 +382,19 @@ export const GURUGRAM_CIVIC_GROUPS: readonly GurugramCivicGroup[] = [
     label: "Weather and air",
     keywords: ["aqi", "air quality", "air", "weather"],
   },
+  {
+    id: "property",
+    label: "Property, RERA and land records",
+    keywords: [
+      "rera",
+      "hrera",
+      "dtcp",
+      "lal dora",
+      "registry",
+      "tehsil",
+      "occupation certificate",
+    ],
+  },
 ];
 
 const GURUGRAM_EXACT_TOKENS = new Set([
@@ -378,6 +406,9 @@ const GURUGRAM_EXACT_TOKENS = new Set([
   "dhbvn",
   "hvpnl",
   "gmcbl",
+  "rera",
+  "hrera",
+  "dtcp",
 ]);
 
 function textHasGurugramCivicKeyword(text: string, keyword: string): boolean {
@@ -445,9 +476,43 @@ export function civicUpdatesArticleLink(article: {
 }
 
 /**
- * Hub link and Varanasi civic link for one article.
- * The slug prefix chooses the city. The other city's hub link is omitted.
- * Gurugram civic stories keep a single link to /gurugram-news.
+ * Tracker path for a Gurugram story in a Gurugram civic group.
+ * Gurugram identity is articleBreadcrumbCategory slug "gurgaon", which
+ * includes a gurugram- or gurgaon- slug prefix. Null otherwise.
+ */
+export function gurugramCivicUpdatesPathForArticle(article: {
+  slug?: string | null;
+  title?: string | null;
+  category?: string | null;
+  tags?: string | null;
+}): string | null {
+  if (articleBreadcrumbCategory(article.category, article.slug)?.slug !== "gurgaon") {
+    return null;
+  }
+  if (!gurugramCivicGroupForStory(article)) return null;
+  return GURUGRAM_CIVIC_UPDATES_PATH;
+}
+
+/**
+ * Plain text link for a Gurugram story that falls in a civic group.
+ * City match and group match are the tracker functions. Null otherwise.
+ */
+export function gurugramCivicUpdatesArticleLink(article: {
+  slug?: string | null;
+  title?: string | null;
+  category?: string | null;
+  tags?: string | null;
+}): { href: string; label: string } | null {
+  const href = gurugramCivicUpdatesPathForArticle(article);
+  if (!href) return null;
+  return { href, label: GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL };
+}
+
+/**
+ * Hub link and civic tracker link for one article.
+ * The slug prefix chooses the city. The other city's links are omitted.
+ * A Gurugram civic story keeps the single /gurugram-news hub link and
+ * adds the Gurugram tracker link. Varanasi stories keep the Varanasi links.
  */
 export function articleCityAnchors(article: {
   slug?: string | null;
@@ -462,9 +527,12 @@ export function articleCityAnchors(article: {
   civic: { href: string; label: string } | null;
 } {
   const category = articleBreadcrumbCategory(article.category, article.slug);
-  const civic = civicUpdatesArticleLink(article);
+  const gurugramStory = category?.slug === "gurgaon";
   const gurugramCivic =
-    category?.slug === "gurgaon" && gurugramCivicGroupForStory(article) !== null;
+    gurugramStory && gurugramCivicGroupForStory(article) !== null;
+  const civic = gurugramStory
+    ? gurugramCivicUpdatesArticleLink(article)
+    : civicUpdatesArticleLink(article);
   return {
     hub: civicArticleHubLink(
       cityHubMoreNewsLink(category?.slug, article.language),
@@ -536,6 +604,92 @@ export function groupCivicStories(
   }
 
   const groups = CIVIC_UPDATE_GROUPS.flatMap((group) => {
+    const items = buckets.get(group.id) || [];
+    if (items.length === 0) return [];
+    return [{ id: group.id, label: group.label, items }];
+  });
+  const items = groups.flatMap((group) => group.items);
+
+  return {
+    groups,
+    items,
+    newestPublishedAt,
+    indexable: items.length >= CIVIC_UPDATES_INDEX_MIN,
+  };
+}
+
+export type GurugramCivicUpdateGroup = {
+  id: GurugramCivicGroupId;
+  label: string;
+  items: CivicUpdateItem[];
+};
+
+export type GurugramCivicUpdateList = {
+  groups: GurugramCivicUpdateGroup[];
+  items: CivicUpdateItem[];
+  newestPublishedAt: string | null;
+  indexable: boolean;
+};
+
+/**
+ * Gurugram civic list. Same window, group limit and date fields as the
+ * Varanasi tracker. A story is listed only when articleBreadcrumbCategory
+ * is Gurugram (slug "gurgaon", including a gurugram- or gurgaon- slug
+ * prefix) and a Gurugram civic group matches. Other stories are left out.
+ */
+export function groupGurugramCivicStories(
+  stories: readonly CivicStorySource[],
+  now: Date
+): GurugramCivicUpdateList {
+  const start = civicWindowStart(now).getTime();
+  const end = now.getTime();
+  const ordered = stories.slice().sort((left, right) => {
+    const delta =
+      (publishedMillis(right.createdAt) || 0) -
+      (publishedMillis(left.createdAt) || 0);
+    if (delta !== 0) return delta;
+    return right.id - left.id;
+  });
+
+  const buckets = new Map<GurugramCivicGroupId, CivicUpdateItem[]>();
+  for (const group of GURUGRAM_CIVIC_GROUPS) buckets.set(group.id, []);
+  const seen = new Set<string>();
+  let newestPublishedAt: string | null = null;
+  let newestMillis = -1;
+
+  for (const story of ordered) {
+    const published = publishedMillis(story.createdAt);
+    if (published === null || published < start || published > end) continue;
+    if (articleBreadcrumbCategory(story.category, story.slug)?.slug !== "gurgaon") {
+      continue;
+    }
+    const group = gurugramCivicGroupForStory(story);
+    if (!group) continue;
+    const bucket = buckets.get(group.id);
+    if (!bucket || bucket.length >= CIVIC_UPDATES_GROUP_LIMIT) continue;
+
+    const slug = canonicalArticleSlug(story.slug);
+    if (!isPublicSlug(slug) || seen.has(slug)) continue;
+    const title = oneLine(story.title);
+    if (!title) continue;
+    seen.add(slug);
+
+    const excerpt = story.metaDescription ? oneLine(story.metaDescription) : "";
+    bucket.push({
+      id: story.id,
+      slug,
+      title,
+      href: articlePath(slug),
+      publishedAt: new Date(published).toISOString(),
+      excerpt: excerpt || null,
+    });
+    if (published > newestMillis) {
+      newestMillis = published;
+      newestPublishedAt = new Date(published).toISOString();
+    }
+  }
+
+  const groups = GURUGRAM_CIVIC_GROUPS.flatMap((group) => {
     const items = buckets.get(group.id) || [];
     if (items.length === 0) return [];
     return [{ id: group.id, label: group.label, items }];

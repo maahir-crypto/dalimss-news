@@ -70,11 +70,44 @@ export const CIVIC_ARTICLE_HUB_LABEL = "Varanasi news today";
 /** Hub anchor on civic Gurugram stories (English), replacing "More Gurugram news". */
 export const GURUGRAM_ARTICLE_HUB_LABEL = "Gurugram news today";
 
+export const GURUGRAM_CIVIC_UPDATES_PATH = "/gurugram-news/civic-updates";
+export const GURUGRAM_CIVIC_UPDATES_CANONICAL = `${SITE_URL}${GURUGRAM_CIVIC_UPDATES_PATH}`;
+
+/** 59 characters. Stays under 60 before the site suffix. */
+export const GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE =
+  "Gurugram civic updates: traffic, MCG, GMDA, power and water";
+
+/**
+ * Full document title. Set on <title> directly. Do not pass this through
+ * trimTitleAtWordBoundary: that helper stops at 60 characters and would
+ * cut the brand off this title.
+ */
+export const GURUGRAM_CIVIC_UPDATES_TITLE = `${GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE} | Dalimss News`;
+
+export const GURUGRAM_CIVIC_UPDATES_H1 = "Gurugram civic updates";
+
+export const GURUGRAM_CIVIC_UPDATES_DESCRIPTION =
+  "Dated Gurugram traffic, MCG and GMDA orders, power, water, air quality and property notices from official sources, newest first.";
+
+export const GURUGRAM_CIVIC_UPDATES_INTRO =
+  "This page collects Dalimss News reports on public notices in Gurugram: traffic and challans from Gurugram Traffic Police, orders from the Municipal Corporation of Gurugram (MCG) and the Gurugram Metropolitan Development Authority (GMDA), power and water notices from DHBVN, air quality, and property, RERA and land record notices from HRERA. Each row links to our story with its source. The publish date is in IST. The list shows the newest reports first and updates as the Gurugram desk publishes.";
+
+export const GURUGRAM_CIVIC_UPDATES_TRACKER_LABEL =
+  "Gurugram civic updates tracker";
+export const GURUGRAM_CIVIC_UPDATES_MORE_LABEL = "More Gurugram news";
+
+/** Plain anchor on a Gurugram story that falls in a civic group. */
+export const GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL =
+  "Gurugram civic updates: traffic, MCG, GMDA, power and water";
+
+export const GURUGRAM_CIVIC_UPDATES_LLMS_LINE =
+  `Gurugram civic updates: ${GURUGRAM_CIVIC_UPDATES_CANONICAL}. Traffic and challans, MCG and GMDA orders, power and water, air quality and property notices, collected from official orders.`;
+
 /**
  * English civic stories use a "news today" hub label.
  * Every English Varanasi story uses it (civic tracker link or not).
  * Gurugram does this when the story matches a Gurugram civic group.
- * There is no Gurugram tracker page. Hindi stories keep their hub label.
+ * Hindi stories keep their hub label.
  */
 export function civicArticleHubLink(
   hubLink: { href: string; label: string } | null,

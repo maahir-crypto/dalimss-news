@@ -20,6 +20,18 @@ import {
   CIVIC_UPDATES_TITLE,
   CIVIC_UPDATES_TITLE_BEFORE_PIPE,
   CIVIC_UPDATES_TRACKER_LABEL,
+  GURUGRAM_CIVIC_GROUPS,
+  GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+  GURUGRAM_CIVIC_UPDATES_CANONICAL,
+  GURUGRAM_CIVIC_UPDATES_DESCRIPTION,
+  GURUGRAM_CIVIC_UPDATES_H1,
+  GURUGRAM_CIVIC_UPDATES_INTRO,
+  GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
+  GURUGRAM_CIVIC_UPDATES_MORE_LABEL,
+  GURUGRAM_CIVIC_UPDATES_PATH,
+  GURUGRAM_CIVIC_UPDATES_TITLE,
+  GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE,
+  GURUGRAM_CIVIC_UPDATES_TRACKER_LABEL,
   articleCityAnchors,
   civicGroupForStory,
   civicLastUpdatedLabel,
@@ -28,7 +40,10 @@ import {
   civicUpdatesRobots,
   formatCivicPublishedAt,
   groupCivicStories,
+  groupGurugramCivicStories,
   gurugramCivicGroupForStory,
+  gurugramCivicUpdatesArticleLink,
+  gurugramCivicUpdatesPathForArticle,
   articleMatchesVaranasiHub,
   type CivicStorySource,
 } from "./civicUpdates";
@@ -659,8 +674,17 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
     ["weather-forecast-for-the-week", "weather"],
     ["gurugram-seniors-varanasi-pilgrimage-registration-december2", undefined],
     ["grapes-on-sale", undefined],
+    ["grape", undefined],
     ["business-summit", undefined],
     ["airport-expansion", undefined],
+    ["rera-notice", "property"],
+    ["hrera-order", "property"],
+    ["dtcp-approval", "property"],
+    ["lal-dora-plot", "property"],
+    ["land-registry", "property"],
+    ["tehsil-office", "property"],
+    ["occupation-certificate-issued", "property"],
+    ["reran-the-numbers", undefined],
   ];
   for (const [slug, groupId] of grouped) {
     assert.equal(gurugramCivicGroupForStory({ slug })?.id, groupId, slug);
@@ -727,7 +751,10 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
     }),
     {
       hub: { href: "/gurugram-news", label: "Gurugram news today" },
-      civic: null,
+      civic: {
+        href: GURUGRAM_CIVIC_UPDATES_PATH,
+        label: GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+      },
     }
   );
   assert.deepEqual(
@@ -780,5 +807,375 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
       language: "en",
     }).hub,
     { href: "/varanasi-news", label: "Varanasi news today" }
+  );
+}
+
+{
+  assert.equal(GURUGRAM_CIVIC_UPDATES_H1, "Gurugram civic updates");
+  assert.equal(
+    GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE,
+    "Gurugram civic updates: traffic, MCG, GMDA, power and water"
+  );
+  assert.equal(GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE.length, 59);
+  assert.ok(GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE.length < 60);
+  assert.equal(
+    GURUGRAM_CIVIC_UPDATES_TITLE,
+    `${GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE} | Dalimss News`
+  );
+  assert.equal(
+    GURUGRAM_CIVIC_UPDATES_CANONICAL,
+    "https://dalimss.news/gurugram-news/civic-updates"
+  );
+  assert.equal(GURUGRAM_CIVIC_UPDATES_PATH, "/gurugram-news/civic-updates");
+  assert.ok(GURUGRAM_CIVIC_UPDATES_DESCRIPTION.length <= 155);
+  assert.equal(
+    metaDescription(GURUGRAM_CIVIC_UPDATES_DESCRIPTION),
+    GURUGRAM_CIVIC_UPDATES_DESCRIPTION
+  );
+  assert.ok(GURUGRAM_CIVIC_UPDATES_DESCRIPTION.includes("newest first"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_DESCRIPTION.includes("official sources"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_INTRO.includes("Gurugram Traffic Police"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_INTRO.includes("MCG"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_INTRO.includes("GMDA"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_INTRO.includes("DHBVN"));
+  assert.ok(GURUGRAM_CIVIC_UPDATES_INTRO.includes("HRERA"));
+  assert.ok(
+    GURUGRAM_CIVIC_UPDATES_INTRO.includes("Each row links to our story with its source")
+  );
+  assert.equal(
+    GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
+    "Gurugram civic updates: https://dalimss.news/gurugram-news/civic-updates. Traffic and challans, MCG and GMDA orders, power and water, air quality and property notices, collected from official orders."
+  );
+  assert.equal(GURUGRAM_CIVIC_UPDATES_MORE_LABEL, "More Gurugram news");
+  assert.equal(
+    GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+    GURUGRAM_CIVIC_UPDATES_TITLE_BEFORE_PIPE
+  );
+  for (const value of [
+    GURUGRAM_CIVIC_UPDATES_H1,
+    GURUGRAM_CIVIC_UPDATES_TITLE,
+    GURUGRAM_CIVIC_UPDATES_DESCRIPTION,
+    GURUGRAM_CIVIC_UPDATES_INTRO,
+    GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
+    GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+  ]) {
+    assert.equal(value.includes("\u2014"), false);
+    assert.equal(value.includes("\u2013"), false);
+  }
+  assert.equal(
+    TOPIC_HUBS.gurugram.introLink?.label,
+    GURUGRAM_CIVIC_UPDATES_TRACKER_LABEL
+  );
+  assert.equal(TOPIC_HUBS.gurugram.introLink?.href, GURUGRAM_CIVIC_UPDATES_PATH);
+  assert.equal(TOPIC_HUBS.varanasi.introLink?.href, CIVIC_UPDATES_PATH);
+  assert.equal(isAllowedSitemapLoc(`${SITE_URL}${GURUGRAM_CIVIC_UPDATES_PATH}`), true);
+}
+
+{
+  assert.deepEqual(
+    GURUGRAM_CIVIC_GROUPS.map((group) => group.id),
+    ["traffic", "agencies", "utilities", "weather", "property"]
+  );
+  const property = GURUGRAM_CIVIC_GROUPS[GURUGRAM_CIVIC_GROUPS.length - 1];
+  assert.equal(property.label, "Property, RERA and land records");
+  assert.deepEqual(
+    [...property.keywords],
+    ["rera", "hrera", "dtcp", "lal dora", "registry", "tehsil", "occupation certificate"]
+  );
+  assert.equal(CIVIC_UPDATE_GROUPS.length, 7);
+  assert.equal(gurugramCivicGroupForStory({ title: "grape" })?.id, undefined);
+  assert.equal(gurugramCivicGroupForStory({ slug: "grape" })?.id, undefined);
+  assert.equal(gurugramCivicGroupForStory({ title: "grap" })?.id, "agencies");
+  assert.equal(
+    gurugramCivicGroupForStory({ title: "Traffic and RERA notice" })?.id,
+    "traffic"
+  );
+}
+
+{
+  const link = {
+    href: GURUGRAM_CIVIC_UPDATES_PATH,
+    label: GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL,
+  };
+  const sealing = {
+    slug: "gurugram-mcg-sealing",
+    title: "MCG sealing drive",
+    category: "Gurugram",
+  };
+  assert.deepEqual(gurugramCivicUpdatesArticleLink(sealing), link);
+  assert.equal(gurugramCivicUpdatesPathForArticle(sealing), GURUGRAM_CIVIC_UPDATES_PATH);
+  assert.equal(
+    gurugramCivicUpdatesArticleLink({
+      slug: "gurugram-office-lease",
+      title: "Gurugram office lease",
+      category: "Gurugram",
+    }),
+    null
+  );
+  assert.equal(
+    gurugramCivicUpdatesArticleLink({
+      slug: "varanasi-traffic-plan",
+      title: "Varanasi traffic plan",
+      category: "Varanasi",
+    }),
+    null
+  );
+  assert.equal(civicUpdatesArticleLink(sealing), null);
+  assert.deepEqual(
+    articleCityAnchors({ ...sealing, language: "en" }),
+    {
+      hub: { href: "/gurugram-news", label: "Gurugram news today" },
+      civic: link,
+    }
+  );
+  assert.deepEqual(
+    articleCityAnchors({
+      slug: "varanasi-traffic-plan",
+      title: "Varanasi traffic plan",
+      category: "Varanasi",
+      language: "en",
+    }).civic,
+    { href: CIVIC_UPDATES_PATH, label: CIVIC_UPDATES_ARTICLE_LABEL }
+  );
+  assert.equal(GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2014"), false);
+  assert.equal(GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2013"), false);
+}
+
+{
+  const listed = groupGurugramCivicStories(
+    [
+      story({
+        id: 1,
+        slug: "gurugram-traffic-plan",
+        title: "Gurugram traffic plan",
+        category: "Gurugram",
+        createdAt: at(1),
+        metaDescription: "  Road   note\n",
+      }),
+      story({
+        id: 2,
+        slug: "gurgaon-dtcp-approval",
+        title: "DTCP approval",
+        category: "India",
+        createdAt: at(2),
+      }),
+      story({
+        id: 3,
+        slug: "haryana-power-cut",
+        title: "Haryana power cut",
+        category: "India",
+      }),
+      story({
+        id: 4,
+        slug: "gurugram-office-lease",
+        title: "Gurugram office lease",
+        category: "Gurugram",
+      }),
+      story({
+        id: 5,
+        slug: "varanasi-gmda-traffic",
+        title: "GMDA traffic review",
+        category: "Gurugram",
+      }),
+      story({
+        id: 6,
+        slug: "gurugram-old-traffic",
+        title: "Gurugram traffic plan",
+        category: "Gurugram",
+        createdAt: at(30, 1),
+      }),
+      story({
+        id: 7,
+        slug: "gurugram-future-traffic",
+        title: "Gurugram traffic plan",
+        category: "Gurugram",
+        createdAt: new Date(NOW.getTime() + 1000).toISOString(),
+      }),
+      story({
+        id: 8,
+        slug: "gurugram-boundary-traffic",
+        title: "Gurugram traffic plan",
+        category: "Gurugram",
+        createdAt: at(30),
+      }),
+      story({
+        id: 9,
+        slug: "mcg-sealing-notice",
+        title: "MCG sealing notice",
+        category: "Gurugram",
+        createdAt: at(3),
+      }),
+    ],
+    NOW
+  );
+  assert.equal(listed.newestPublishedAt, at(1));
+  assert.equal(listed.items[0].excerpt, "Road note");
+  assert.equal(
+    formatCivicPublishedAt(listed.items[0].publishedAt),
+    formatCivicPublishedAt(at(1))
+  );
+  assert.deepEqual(
+    listed.groups.map((group) => group.id),
+    ["traffic", "agencies", "property"]
+  );
+  assert.equal(
+    listed.items.some((item) => item.slug === "haryana-power-cut"),
+    false
+  );
+  assert.equal(
+    listed.items.some((item) => item.slug === "gurugram-office-lease"),
+    false
+  );
+  assert.equal(
+    listed.items.some((item) => item.slug === "varanasi-gmda-traffic"),
+    false
+  );
+  assert.equal(
+    listed.items.some((item) =>
+      item.slug === "gurugram-old-traffic" || item.slug === "gurugram-future-traffic"
+    ),
+    false
+  );
+  assert.equal(
+    listed.items.some((item) => item.slug === "gurugram-boundary-traffic"),
+    true
+  );
+  assert.equal(listed.indexable, true);
+
+  const thin = groupGurugramCivicStories(
+    [
+      story({
+        id: 1,
+        slug: "gurugram-traffic-one",
+        title: "Gurugram traffic one",
+        category: "Gurugram",
+      }),
+      story({
+        id: 2,
+        slug: "gurugram-rera-one",
+        title: "Gurugram RERA notice",
+        category: "Gurugram",
+      }),
+    ],
+    NOW
+  );
+  assert.equal(thin.items.length, 2);
+  assert.equal(thin.indexable, false);
+  assert.equal(civicUpdatesRobots(thin.items.length), CIVIC_UPDATES_ROBOTS_THIN);
+  const enough = groupGurugramCivicStories(
+    [
+      story({
+        id: 1,
+        slug: "gurugram-traffic-one",
+        title: "Gurugram traffic one",
+        category: "Gurugram",
+      }),
+      story({
+        id: 2,
+        slug: "gurugram-traffic-two",
+        title: "Gurugram traffic two",
+        category: "Gurugram",
+      }),
+      story({
+        id: 3,
+        slug: "gurugram-rera-one",
+        title: "Gurugram RERA notice",
+        category: "Gurugram",
+      }),
+    ],
+    NOW
+  );
+  assert.equal(enough.indexable, true);
+  assert.equal(civicUpdatesRobots(enough.items.length), CIVIC_UPDATES_ROBOTS_INDEX);
+  assert.equal(civicUpdatesRobots(0), CIVIC_UPDATES_ROBOTS_THIN);
+
+  const capped = groupGurugramCivicStories(
+    Array.from({ length: 16 }, (_, index) =>
+      story({
+        id: index + 1,
+        slug: `gurugram-traffic-${index + 1}`,
+        title: `Gurugram traffic update ${index + 1}`,
+        category: "Gurugram",
+        createdAt: new Date(NOW.getTime() - (16 - index) * 60 * 1000).toISOString(),
+      })
+    ),
+    NOW
+  );
+  assert.equal(capped.items.length, 15);
+  assert.equal(capped.items[0].id, 16);
+  assert.equal(capped.items.some((item) => item.id === 1), false);
+
+  const firstGroup = groupGurugramCivicStories(
+    [
+      story({
+        id: 1,
+        slug: "gurugram-traffic-rera-notice",
+        title: "Traffic and RERA notice",
+        category: "Gurugram",
+      }),
+    ],
+    NOW
+  );
+  assert.deepEqual(
+    firstGroup.groups.map((group) => group.id),
+    ["traffic"]
+  );
+  assert.equal(
+    groupCivicStories(
+      [
+        story({
+          id: 1,
+          slug: "gurugram-rera-registry-notice",
+          title: "Gurugram RERA registry notice",
+          category: "Gurugram",
+        }),
+      ],
+      NOW
+    ).items.length,
+    0
+  );
+}
+
+{
+  const dataSrc = readFileSync(
+    new URL("./civicUpdatesData.ts", import.meta.url),
+    "utf8"
+  );
+  assert.ok(dataSrc.includes("TOPIC_HUBS.gurugram.keywords"));
+  assert.ok(dataSrc.includes("listingSlugNotIn()"));
+  assert.ok(dataSrc.includes("groupGurugramCivicStories"));
+  const page = readFileSync(
+    new URL("../pages/gurugram-news/civic-updates.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.ok(page.includes("GURUGRAM_CIVIC_UPDATES_CANONICAL"));
+  assert.ok(page.includes('name: "Gurugram News"'));
+  assert.ok(page.includes('name: "Gurugram civic updates"'));
+  assert.ok(page.includes('"@type": "CollectionPage"'));
+  assert.ok(page.includes("itemListSchema"));
+  assert.ok(page.includes("civicUpdatesRobots"));
+  assert.ok(page.includes("formatCivicPublishedAt"));
+  assert.ok(page.includes("listingHtmlCacheTag(GURUGRAM_CIVIC_UPDATES_PATH)"));
+  assert.equal(page.includes("\u2014"), false);
+  assert.equal(page.includes("\u2013"), false);
+  const sitemap = readFileSync(
+    new URL("../pages/sitemap.xml.ts", import.meta.url),
+    "utf8"
+  );
+  const newsSitemap = readFileSync(
+    new URL("../pages/news-sitemap.xml.ts", import.meta.url),
+    "utf8"
+  );
+  assert.ok(sitemap.includes("GURUGRAM_CIVIC_UPDATES_PATH"));
+  assert.ok(sitemap.includes("gurugramCivicUpdates.newestPublishedAt"));
+  assert.equal(newsSitemap.includes("gurugram-news/civic-updates"), false);
+  assert.equal(newsSitemap.includes("civic-updates"), false);
+  const llms = buildLlmsTxt([], "");
+  const newsLine =
+    "Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.";
+  const start = llms.indexOf(newsLine);
+  assert.ok(start !== -1);
+  assert.ok(
+    llms.slice(start + newsLine.length).startsWith(`\n- ${GURUGRAM_CIVIC_UPDATES_LLMS_LINE}`)
   );
 }
