@@ -6,6 +6,7 @@
 import {
   CIVIC_UPDATES_DATASET_LLMS_BULLET,
   CIVIC_UPDATES_LLMS_BULLET,
+  GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
 } from "@/lib/civicUpdatesCopy";
 
 const LLMS_TXT_BYTE_LIMIT = 60 * 1024;
@@ -23,6 +24,7 @@ Dalimss News is published by PAMF Digimedia Private Limited, Gurugram, Haryana, 
 ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.
+- ${GURUGRAM_CIVIC_UPDATES_LLMS_LINE}
 - BHU News: https://dalimss.news/bhu-news
 - Varanasi Infrastructure: https://dalimss.news/varanasi-infrastructure
 - Kashi Vishwanath News: https://dalimss.news/kashi-vishwanath-news

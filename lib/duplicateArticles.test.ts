@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 52);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 53);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -476,6 +476,23 @@ loadRedirects()
     ["varanasi-karaundi-rojgar-mela-documents-dec15-16-2026", "varanasi-karaundi-job-fair-registration-dec15-2026"],
     ["gurugram-workplace-awards-december18-notice-december7", "gurugram-workplace-award-december18-confirmation-dec7"],
     ["gurugram-fortis-six-hospitals-gleneagles-deal-december7", "gurugram-fortis-gleneagles-vote-december8-notice-dec7"],
+  ];
+  for (const [copy, keeper] of pairs) {
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(isDuplicateArticleCopy(keeper), false);
+    assert.equal(duplicateCanonicalSlug(copy), keeper);
+  }
+}
+
+// 9 Dec 2026 same-event merge.
+{
+  const pairs: [string, string][] = [
+    [
+      "gurugram-cbse-affiliation-meeting-register-december15",
+      "cbse-open-house-affiliation-meeting-registration",
+    ],
   ];
   for (const [copy, keeper] of pairs) {
     assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);

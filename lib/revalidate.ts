@@ -6,7 +6,10 @@ import {
   listingHtmlCacheTag,
 } from "@/lib/publicCache";
 import { canonicalArticleSlug } from "@/lib/seo";
-import { civicUpdatesPathForArticle } from "@/lib/civicUpdates";
+import {
+  civicUpdatesPathForArticle,
+  gurugramCivicUpdatesPathForArticle,
+} from "@/lib/civicUpdates";
 import { isPurvanchalArticle, purvanchalDistrictsForArticle, type PurvanchalArticle } from "@/lib/purvanchal";
 import { topicHubPathsForArticle } from "@/lib/topicHubs";
 
@@ -82,8 +85,10 @@ function civicListingPaths(article: {
   tags?: string | null;
   focusKeyword?: string | null;
 }): string[] {
-  const path = civicUpdatesPathForArticle(article);
-  return path ? [path] : [];
+  return [
+    civicUpdatesPathForArticle(article),
+    gurugramCivicUpdatesPathForArticle(article),
+  ].filter((path): path is string => Boolean(path));
 }
 
 function purvanchalListingPaths(article: PurvanchalArticle): string[] {

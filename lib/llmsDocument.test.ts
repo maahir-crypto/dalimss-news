@@ -90,6 +90,15 @@ assert.ok(
 assert.ok(
   body.includes("Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.")
 );
+{
+  const newsLine =
+    "Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.";
+  const civicLine =
+    "Gurugram civic updates: https://dalimss.news/gurugram-news/civic-updates. Traffic and challans, MCG and GMDA orders, power and water, air quality and property notices, collected from official orders.";
+  const start = body.indexOf(newsLine);
+  assert.ok(start !== -1);
+  assert.ok(body.slice(start + newsLine.length).startsWith(`\n- ${civicLine}`));
+}
 assert.equal(body.includes("\u2014"), false);
 assert.equal(body.includes("\u2013"), false);
 assert.ok(body.includes("Example - story"));

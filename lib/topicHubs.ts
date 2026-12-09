@@ -110,6 +110,10 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
       "Latest Gurugram (Gurgaon) news today from Dalimss News: verified civic, traffic, real estate, corporate, neighbourhood and Haryana reporting.",
     intro:
       "Dalimss News is headquartered in Gurugram and Varanasi, and its Gurugram desk covers the city and the wider district. Coverage follows the Municipal Corporation of Gurugram (MCG), the Gurugram Metropolitan Development Authority (GMDA), traffic, real estate and neighbourhood civic issues. Stories that use Gurgaon, the city's former name, appear here too, newest first.",
+    introLink: {
+      label: "Gurugram civic updates tracker",
+      href: "/gurugram-news/civic-updates",
+    },
     canonicalPath: "/gurugram-news",
     feedPath: "/gurugram/feed.xml",
     keywords: ["Gurugram", "Gurgaon", "Cyber City", "Haryana", "गुरुग्राम"],

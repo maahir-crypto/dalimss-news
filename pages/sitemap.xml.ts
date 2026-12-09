@@ -29,8 +29,11 @@ import {
   laterDate,
   maxDate,
 } from "@/lib/sitemapDates";
-import { loadCivicUpdates } from "@/lib/civicUpdatesData";
-import { CIVIC_UPDATES_PATH } from "@/lib/civicUpdatesCopy";
+import { loadCivicUpdates, loadGurugramCivicUpdates } from "@/lib/civicUpdatesData";
+import {
+  CIVIC_UPDATES_PATH,
+  GURUGRAM_CIVIC_UPDATES_PATH,
+} from "@/lib/civicUpdatesCopy";
 
 const BASE_URL = "https://dalimss.news";
 
@@ -124,7 +127,7 @@ function listingEntries(
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const [articles, stories, podcastEpisodes, civicUpdates, purvanchalArticles] = await Promise.all([
+  const [articles, stories, podcastEpisodes, civicUpdates, gurugramCivicUpdates, purvanchalArticles] = await Promise.all([
     prisma.article.findMany({
       select: {
         slug: true,
@@ -160,6 +163,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       orderBy: { publishedAt: "desc" },
     }),
     loadCivicUpdates(new Date()),
+    loadGurugramCivicUpdates(new Date()),
     prisma.article.findMany({
       where: purvanchalArticleWhere(),
       select: { slug: true, tags: true, category: true, createdAt: true },
@@ -169,6 +173,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 
   const civicLastMod = civicUpdates.newestPublishedAt
     ? new Date(civicUpdates.newestPublishedAt)
+    : null;
+  const gurugramCivicLastMod = gurugramCivicUpdates.newestPublishedAt
+    ? new Date(gurugramCivicUpdates.newestPublishedAt)
     : null;
 
   const bulkUpdatedAt = bulkUpdatedAtMillis(
@@ -263,6 +270,12 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       priority: "0.8",
       freq: "hourly",
       lastmod: civicLastMod,
+    },
+    {
+      path: GURUGRAM_CIVIC_UPDATES_PATH,
+      priority: "0.8",
+      freq: "hourly",
+      lastmod: gurugramCivicLastMod,
     },
     {
       path: "/gurugram-news",

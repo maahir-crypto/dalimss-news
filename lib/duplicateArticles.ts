@@ -146,6 +146,9 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "gurugram-workplace-award-december18-confirmation-dec7",
   "gurugram-fortis-six-hospitals-gleneagles-deal-december7":
     "gurugram-fortis-gleneagles-vote-december8-notice-dec7",
+  // 9 Dec 2026 same-event merge. Keeper kept (no unique facts in the copy).
+  "gurugram-cbse-affiliation-meeting-register-december15":
+    "cbse-open-house-affiliation-meeting-registration",
 };
 
 /** Slug whose URL should be the canonical for this article. */
