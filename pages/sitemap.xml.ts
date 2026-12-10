@@ -253,6 +253,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     { path: "/how-we-use-ai", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/ownership", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/contact", priority: "0.5", freq: "monthly", lastmod: null },
+    { path: "/app", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/privacy-policy", priority: "0.3", freq: "monthly", lastmod: null },
     { path: "/editorial-policy", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/corrections-policy", priority: "0.5", freq: "monthly", lastmod: null },
