@@ -4,6 +4,7 @@ import {
   appCtaCopy,
   appCtaForStory,
   appCtaPlacement,
+  appHubLink,
   appPlayUrl,
 } from "./appCta";
 
@@ -158,5 +159,17 @@ assert.equal(
   assert.equal(links[0].target.package_name, "com.dalimss.dalimss_news");
   assert.equal(links[0].target.sha256_cert_fingerprints.length, 1);
 }
+
+// Hub links
+assert.equal(
+  appHubLink("varanasi")?.href,
+  "https://app.dalimss.news/varanasi?utm_source=website&utm_medium=banner&utm_campaign=varanasi_launch&utm_content=hub"
+);
+assert.equal(
+  appHubLink("gurugram")?.href,
+  "https://app.dalimss.news/gurugram?utm_source=website&utm_medium=banner&utm_campaign=gurgaon_launch&utm_content=hub"
+);
+assert.equal(appHubLink("gurugram")?.text, "Gurugram news in 60 words, with sources. Free Android app.");
+assert.equal(appHubLink("bhu"), null);
 
 console.log("appCta tests passed");

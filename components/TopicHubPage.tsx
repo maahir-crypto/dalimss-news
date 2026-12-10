@@ -25,6 +25,7 @@ import {
   toISOWithTZ,
 } from "@/lib/seo";
 import { TopicHubProps } from "@/lib/topicHubs";
+import { appHubLink } from "@/lib/appCta";
 import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 
 export default function TopicHubPage({
@@ -37,6 +38,7 @@ export default function TopicHubPage({
   totalPages,
 }: TopicHubProps) {
   const canonicalPath = listingPath(hub.canonicalPath, page);
+  const appLink = appHubLink(hub.slug);
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
   const baseTitle =
     hub.seoTitle || `${hub.title} - Latest Verified Updates | ${SITE_NAME}`;
@@ -317,6 +319,19 @@ export default function TopicHubPage({
           pathname={hub.canonicalPath}
           hasMore={page < totalPages}
         />
+
+        {appLink && page === 1 && (
+          <p className="mb-8 border-t border-gray-200 pt-5 text-base text-gray-800">
+            {appLink.text}{" "}
+            <a
+              href={appLink.href}
+              rel="noopener"
+              className="font-semibold text-red-700 underline underline-offset-2"
+            >
+              {appLink.label}
+            </a>
+          </p>
+        )}
 
         <section className="border-t border-gray-200 pt-8">
           <h2 className="text-xl md:text-2xl font-bold font-serif text-gray-900 mb-5">
