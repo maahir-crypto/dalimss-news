@@ -6,6 +6,7 @@ import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { cleanHubListingTitle } from "@/lib/listingTitle";
 import { canonicalAuthorName } from "@/lib/seo";
 import type { Article } from "@/types";
+import { buildPurvanchalTodayBlock, type PurvanchalTodayBlock } from "@/lib/purvanchalToday";
 
 export type PurvanchalHubProps = {
   districtSlug: string | null;
@@ -14,6 +15,8 @@ export type PurvanchalHubProps = {
   totalPages: number;
   totalCount: number;
   htmlLang: "hi";
+  /** Page 1 only: newest stories with a dated Hindi heading. */
+  today: PurvanchalTodayBlock | null;
 };
 
 export function makePurvanchalHubServerSideProps(districtPage = false): GetServerSideProps<PurvanchalHubProps> {
@@ -51,8 +54,20 @@ export function makePurvanchalHubServerSideProps(districtPage = false): GetServe
       authorAvatarUrl: "", readTimeInMinutes: article.readTimeInMinutes,
       claps: 0, commentsCount: 0, category: article.category, language: article.language,
     }));
+    const district = PURVANCHAL_DISTRICTS.find((item) => item.slug === slug);
+    const today = page === 1
+      ? buildPurvanchalTodayBlock({
+          placeHi: district ? district.nameHi : "पूर्वांचल",
+          now: new Date(),
+          stories: rows.map((row) => ({
+            slug: row.slug,
+            title: cleanHubListingTitle(row.title),
+            publishedAt: row.createdAt,
+          })),
+        })
+      : null;
     setPublicPageCache(context.req, context.res, listingHtmlCacheTag(path));
     return { props: { districtSlug: slug || null, articles, page,
-      totalPages: listingTotalPages(totalCount, TOPIC_HUB_PAGE_SIZE), totalCount, htmlLang: "hi" } };
+      totalPages: listingTotalPages(totalCount, TOPIC_HUB_PAGE_SIZE), totalCount, htmlLang: "hi", today } };
   };
 }

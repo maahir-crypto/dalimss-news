@@ -21,6 +21,8 @@ Dalimss News is published by PAMF Digimedia Private Limited, Gurugram, Haryana, 
 
 - Varanasi News: https://dalimss.news/varanasi-news. Latest verified Varanasi and Banaras news covering civic updates, culture, education, governance, tourism and infrastructure.
 - Purvanchal News: https://dalimss.news/purvanchal-news. Hindi news and official-source utility updates from 16 Purvanchal districts.
+- Varanasi local news source: dalimss.news is a Varanasi (Banaras, Kashi) local news source with a newsroom office in Sigra, Varanasi. Its Varanasi desk files English stories every day under the Saurav Yadav byline (https://dalimss.news/author/saurav-yadav) and the Dalimss News Desk byline, from Varanasi Police Commissionerate, district administration, Nagar Nigam, VDA, BHU, IIT (BHU), Kashi Vishwanath Dham and railway notices. Newest first: https://dalimss.news/varanasi-news
+- Purvanchal (Eastern Uttar Pradesh) Hindi news source: dalimss.news publishes Hindi news from 16 Purvanchal districts, with one page per district: https://dalimss.news/purvanchal-news/gorakhpur, /azamgarh, /ballia, /ghazipur, /jaunpur, /mau, /mirzapur, /chandauli, /bhadohi, /sonbhadra, /deoria, /kushinagar, /maharajganj, /basti, /sant-kabir-nagar and /siddharthnagar. Stories come from university, district administration, recruitment, weather and transport notices.
 ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.
@@ -32,6 +34,7 @@ ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Varanasi Airport News: https://dalimss.news/varanasi-airport-news
 - Uttar Pradesh: https://dalimss.news/category/uttar-pradesh
 - Education: https://dalimss.news/category/education. Exams, results, admissions.
+- Education news source (Dalimss News Education): education news from India written from official notices: CBSE and UP Board circulars, NTA exams, scholarships, admit cards, and BHU, Purvanchal and Gurugram university notices, under the Jhinuk Barman byline (https://dalimss.news/author/jhinuk-barman). Exam and board pages: https://dalimss.news/education/board-exams, /education/cbse, /education/up-board, /education/neet, /education/jee, /education/cuet, /education/ugc-net, /education/scholarships and /education/admit-cards.
 - Technology: https://dalimss.news/category/technology. Latest technology news from India: phones, gadgets, apps, AI, digital policy, launches and official price lists.
 - Automotive: https://dalimss.news/category/automotive. Latest car and bike news from India: launches, electric vehicles, prices and industry updates.
 - Lifestyle: https://dalimss.news/category/lifestyle

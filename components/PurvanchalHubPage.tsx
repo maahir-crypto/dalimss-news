@@ -21,6 +21,8 @@ import {
 } from "@/lib/seo";
 import { decodeEntities } from "@/lib/decodeEntities";
 import HubUpdatedTime from "@/components/HubUpdatedTime";
+import { PURVANCHAL_HUB_FAQS } from "@/lib/purvanchalToday";
+import { articlePath } from "@/lib/publicPaths";
 import {
   latestArticleIso,
   purvanchalHubCopy,
@@ -28,8 +30,9 @@ import {
 } from "@/lib/hubSeo";
 
 // The shared query requires Hindi and a Purvanchal category; districts also
-// match their slug prefix or English district name in tags. No FAQ schema.
-export default function PurvanchalHubPage({ districtSlug, articles, page, totalPages, totalCount }: PurvanchalHubProps) {
+// match their slug prefix or English district name in tags. FAQ (visible and
+// FAQPage schema) only on page 1 of the main hub, never on district pages.
+export default function PurvanchalHubPage({ districtSlug, articles, page, totalPages, totalCount, today }: PurvanchalHubProps) {
   const district = PURVANCHAL_DISTRICTS.find((item) => item.slug === districtSlug);
   const path = district ? `/purvanchal-news/${district.slug}` : "/purvanchal-news";
   const copy = purvanchalHubCopy(district);
@@ -42,6 +45,19 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
   const pageTitle = baseTitle;
   const alternates = hreflangLinks({ path: canonicalPath, language: "hi" });
+  const showFaq = !district && page === 1;
+  const faqSchema = showFaq
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        inLanguage: "hi",
+        mainEntity: PURVANCHAL_HUB_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null;
 
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -57,6 +73,19 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
     publisher: {
       "@id": ORGANIZATION_ID,
     },
+    about: district
+      ? {
+          "@type": "AdministrativeArea",
+          name: district.nameHi,
+          alternateName: [`${district.nameEn} district`, district.nameEn],
+          containedInPlace: { "@type": "State", name: "Uttar Pradesh" },
+        }
+      : {
+          "@type": "AdministrativeArea",
+          name: "पूर्वांचल",
+          alternateName: ["Purvanchal", "Eastern Uttar Pradesh", "पूर्वी उत्तर प्रदेश"],
+          containedInPlace: { "@type": "State", name: "Uttar Pradesh" },
+        },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: articles.length,
@@ -116,6 +145,14 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             __html: JSON.stringify(collectionSchema).replace(/</g, "\\u003c"),
           }}
         />
+        {faqSchema ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+            }}
+          />
+        ) : null}
       </Head>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8" lang="hi">
@@ -154,6 +191,29 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             {totalCount} खबर{totalCount === 1 ? "" : "ें"}
           </p>
         </header>
+
+        {today && today.items.length > 0 ? (
+          <section aria-labelledby="purvanchal-today-heading" className="mb-8">
+            <h2
+              id="purvanchal-today-heading"
+              className="mb-3 border-b border-red-600 pb-2 font-serif text-lg font-bold text-gray-900"
+            >
+              {today.heading}
+            </h2>
+            <ol className="m-0 list-none space-y-2 p-0">
+              {today.items.map((item) => (
+                <li key={item.slug} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <Link href={articlePath(item.slug)} className="font-semibold text-gray-900 hover:text-red-700">
+                    {decodeEntities(item.title)}
+                  </Link>
+                  <time dateTime={item.dateTime} className="whitespace-nowrap text-xs text-gray-500">
+                    {item.label}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
 
         <nav aria-label="समाचार अनुभाग" className="mb-5 flex flex-wrap gap-4 text-red-700">
           <Link href="/hindi">हिंदी समाचार</Link>
@@ -195,6 +255,22 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             nav: "पृष्ठ",
           }}
         />
+
+        {showFaq ? (
+          <section className="mt-10 border-t border-gray-200 pt-8">
+            <h2 className="mb-5 font-serif text-xl font-bold text-gray-900 md:text-2xl">
+              अक्सर पूछे जाने वाले सवाल
+            </h2>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {PURVANCHAL_HUB_FAQS.map((faq) => (
+                <div key={faq.question} className="rounded-lg border border-gray-100 p-5">
+                  <h3 className="mb-2 font-bold text-gray-900">{faq.question}</h3>
+                  <p className="text-sm leading-relaxed text-gray-600">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </>
   );

@@ -46,7 +46,7 @@ ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Kashi Vishwanath News: ${SITE_URL}/kashi-vishwanath-news
 - Varanasi Airport News: ${SITE_URL}/varanasi-airport-news
 - Uttar Pradesh: ${SITE_URL}/category/uttar-pradesh
-- Education: ${SITE_URL}/category/education
+- Education: ${SITE_URL}/category/education. Exam and board pages: ${SITE_URL}/education/board-exams, /education/cbse, /education/up-board, /education/neet, /education/jee, /education/cuet, /education/ugc-net, /education/scholarships, /education/admit-cards.
 - Technology: ${SITE_URL}/category/technology. Latest technology news from India, including official price lists.
 - Automotive: ${SITE_URL}/category/automotive. Latest car and bike news from India, including official price lists.
 - Lifestyle: ${SITE_URL}/category/lifestyle

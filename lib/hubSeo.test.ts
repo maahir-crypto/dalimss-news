@@ -65,7 +65,9 @@ assert.equal(
 );
 assert.equal(TOPIC_HUBS.gurugram.cityTodayLimit, 12);
 assert.equal(TOPIC_HUBS.gurugram.cityTodayDated, true);
-assert.equal(TOPIC_HUBS.varanasi.cityTodayDated, undefined);
+assert.equal(TOPIC_HUBS.varanasi.cityTodayDated, true);
+assert.equal(TOPIC_HUBS.varanasi.cityTodayLimit, 12);
+assert.equal(TOPIC_HUBS.varanasi.place?.name, "Varanasi");
 const varanasi = englishHubOlderStoriesCopy(TOPIC_HUBS.varanasi.title, 3);
 assert.equal(varanasi.h1, "Varanasi news: older stories, page 3");
 assert.equal(

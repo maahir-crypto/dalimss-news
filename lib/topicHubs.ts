@@ -66,14 +66,21 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
   varanasi: {
     slug: "varanasi",
     cityTodayName: "Varanasi",
+    cityTodayLimit: 12,
+    cityTodayDated: true,
+    place: {
+      name: "Varanasi",
+      alternateName: ["Banaras", "Benares", "Kashi"],
+      containedIn: "Uttar Pradesh",
+    },
     title: "Varanasi News",
     titleHi: "वाराणसी समाचार",
     seoTitle: "Varanasi News Today: Latest Banaras News | Dalimss News",
     h1: "Varanasi News Today: Latest Banaras News",
     description:
-      "Latest Varanasi news today from Dalimss News: verified civic, culture, education, governance, tourism and infrastructure reporting from Banaras.",
+      "Varanasi news today in English from Dalimss News: traffic diversions, school orders, BHU, police, civic works, ghats and temples in Banaras, updated through the day.",
     intro:
-      "Dalimss News reports on Varanasi from its newsroom office in Sigra, covering the city and the wider district. The desk follows civic bodies, police, schools, colleges and BHU, along with the temples, ghats and tourism that shape daily life in Banaras. Hindi reports appear in our Hindi section, and this page lists the newest English stories first.",
+      "Varanasi news today in English, newest first: Dalimss News reports traffic diversions and VIP movement, school closures and DM orders, BHU and university notices, police and court updates, Nagar Nigam and VDA works, power cuts, the ghats, Kashi Vishwanath Dham and tourism in Banaras. Stories are filed from our Sigra newsroom under the Saurav Yadav and Dalimss News Desk bylines, each linked to the official notice it is based on.",
     introLink: {
       label: "Varanasi civic updates tracker",
       href: "/varanasi-news/civic-updates",
@@ -82,26 +89,45 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     feedPath: "/varanasi/feed.xml",
     keywords: ["Varanasi", "Banaras", "Kashi", "वाराणसी", "बनारस"],
     backgroundLinks: [
-      { label: "Uttar Pradesh updates", href: "/category/uttar-pradesh" },
+      { label: "Varanasi civic updates tracker", href: "/varanasi-news/civic-updates" },
+      { label: "BHU news hub", href: "/bhu-news" },
+      { label: "Kashi Vishwanath news", href: "/kashi-vishwanath-news" },
+      { label: "Varanasi infrastructure", href: "/varanasi-infrastructure" },
+      { label: "Stories by Saurav Yadav", href: "/author/saurav-yadav" },
+      { label: "Purvanchal news in Hindi", href: "/purvanchal-news" },
       { label: "Education coverage", href: "/category/education" },
       { label: "Corrections policy", href: "/corrections-policy" },
-      { label: "BHU news hub", href: "/bhu-news" },
     ],
     faqs: [
       {
-        question: "What does Dalimss News cover in Varanasi?",
+        question: "Where can I read Varanasi news today in English?",
         answer:
-          "Dalimss News covers civic issues, local administration, BHU and education updates, tourism, culture, transport, public safety and neighbourhood developments in Varanasi.",
+          "This page lists the newest Varanasi stories from Dalimss News first. The Today in Varanasi block at the top shows the latest stories filed in the last 24 hours with their time in IST, and the page updates as new reports are published.",
       },
       {
-        question: "How often is this Varanasi news page updated?",
+        question: "Is Banaras or Kashi news included on this page?",
         answer:
-          "This hub updates automatically as new verified Varanasi reports are published or corrected on Dalimss News.",
+          "Yes. Banaras, Benares and Kashi are other names for Varanasi, so all Dalimss News reporting from the city and Varanasi district appears here.",
       },
       {
-        question: "Can readers send Varanasi news tips?",
+        question: "Where can I check Varanasi route diversions and traffic restrictions today?",
         answer:
-          "Readers can send tips, documents and corrections through the Dalimss News contact page or newsroom email.",
+          "Traffic diversions, VIP movement advisories and road closures are reported as separate stories on this page, and the Varanasi civic updates tracker at dalimss.news/varanasi-news/civic-updates collects them with the date and the official police or district order.",
+      },
+      {
+        question: "Are schools closed in Varanasi today?",
+        answer:
+          "School closure and timing orders from the Varanasi district administration and the Basic Shiksha Adhikari are reported on this page on the day they are issued and listed in the civic updates tracker. Always check the date of the order before relying on it.",
+      },
+      {
+        question: "Who reports Varanasi news for Dalimss News?",
+        answer:
+          "Varanasi stories are filed from the Dalimss News office in Sigra, Varanasi, under the Saurav Yadav and Dalimss News Desk bylines. Each story names and links the official notice, order or press note it is based on.",
+      },
+      {
+        question: "How can a Varanasi news tip or correction be sent?",
+        answer:
+          "Email editor@dalimss.news or call +91 95194 51993 with the article link and any documents. Verified corrections are made on the story itself under the corrections policy.",
       },
     ],
   },

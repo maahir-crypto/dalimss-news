@@ -162,6 +162,36 @@ export default function AboutPage() {
               sport and other matters of public interest.
             </p>
             <p>
+              In Varanasi (Banaras), our Varanasi desk reports in English from
+              our office in Sigra under the Saurav Yadav and Dalimss News Desk
+              bylines, covering traffic diversions, school orders, BHU, police,
+              civic works, the ghats and Kashi Vishwanath Dham. The latest
+              reports are on our{" "}
+              <Link href="/varanasi-news" className="underline">
+                Varanasi news today
+              </Link>{" "}
+              page.
+            </p>
+            <p>
+              Our Purvanchal desk publishes Hindi news from 16 districts of
+              Eastern Uttar Pradesh, including Gorakhpur, Azamgarh, Ballia,
+              Ghazipur, Jaunpur, Mau and Mirzapur, on our{" "}
+              <Link href="/purvanchal-news" className="underline" lang="hi">
+                पूर्वांचल समाचार
+              </Link>{" "}
+              page, with one page per district.
+            </p>
+            <p>
+              Dalimss News Education covers CBSE and UP Board circulars, NEET,
+              JEE, CUET and UGC NET updates, scholarships and admit cards from
+              official notices, under the Jhinuk Barman byline. The latest
+              reports are on our{" "}
+              <Link href="/category/education" className="underline">
+                education news today
+              </Link>{" "}
+              page.
+            </p>
+            <p>
               In Gurugram (Gurgaon), our Gurugram desk files local news every
               day under the Ajay Verma and Dalimss News Desk bylines, covering
               MCG and GMDA decisions, traffic, police and courts, power and

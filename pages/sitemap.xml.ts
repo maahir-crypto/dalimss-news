@@ -3,6 +3,7 @@
 
 import { purvanchalArticleWhere, purvanchalDistrictsForArticle } from "@/lib/purvanchal";
 import { isDuplicateArticleCopy } from "@/lib/duplicateArticles";
+import { EDUCATION_TOPICS, educationTopicIsIndexable, matchesEducationTopic } from "@/lib/educationTopics";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
 import { CATEGORIES, getCategoriesByDbValue } from "@/lib/categories";
@@ -412,9 +413,25 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     })),
   ];
 
+  // Education exam and board topic hubs, only once they have enough stories
+  // to be indexable (thin topics render noindex and stay out).
+  const educationTopicEntries: UrlEntry[] = [];
+  const topicPool = englishArticles.filter((article) => !isDuplicateArticleCopy(article.slug));
+  for (const topic of EDUCATION_TOPICS) {
+    const matched = topicPool.filter((article) => matchesEducationTopic(topic, article));
+    if (!educationTopicIsIndexable(matched.length)) continue;
+    educationTopicEntries.push({
+      loc: absoluteUrl(`/education/${topic.slug}`),
+      lastmod: maxDate(matched.slice(0, 30).map((article) => article.lastmod)),
+      changefreq: "daily",
+      priority: "0.7",
+    });
+  }
+
   const entries = [
     ...staticPages,
     ...purvanchalEntries,
+    ...educationTopicEntries,
     ...articleListing,
     ...hindiListing,
     ...categoryUrls,

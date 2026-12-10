@@ -25,6 +25,15 @@ import {
   dalimssNewsEducationOrganization,
 } from "@/lib/educationBrand";
 import { getCategoryBySlug, Category } from "@/lib/categories";
+import type { CityTodayBlock } from "@/lib/cityToday";
+import {
+  EDUCATION_HUB_FAQS,
+  EDUCATION_TOPICS,
+  buildEducationTodayBlock,
+  educationTopicCounts,
+  educationTopicIsIndexable,
+} from "@/lib/educationTopics";
+import { loadEducationTopicRows } from "@/lib/educationTopicHub";
 import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { articlePath, sectionPath } from "@/lib/publicPaths";
@@ -42,6 +51,10 @@ interface Props {
   totalCount: number;
   page: number;
   totalPages: number;
+  /** Education hub page 1 only. */
+  educationToday?: CityTodayBlock | null;
+  /** Education hub page 1 only: matching stories per topic slug. */
+  educationTopicCounts?: Record<string, number> | null;
 }
 
 export default function CategoryPage({
@@ -50,6 +63,8 @@ export default function CategoryPage({
   totalCount,
   page,
   totalPages,
+  educationToday = null,
+  educationTopicCounts: topicCounts = null,
 }: Props) {
   const [articleList, setArticleList] = useState<Article[]>(articles);
   const [loadedPage, setLoadedPage] = useState(page);
@@ -130,6 +145,21 @@ export default function CategoryPage({
   }));
   const itemList = itemListSchema(storyItems);
   const latestIso = page === 1 ? latestArticleIso(articles) : null;
+  const showEducationExtras = educationHub && page === 1;
+  const educationTopicLinks = showEducationExtras && topicCounts
+    ? EDUCATION_TOPICS.filter((topic) => educationTopicIsIndexable(topicCounts[topic.slug] || 0))
+    : [];
+  const educationFaqSchema = showEducationExtras
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: EDUCATION_HUB_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null;
 
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -185,6 +215,14 @@ export default function CategoryPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }}
         />
+        {educationFaqSchema ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(educationFaqSchema).replace(/</g, "\\u003c"),
+            }}
+          />
+        ) : null}
         {educationHub ? (
           <script
             type="application/ld+json"
@@ -235,6 +273,46 @@ export default function CategoryPage({
           </p>
           <HubUpdatedTime iso={latestIso} className="text-xs text-gray-500 mt-1" />
         </div>
+
+        {educationToday && educationToday.items.length > 0 ? (
+          <section aria-labelledby="education-today-heading" className="mb-8">
+            <h2
+              id="education-today-heading"
+              className="mb-3 border-b border-red-600 pb-2 font-serif text-lg font-bold text-gray-900"
+            >
+              {educationToday.heading}
+            </h2>
+            <ol className="m-0 list-none space-y-2 p-0">
+              {educationToday.items.map((item) => (
+                <li key={item.slug} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <Link href={articlePath(item.slug)} className="font-semibold text-gray-900 hover:text-red-700">
+                    {decodeEntities(item.title)}
+                  </Link>
+                  <time dateTime={item.dateTime} className="whitespace-nowrap text-xs text-gray-500">
+                    {item.label}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        {educationTopicLinks.length > 0 ? (
+          <nav aria-label="Exam and board news" className="mb-8">
+            <h2 className="mb-3 font-serif text-lg font-bold text-gray-900">Exam and board news</h2>
+            <div className="flex flex-wrap gap-3">
+              {educationTopicLinks.map((topic) => (
+                <Link
+                  key={topic.slug}
+                  href={`/education/${topic.slug}`}
+                  className="rounded border border-gray-200 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
+                >
+                  {topic.name} news
+                </Link>
+              ))}
+            </div>
+          </nav>
+        ) : null}
 
         {articleList.length === 0 ? (
           <div className="text-center py-20">
@@ -350,6 +428,22 @@ export default function CategoryPage({
             />
           </>
         )}
+
+        {showEducationExtras ? (
+          <section className="mt-12 border-t border-gray-200 pt-8">
+            <h2 className="mb-5 font-serif text-xl font-bold text-gray-900 md:text-2xl">
+              Frequently Asked Questions
+            </h2>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {EDUCATION_HUB_FAQS.map((faq) => (
+                <div key={faq.question} className="rounded-lg border border-gray-100 p-5">
+                  <h3 className="mb-2 font-bold text-gray-900">{faq.question}</h3>
+                  <p className="text-sm leading-relaxed text-gray-600">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </>
   );
@@ -376,6 +470,25 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
     const listing = await loadCategoryListing(category, page);
     if (!listing) return { notFound: true };
 
+    let educationToday: CityTodayBlock | null = null;
+    let topicCounts: Record<string, number> | null = null;
+    if (category.slug === "education" && listing.page === 1) {
+      educationToday = buildEducationTodayBlock({
+        now: new Date(),
+        stories: listing.articles.map((article) => ({
+          slug: article.slug,
+          title: decodeEntities(article.title),
+          publishedAt: article.createdAt,
+        })),
+      });
+      try {
+        topicCounts = educationTopicCounts(await loadEducationTopicRows());
+      } catch (error) {
+        console.error("Error counting education topics:", error);
+        topicCounts = null;
+      }
+    }
+
     setPublicPageCache(
       context.req,
       context.res,
@@ -388,6 +501,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
         totalCount: listing.totalCount,
         page: listing.page,
         totalPages: listing.totalPages,
+        educationToday,
+        educationTopicCounts: topicCounts,
       },
     };
   } catch (error) {
