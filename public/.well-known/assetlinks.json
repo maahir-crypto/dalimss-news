@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dalimss.dalimss_news",
+      "sha256_cert_fingerprints": ["B2:B8:30:27:04:22:8A:64:28:B8:A9:08:F9:4B:9C:22:8B:05:DB:62:A1:F2:00:60:EB:1D:A1:B8:47:F1:53:22"]
+    }
+  }
+]

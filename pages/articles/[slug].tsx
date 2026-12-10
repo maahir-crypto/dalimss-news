@@ -143,6 +143,8 @@ import {
 } from "@/lib/publicPaths";
 import { RelatedArticles } from "@/components/RelatedArticles";
 import AdSlot from "@/components/AdSlot";
+import AppInstallCta from "@/components/AppInstallCta";
+import { appCtaForStory, appCtaPlacement } from "@/lib/appCta";
 import {
   PartnerRashifal,
   PartnerEndCard,
@@ -424,6 +426,20 @@ const ArticlePage: React.FC<Props> = ({
     hasLatestStories: latestArticles.length > 0,
   });
   const sponsoredTone = isHardNewsStory(article) ? "hard-news" : "general";
+  // Dalimss News app box. Never next to an AdSense slot (Latest Stories or
+  // Related Stories always sit between it and the below-article ad) and never
+  // in the same spot as a Partner unit.
+  const appCta = appCtaForStory(article);
+  const appCtaSlot = appCta
+    ? appCtaPlacement({
+        hasLatestStories: latestArticles.length > 0,
+        hasRelatedBlock:
+          relatedArticles.length > 0 || Boolean(priceHubLinkForArticle(article)),
+        partnerBeforeRelated:
+          (devDeepawaliSlot !== "none" && devDeepawaliSlot !== "after-body") ||
+          (sponsoredPlacement !== "none" && sponsoredPlacement !== "after-body"),
+      })
+    : null;
   const renderedBody =
     bodyContent ||
     article.content ||
@@ -1073,6 +1089,8 @@ const ArticlePage: React.FC<Props> = ({
         />
       )}
 
+      {appCta && appCtaSlot === "before-related" && <AppInstallCta cta={appCta} />}
+
       {/* RELATED ARTICLES */}
       <RelatedArticles
         articles={relatedArticles}
@@ -1084,6 +1102,7 @@ const ArticlePage: React.FC<Props> = ({
             : null
         }
       />
+      {appCta && appCtaSlot === "after-related" && <AppInstallCta cta={appCta} />}
     </article>
     </>
   );

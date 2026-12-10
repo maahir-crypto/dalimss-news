@@ -129,6 +129,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link href="/app" className={footerLinkClass}>
+                  Get the app
+                </Link>
+              </li>
+              <li>
                 <Link href="/ott/feed.xml" className={footerLinkClass}>
                   OTT RSS Feed
                 </Link>
