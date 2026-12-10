@@ -149,6 +149,13 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
   // 9 Dec 2026 same-event merge. Keeper kept (no unique facts in the copy).
   "gurugram-cbse-affiliation-meeting-register-december15":
     "cbse-open-house-affiliation-meeting-registration",
+  // 10 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+  "gurugram-gita-video-contest-december14-deadline-dec9":
+    "gurugram-gita-video-entry-deadline-december14-festival",
+  "varanasi-ramnagar-homes-skills-job-letters-dec8-2026":
+    "varanasi-ramnagar-aftercare-four-appointments-dec8-2026",
+  "varanasi-shahanshahpur-iivr-seed-training-dec11-2026":
+    "varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

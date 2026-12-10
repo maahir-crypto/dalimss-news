@@ -636,7 +636,10 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
   const hiHub = { href: "/varanasi-news", label: "और वाराणसी समाचार" };
   assert.deepEqual(civicArticleHubLink(hiHub, civic, "hi"), hiHub);
   const gHub = { href: "/gurugram-news", label: "More Gurugram news" };
-  assert.deepEqual(civicArticleHubLink(gHub, civic, "en"), gHub);
+  assert.deepEqual(civicArticleHubLink(gHub, civic, "en"), {
+    href: "/gurugram-news",
+    label: "Gurugram news today",
+  });
   assert.deepEqual(civicArticleHubLink(gHub, null, "en", true), {
     href: "/gurugram-news",
     label: "Gurugram news today",
@@ -720,7 +723,7 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
   };
   assert.equal(articleMatchesVaranasiHub(pilgrimage), false);
   assert.deepEqual(articleCityAnchors(pilgrimage), {
-    hub: { href: "/gurugram-news", label: "More Gurugram news" },
+    hub: { href: "/gurugram-news", label: "Gurugram news today" },
     civic: null,
   });
   assert.equal(
@@ -738,7 +741,7 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
       category: "India, Gurugram, Varanasi",
     }),
     {
-      hub: { href: "/gurugram-news", label: "More Gurugram news" },
+      hub: { href: "/gurugram-news", label: "Gurugram news today" },
       civic: null,
     }
   );

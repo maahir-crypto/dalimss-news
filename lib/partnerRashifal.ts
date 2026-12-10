@@ -2,9 +2,9 @@ import { getCategoriesByDbValue, pickBreadcrumbCategory } from "@/lib/categories
 
 // Decide whether a story gets the partner rashifal widget, and which sign to show.
 const EN_KEYWORDS =
-  /\b(rashifal|rashi|horoscopes?|jyotish|kundli|kundali|astrology|astrological|zodiac|panchang|muhurat|muhurta|vrat|vrats|puja|pooja|aarti|chalisa|karwa[\s-]?chauth|diwali|deepavali|deepawali|chhath|dhanteras|ekadashi|navratri|bhai[\s-]?dooj|govardhan|tulsi[\s-]?vivah|dev[\s-]?uthani|dev[\s-]?diwali|kartik[\s-]?purnima|purnima|amavasya|sankranti|makar[\s-]?sankranti|lohri|pongal|holi|janmashtami|maha[\s-]?shivratri|shivratri|ganesh[\s-]?chaturthi|durga[\s-]?puja|raksha[\s-]?bandhan|rakhi|dussehra|vijayadashami|ram[\s-]?navami|hanuman[\s-]?jayanti|akshaya[\s-]?tritiya|teej|hartalika|pitru[\s-]?paksha|shradh|shraddha|sawan|shravan|jagaddhatri|jagadhatri|karthigai|kartigai|tiruvannamalai[\s-]deepam|somvar[\s-]vrat|somwar[\s-]vrat|monday[\s-]fast|guruvar[\s-]vrat|brihaspativar[\s-]vrat|thursday[\s-]fast|vivah[\s-]panchami|ram[\s-]sita[\s-]vivah|sita[\s-]vivah|janakpur|mokshada|(?:gita|geeta)[\s-]jayanti|gita[\s-]discourses?|kurukshetra[\s-]gita|vaikuntha[\s-]ekadashi|vaikunta[\s-]ekadasi|vaikuntha[\s-]dwara|vaikunta[\s-]dwara|mukkoti[\s-]ekadashi)\b/i;
+  /\b(rashifal|rashi|horoscopes?|jyotish|kundli|kundali|astrology|astrological|zodiac|panchang|muhurat|muhurta|vrat|vrats|puja|pooja|aarti|chalisa|karwa[\s-]?chauth|diwali|deepavali|deepawali|chhath|dhanteras|ekadashi|navratri|bhai[\s-]?dooj|govardhan|tulsi[\s-]?vivah|dev[\s-]?uthani|dev[\s-]?diwali|kartik[\s-]?purnima|purnima|amavasya|sankranti|makar[\s-]?sankranti|lohri|pongal|holi|janmashtami|maha[\s-]?shivratri|shivratri|ganesh[\s-]?chaturthi|durga[\s-]?puja|raksha[\s-]?bandhan|rakhi|dussehra|vijayadashami|ram[\s-]?navami|hanuman[\s-]?jayanti|akshaya[\s-]?tritiya|teej|hartalika|pitru[\s-]?paksha|shradh|shraddha|sawan|shravan|jagaddhatri|jagadhatri|karthigai|kartigai|tiruvannamalai[\s-]deepam|somvar[\s-]vrat|somwar[\s-]vrat|monday[\s-]fast|guruvar[\s-]vrat|brihaspativar[\s-]vrat|thursday[\s-]fast|vivah[\s-]panchami|ram[\s-]sita[\s-]vivah|sita[\s-]vivah|janakpur|mokshada|(?:gita|geeta)[\s-]jayanti|gita[\s-]discourses?|kurukshetra[\s-]gita|(?:gita|geeta)[\s-]mahotsav|vaikuntha[\s-]ekadashi|vaikunta[\s-]ekadasi|vaikuntha[\s-]dwara|vaikunta[\s-]dwara|mukkoti[\s-]ekadashi)\b/i;
 const HI_KEYWORDS =
-  /(राशिफल|राशि|ज्योतिष|कुंडली|कुण्डली|पंचांग|मुहूर्त|व्रत|पूजा|आरती|चालीसा|करवा\s?चौथ|दिवाली|दीपावली|छठ|धनतेरस|एकादशी|नवरात्रि|नवरात्र|भाई\s?दूज|गोवर्धन|तुलसी\s?विवाह|देव\s?दीपावली|देव\s?दिवाली|कार्तिक\s?पूर्णिमा|पूर्णिमा|अमावस्या|संक्रांति|लोहड़ी|होली|जन्माष्टमी|शिवरात्रि|गणेश\s?चतुर्थी|दुर्गा\s?पूजा|रक्षाबंधन|दशहरा|रामनवमी|हनुमान\s?जयंती|अक्षय\s?तृतीया|तीज|पितृ\s?पक्ष|श्राद्ध|सावन|जगद्धात्री|कार्तिगई|विवाह\s?पंचमी|राम\s?सीता\s?विवाह|सीता\s?विवाह|(?<![\u0900-\u097F])जनकपुर(?![\u0900-\u097F])|मोक्षदा|गीता\s?जयंती|वैकुंठ\s?एकादशी)/;
+  /(राशिफल|राशि|ज्योतिष|कुंडली|कुण्डली|पंचांग|मुहूर्त|व्रत|पूजा|आरती|चालीसा|करवा\s?चौथ|दिवाली|दीपावली|छठ|धनतेरस|एकादशी|नवरात्रि|नवरात्र|भाई\s?दूज|गोवर्धन|तुलसी\s?विवाह|देव\s?दीपावली|देव\s?दिवाली|कार्तिक\s?पूर्णिमा|पूर्णिमा|अमावस्या|संक्रांति|लोहड़ी|होली|जन्माष्टमी|शिवरात्रि|गणेश\s?चतुर्थी|दुर्गा\s?पूजा|रक्षाबंधन|दशहरा|रामनवमी|हनुमान\s?जयंती|अक्षय\s?तृतीया|तीज|पितृ\s?पक्ष|श्राद्ध|सावन|जगद्धात्री|कार्तिगई|विवाह\s?पंचमी|राम\s?सीता\s?विवाह|सीता\s?विवाह|(?<![\u0900-\u097F])जनकपुर(?![\u0900-\u097F])|मोक्षदा|गीता\s?जयंती|गीता\s?महोत्सव|वैकुंठ\s?एकादशी)/;
 
 /** Story categories that are astrology / religion by definition. */
 const RELIGION_CATEGORY = /^(astrology|religion|spirituality|spiritual|dharm|dharma|festivals?|धर्म|ज्योतिष|अध्यात्म)$/i;
@@ -1854,7 +1854,8 @@ export function isMokshadaEkadashiStory(a: StoryFields): boolean {
     /\b(?:gita|geeta)[\s-]jayanti\b/i.test(hay) ||
     /\bgita[\s-]discourses?\b/i.test(hay) ||
     /\bkurukshetra[\s-]gita\b/i.test(hay) ||
-    /मोक्षदा|गीता\s?जयंती/.test(hay)
+    /\b(?:gita|geeta)[\s-]mahotsav\b/i.test(hay) ||
+    /मोक्षदा|गीता\s?जयंती|गीता\s?महोत्सव/.test(hay)
   );
 }
 

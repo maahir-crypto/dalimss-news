@@ -3,6 +3,9 @@ import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { loadGurugramCivicUpdates } from "@/lib/civicUpdatesData";
 import {
   GURUGRAM_CIVIC_UPDATES_CANONICAL,
+  GURUGRAM_CIVIC_UPDATES_CITATION,
+  GURUGRAM_CIVIC_UPDATES_CITE_HEADING,
+  GURUGRAM_CIVIC_UPDATES_CITE_TEXT,
   GURUGRAM_CIVIC_UPDATES_DESCRIPTION,
   GURUGRAM_CIVIC_UPDATES_H1,
   GURUGRAM_CIVIC_UPDATES_INTRO,
@@ -165,6 +168,17 @@ export default function GurugramCivicUpdatesPage({
             ))}
           </div>
         )}
+
+        <section
+          aria-labelledby="civic-cite"
+          className="mt-10 max-w-3xl space-y-2 text-sm text-gray-700"
+        >
+          <h2 id="civic-cite" className="text-lg font-bold font-serif text-gray-900">
+            {GURUGRAM_CIVIC_UPDATES_CITE_HEADING}
+          </h2>
+          <p>{GURUGRAM_CIVIC_UPDATES_CITE_TEXT}</p>
+          <p className="text-gray-600">{GURUGRAM_CIVIC_UPDATES_CITATION}</p>
+        </section>
 
         <p className="mt-10">
           <Link

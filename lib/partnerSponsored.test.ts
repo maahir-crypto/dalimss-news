@@ -1228,6 +1228,9 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
       { title: "मोक्षदा एकादशी" },
       { title: "गीता जयंती" },
       { slug: "mokshada-ekadashi-2026" },
+      { title: "Gurugram Gita video entries close December 14, festival dates set", tags: "Gita Mahotsav" },
+      { slug: "international-gita-mahotsav-2026-dates" },
+      { title: "गीता महोत्सव 2026" },
     ]) {
       assert.equal(isPartnerEligibleStory(story), true, JSON.stringify(story));
       assert.notEqual(upcomingVratForStory(story, DEC9_LAST)?.id, "mokshada_ekadashi_2026");

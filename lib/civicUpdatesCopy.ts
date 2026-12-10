@@ -67,7 +67,7 @@ export const CIVIC_UPDATES_DATASET_LABEL = "Download the dataset snapshot (CSV)"
 /** Hub anchor on every English Varanasi story (8 Dec 2026: all Varanasi stories, not only civic advisories), replacing "More Varanasi news". */
 export const CIVIC_ARTICLE_HUB_LABEL = "Varanasi news today";
 
-/** Hub anchor on civic Gurugram stories (English), replacing "More Gurugram news". */
+/** Hub anchor on every English Gurugram story (10 Dec 2026, same treatment as Varanasi), replacing "More Gurugram news". */
 export const GURUGRAM_ARTICLE_HUB_LABEL = "Gurugram news today";
 
 export const GURUGRAM_CIVIC_UPDATES_PATH = "/gurugram-news/civic-updates";
@@ -96,6 +96,13 @@ export const GURUGRAM_CIVIC_UPDATES_TRACKER_LABEL =
   "Gurugram civic updates tracker";
 export const GURUGRAM_CIVIC_UPDATES_MORE_LABEL = "More Gurugram news";
 
+export const GURUGRAM_CIVIC_UPDATES_CITE_HEADING = "How to cite this data";
+
+export const GURUGRAM_CIVIC_UPDATES_CITE_TEXT =
+  "You are welcome to quote or link this list of dated Gurugram civic reports. Please credit Dalimss News and link to this page.";
+
+export const GURUGRAM_CIVIC_UPDATES_CITATION = `Suggested citation: Dalimss News, Gurugram civic updates, ${GURUGRAM_CIVIC_UPDATES_CANONICAL}`;
+
 /** Plain anchor on a Gurugram story that falls in a civic group. */
 export const GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL =
   "Gurugram civic updates: traffic, MCG, GMDA, power and water";
@@ -106,7 +113,8 @@ export const GURUGRAM_CIVIC_UPDATES_LLMS_LINE =
 /**
  * English civic stories use a "news today" hub label.
  * Every English Varanasi story uses it (civic tracker link or not).
- * Gurugram does this when the story matches a Gurugram civic group.
+ * Every English Gurugram story uses it too (10 Dec 2026). gurugramCivic is
+ * kept for callers but no longer changes the label.
  * Hindi stories keep their hub label.
  */
 export function civicArticleHubLink(
@@ -120,7 +128,7 @@ export function civicArticleHubLink(
   if (hubLink.href === "/varanasi-news") {
     return { href: hubLink.href, label: CIVIC_ARTICLE_HUB_LABEL };
   }
-  if (hubLink.href === "/gurugram-news" && gurugramCivic) {
+  if (hubLink.href === "/gurugram-news") {
     return { href: hubLink.href, label: GURUGRAM_ARTICLE_HUB_LABEL };
   }
   return hubLink;
