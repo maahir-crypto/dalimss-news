@@ -162,6 +162,17 @@ export default function AboutPage() {
               sport and other matters of public interest.
             </p>
             <p>
+              In Gurugram (Gurgaon), our Gurugram desk files local news every
+              day under the Ajay Verma and Dalimss News Desk bylines, covering
+              MCG and GMDA decisions, traffic, police and courts, power and
+              water, air quality, Metro and property orders. The latest
+              reports are on our{" "}
+              <Link href="/gurugram-news" className="underline">
+                Gurugram news today
+              </Link>{" "}
+              page.
+            </p>
+            <p>
               Our aim is straightforward: to produce timely, credible and
               accessible journalism that keeps readers informed about the places
               in which they live, work and participate.

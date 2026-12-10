@@ -3,6 +3,7 @@ import {
   CITY_TODAY_WINDOW_MS,
   buildCityTodayBlock,
   cityTodayDateTime,
+  formatCityTodayDate,
   formatCityTodayTime,
   isCityStoryFromToday,
 } from "./cityToday";
@@ -133,3 +134,26 @@ const NOW = new Date("2026-11-29T10:55:00.000Z");
 }
 
 console.log("cityToday.test.ts ok");
+
+{
+  assert.equal(formatCityTodayDate("2026-12-10T15:30:00.000Z"), "Thursday, 10 December 2026");
+  assert.equal(formatCityTodayDate("2026-12-10T19:00:00.000Z"), "Friday, 11 December 2026");
+  assert.equal(formatCityTodayDate("not-a-date"), "");
+  const dated = buildCityTodayBlock({
+    cityName: "Gurugram",
+    stories: [{ slug: "g-1", title: "Fresh", publishedAt: "2026-12-10T12:00:00.000Z" }],
+    now: "2026-12-10T15:30:00.000Z",
+    dated: true,
+    limit: 12,
+  });
+  assert.ok(dated);
+  assert.equal(dated.heading, "Today in Gurugram: Thursday, 10 December 2026");
+  const staleDated = buildCityTodayBlock({
+    cityName: "Gurugram",
+    stories: [{ slug: "g-1", title: "Old", publishedAt: "2026-12-01T12:00:00.000Z" }],
+    now: "2026-12-10T15:30:00.000Z",
+    dated: true,
+  });
+  assert.ok(staleDated);
+  assert.equal(staleDated.heading, "Latest from Gurugram");
+}

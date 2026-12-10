@@ -61,8 +61,11 @@ assert.equal(
 );
 assert.equal(
   TOPIC_HUBS.gurugram.description,
-  "Latest Gurugram (Gurgaon) news today from Dalimss News: verified civic, traffic, real estate, corporate, neighbourhood and Haryana reporting."
+  "Gurugram (Gurgaon) news today from Dalimss News: MCG, GMDA, traffic, police, courts, power cuts, AQI, Metro and property orders, updated through the day."
 );
+assert.equal(TOPIC_HUBS.gurugram.cityTodayLimit, 12);
+assert.equal(TOPIC_HUBS.gurugram.cityTodayDated, true);
+assert.equal(TOPIC_HUBS.varanasi.cityTodayDated, undefined);
 const varanasi = englishHubOlderStoriesCopy(TOPIC_HUBS.varanasi.title, 3);
 assert.equal(varanasi.h1, "Varanasi news: older stories, page 3");
 assert.equal(
