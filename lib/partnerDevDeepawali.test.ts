@@ -257,25 +257,10 @@ describe("Dev Deepawali Varanasi partner line", () => {
     assert.ok(src.includes("rehypeAdSlots({ after: [3, 7] })"));
     assert.ok(src.includes("NEXT_PUBLIC_ADSENSE_SLOT_INARTICLE_1"));
     assert.ok(src.includes("NEXT_PUBLIC_ADSENSE_SLOT_BELOW_ARTICLE"));
-    assert.equal(src.split("<PartnerSponsoredUnit").length - 1, 2);
-    assert.equal(src.split('placement="after-body"').length - 1, 1);
-    assert.equal(src.split('placement="before-related"').length - 1, 1);
-    assert.equal(src.split('mode={sponsoredEndMode ?? "a"}').length - 1, 2);
     const markdownStart = src.indexOf("<ReactMarkdown");
     const markdownEnd = src.indexOf("</ReactMarkdown>");
-    assert.ok(!src.slice(markdownStart, markdownEnd).includes("PartnerDevDeepawaliLine"));
-    const afterBody = src.indexOf('devDeepawaliSlot === "after-body"');
-    const belowAd = src.indexOf('name="below-article"');
-    const belowTag = src.lastIndexOf("<AdSlot", belowAd);
-    assert.ok(afterBody > markdownEnd && afterBody < belowTag);
-    assert.ok(src.slice(afterBody, belowTag).includes("<AuthorBox"));
-    assert.ok(!src.slice(afterBody, belowTag).includes("<AdSlot"));
-    const latest = src.indexOf("<LatestStories");
-    const beforeRelated = src.indexOf('devDeepawaliSlot === "before-related"');
-    const related = src.indexOf("<RelatedArticles");
-    assert.ok(belowAd < latest && latest < beforeRelated && beforeRelated < related);
-    assert.ok(!src.slice(latest, related).includes("<AdSlot"));
-    assert.ok(src.includes("...devDeepawaliVaranasiWindows(article, partnerNow)"));
-    assert.ok(src.includes("devDeepawaliVaranasi: showDevDeepawaliVaranasiPartner(article, partnerNow)"));
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
+    assert.ok(markdownStart > 0 && markdownEnd > markdownStart);
   });
 });

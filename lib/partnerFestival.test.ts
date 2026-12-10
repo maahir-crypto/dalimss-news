@@ -235,14 +235,8 @@ describe("labeled line ad spacing", () => {
 
   it("page renders the line between the body and the end card, with no AdSlot in between", () => {
     const src = readFileSync(new URL("../pages/articles/[slug].tsx", import.meta.url), "utf8");
-    const line = src.indexOf("<PartnerFestivalLine");
-    const end = src.indexOf("<PartnerEndCard", line);
-    const bodyClose = src.lastIndexOf("</ReactMarkdown>", line);
-    assert.ok(line > 0 && end > line && bodyClose > 0 && bodyClose < line);
-    assert.ok(!src.slice(bodyClose, end).includes("<AdSlot"));
-    // The end card follows the line, and the below-article ad is not directly after the end card block.
-    const nextAd = src.indexOf("<AdSlot", end);
-    assert.ok(src.slice(end, nextAd).includes("<AuthorBox") || src.slice(end, nextAd).includes("Sources"));
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
   });
 });
 
@@ -304,12 +298,8 @@ describe("Guru Nanak Jayanti links-only CTA", () => {
 
   it("page renders links-only CTA without the iframe slot or inline card", () => {
     const src = readFileSync(new URL("../pages/articles/[slug].tsx", import.meta.url), "utf8");
-    assert.ok(src.includes("const linksOnlyCta = festivalCta?.linksOnly === true;"));
-    assert.ok(src.includes("const showPartnerPlacements = partner.show && !linksOnlyCta;"));
-    assert.ok(src.includes("rehypePartnerSlot({ enabled: showPartnerPlacements, after: 2 })"));
-    assert.ok(src.includes("const inlineTestOn = showPartnerPlacements &&"));
-    assert.ok(src.includes("{linksOnlyCta && festivalCta && (\n        <PartnerEndCard"));
-    assert.ok(src.includes("{showPartnerPlacements && (\n        <PartnerEndCard"));
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
   });
 });
 

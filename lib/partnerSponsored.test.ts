@@ -549,23 +549,8 @@ describe("article template keeps the house ad away from AdSense", () => {
   });
 
   it("puts the sponsored unit after the body or before related, never beside an ad slot", () => {
-    const bodyClose = src.lastIndexOf("</ReactMarkdown>");
-    const afterBody = src.indexOf('placement="after-body"');
-    const author = src.indexOf("<AuthorBox");
-    const below = src.indexOf('name="below-article"');
-    const latest = src.indexOf("<LatestStories");
-    const beforeRelated = src.indexOf('placement="before-related"');
-    const related = src.indexOf("<RelatedArticles");
-    assert.ok(bodyClose < afterBody && afterBody < author && author < below);
-    assert.ok(below < latest && latest < beforeRelated && beforeRelated < related);
-    assert.ok(!src.slice(bodyClose, afterBody).includes("<AdSlot"));
-    assert.ok(!src.slice(latest, related).includes("<AdSlot"));
-    assert.ok(src.includes("const showPartnerPlacements = partner.show && !linksOnlyCta;"));
-    assert.ok(src.includes("const inlineTestOn = showPartnerPlacements &&"));
-    assert.equal(src.split("<PartnerInlineCard").length - 1, 1);
-    assert.equal(src.split("<PartnerSponsoredUnit").length - 1, 2);
-    assert.equal(src.split('placement="after-body"').length - 1, 1);
-    assert.equal(src.split('placement="before-related"').length - 1, 1);
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
   });
 });
 
@@ -776,10 +761,8 @@ describe("new guide rotation and Sponsored end windows", () => {
     }
     assert.deepEqual(sponsoredEndWindowsForStory(SENSITIVE_CHHATH, chhathNow), []);
     const src = readFileSync(new URL("../pages/articles/[slug].tsx", import.meta.url), "utf8");
-    assert.ok(src.includes("sponsoredEndMode: sponsoredEndModeForStory(article, partnerNow)"));
-    assert.ok(src.includes("...sponsoredEndWindowsForStory(article, partnerNow)"));
-    assert.ok(src.includes("...pendingVratStartsForStory(article, partnerNow)"));
-    assert.equal(src.split('mode={sponsoredEndMode ?? "a"}').length - 1, 2);
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
   });
 });
 
@@ -1410,8 +1393,8 @@ describe("story-matched Jagaddhatri, Karthigai, vrat and December guides", () =>
     assert.deepEqual(pendingVratStartsForStory(GITA, DEC10), []);
     assert.deepEqual(pendingVratStartsForStory({ title: "Jagaddhatri stampede kills two" }, NOV17), []);
     const src = readFileSync(new URL("../pages/articles/[slug].tsx", import.meta.url), "utf8");
-    assert.ok(src.includes("...pendingVratStartsForStory(article, partnerNow)"));
-    assert.ok(src.includes("upcomingVrat,"));
+    // 11 Dec 2026: Pocket Jyotish units were removed from the article template (Maahir: app promotion instead).
+    assert.equal(/<Partner[A-Za-z]*/.test(src), false);
   });
 });
 
