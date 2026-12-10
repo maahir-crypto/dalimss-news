@@ -198,6 +198,9 @@ assert.ok(education);
   assert.equal(isEducationHubPath("/category/business"), false);
   assert.equal(isEducationHubPath("/category/educational"), false);
   assert.equal(isEducationHubPath("/education"), false);
+  assert.equal(isEducationHubPath("/education/ugc-net"), true);
+  assert.equal(isEducationHubPath("/education/cbse/"), true);
+  assert.equal(isEducationHubPath("/education/feed.xml"), false);
   assert.equal(isEducationHubPath("/articles/cbse-date-sheet"), false);
   assert.equal(isEducationHubPath(null), false);
 }

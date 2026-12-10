@@ -63,6 +63,8 @@ export function isEducationHubPath(path: string | null | undefined): boolean {
   if (!path) return false;
   const clean = cleanPath(path);
   if (clean === DNE_PATH) return true;
+  // Exam and board topic hubs such as /education/cbse (not the RSS feed).
+  if (/^\/education\/[a-z0-9-]+$/.test(clean)) return true;
   return EDUCATION_HUB_PATHS.some(
     (hub) => clean === hub || clean.startsWith(`${hub}/`)
   );
