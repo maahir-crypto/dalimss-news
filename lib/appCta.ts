@@ -11,16 +11,20 @@ export type AppCtaCity = "varanasi" | "gurgaon" | "purvanchal" | "generic";
 export type AppCtaLang = "en" | "hi";
 
 /**
- * Play link with an install referrer. utm_source is always "website".
+ * Play link with an install referrer. utm_source is "dalimss_news" for the
+ * story boxes (same source Pocket Jyotish used), "website" for the older links.
  * The campaign slug follows the app's district slug (varanasi, gurgaon).
  */
+export const APP_UTM_SOURCE_STORY = "dalimss_news";
+
 export function appPlayUrl(opts: {
   medium: AppLinkMedium;
   campaign: string;
   content: string;
+  source?: string;
 }): string {
   const referrer = [
-    "utm_source=website",
+    `utm_source=${opts.source ?? "website"}`,
     `utm_medium=${opts.medium}`,
     `utm_campaign=${opts.campaign}_launch`,
     `utm_content=${opts.content}`,
@@ -87,7 +91,10 @@ export type AppCta = {
  * death, politics, courts, civic hard news and the rest of the Pocket Jyotish
  * keyword lists) get none.
  */
-export function appCtaForStory(story: AppCtaStory): AppCta | null {
+export function appCtaForStory(
+  story: AppCtaStory,
+  content: "article" | "article_mid" = "article"
+): AppCta | null {
   if (isHardNewsStory(story)) return null;
   const lang: AppCtaLang = story.language === "hi" ? "hi" : "en";
   const city = appCtaCity(story);
@@ -100,7 +107,8 @@ export function appCtaForStory(story: AppCtaStory): AppCta | null {
     href: appPlayUrl({
       medium: "inline",
       campaign: city === "generic" ? "india" : city,
-      content: "article",
+      content,
+      source: APP_UTM_SOURCE_STORY,
     }),
   };
 }
@@ -115,7 +123,7 @@ export type AppCtaSlot = "before-related" | "after-related" | null;
 export function appCtaPlacement(opts: {
   hasLatestStories: boolean;
   hasRelatedBlock: boolean;
-  partnerBeforeRelated: boolean;
+  partnerBeforeRelated?: boolean;
 }): AppCtaSlot {
   if (opts.hasLatestStories && !opts.partnerBeforeRelated) return "before-related";
   if (opts.hasRelatedBlock) return "after-related";

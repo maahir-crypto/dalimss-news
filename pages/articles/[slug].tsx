@@ -94,16 +94,6 @@ interface Props {
   /** CMS author record. Photo and bio are used for guests. Never invented. */
   authorRecord?: { bio: string | null; imageUrl: string | null } | null;
   bodyContent?: string | null;
-  /** Partner test flags, fixed at build/revalidate time so HTML and hydration agree. */
-  partnerTests?: { inline: boolean; techAuto: boolean } | null;
-  /** Festival guide CTA id, fixed at build/revalidate time so HTML and hydration agree. */
-  festivalCtaId?: string | null;
-  /** Next vrat guide id, fixed at build/revalidate time so HTML and hydration agree. */
-  upcomingVratId?: string | null;
-  /** Sponsored end unit choice, fixed at build/revalidate time. */
-  sponsoredEndMode?: SponsoredEndMode | null;
-  /** Varanasi Dev Deepawali Partner line, fixed at build/revalidate time. */
-  devDeepawaliVaranasi?: boolean | null;
   /**
    * Published rows used to pair this story with its English or Hindi version.
    * Null when the lookup did not run.
@@ -145,41 +135,7 @@ import { RelatedArticles } from "@/components/RelatedArticles";
 import AdSlot from "@/components/AdSlot";
 import AppInstallCta from "@/components/AppInstallCta";
 import { appCtaForStory, appCtaPlacement } from "@/lib/appCta";
-import {
-  PartnerRashifal,
-  PartnerEndCard,
-  PartnerSidebar,
-  PartnerPriceLine,
-  PartnerInlineCard,
-  PartnerTechAutoLine,
-  PartnerFestivalLine,
-  PartnerDevDeepawaliLine,
-  PartnerSponsoredUnit,
-} from "@/components/PartnerRashifal";
-import {
-  isPartnerInlineTestActive,
-  isPartnerTechAutoTestActive,
-  partnerInlineVariant,
-  partnerRashifalFor,
-  rehypePartnerInlineCard,
-  rehypePartnerSlot,
-  isTechAutoTestStory,
-  useDiwaliPartnerCta,
-  festivalPartnerCtaFor,
-  getFestivalPartnerCta,
-  upcomingVratForStory,
-  partnerPageRevalidateSeconds,
-  pendingVratStartsForStory,
-  sponsoredEndModeForStory,
-  sponsoredEndWindowsForStory,
-  type SponsoredEndMode,
-  canShowSponsoredEndUnit,
-  sponsoredEndPlacement,
-  isHardNewsStory,
-  devDeepawaliPartnerSlot,
-  devDeepawaliVaranasiWindows,
-  showDevDeepawaliVaranasiPartner,
-} from "@/lib/partnerRashifal";
+import { rehypeAppMidSlot } from "@/lib/appMidSlot";
 import {
   SITE_URL,
   stripForMeta,
@@ -205,7 +161,7 @@ import {
 } from "@/lib/educationBrand";
 import { isEducationPrimaryArticle } from "@/lib/educationPrimary";
 import { isDealArticle } from "@/lib/dealArticles";
-import { priceHubLinkForArticle, priceHubIdFor } from "@/lib/priceHubs";
+import { priceHubLinkForArticle } from "@/lib/priceHubs";
 import { applyRelatedArticleLinks } from "@/lib/relatedArticles";
 import { loadRelatedCandidatePool } from "@/lib/relatedCandidatePool";
 import { normalizeImageCaption } from "@/lib/imageCaption";
@@ -231,11 +187,6 @@ const ArticlePage: React.FC<Props> = ({
   authorStats = null,
   authorRecord = null,
   bodyContent = null,
-  partnerTests = null,
-  festivalCtaId = null,
-  upcomingVratId = null,
-  sponsoredEndMode = null,
-  devDeepawaliVaranasi = null,
   translationArticles = null,
   cityHubLink = null,
   civicUpdatesLink = null,
@@ -368,76 +319,16 @@ const ArticlePage: React.FC<Props> = ({
     curatedAuthor?.guest && visibleSources.length === 0
   );
   const isHindi = article.language === "hi";
-  const partner = partnerRashifalFor(article);
-  // Festival guide CTA (exact slug, time-boxed) wins over the Diwali CTA.
-  const festivalCtaRaw = getFestivalPartnerCta(festivalCtaId);
-  // Links-only festival CTA: end card, sidebar link and labeled line only.
-  // No rashifal iframe, no Free Kundli, no A/B test, no utm_term, even when
-  // the story is otherwise partner-eligible. After the IST window the id is
-  // absent and the usual placements return.
-  const festivalCta = festivalCtaRaw && (partner.show || festivalCtaRaw.linksOnly) ? festivalCtaRaw : null;
-  const linksOnlyCta = festivalCta?.linksOnly === true;
-  const showPartnerPlacements = partner.show && !linksOnlyCta;
-  const partnerLang: "hi" | "en" = isHindi ? "hi" : "en";
-  const diwaliCta = showPartnerPlacements && !festivalCta && useDiwaliPartnerCta(article);
-  const showPricePartner = !partner.show && !linksOnlyCta && priceHubIdFor(article) !== null;
-  // 7-day inline card A/B test (variant by slug hash, server-side, no cookies).
-  const inlineTestOn = showPartnerPlacements && Boolean(partnerTests?.inline);
-  const partnerVariant = inlineTestOn ? partnerInlineVariant(article.slug) : null;
-  const showInlineCard = partnerVariant === "b";
-  // Tech/auto 7-day end line. Only when a block (author box or sources) sits
-  // between it and the below-article ad slot.
-  const blockBeforeBelowAd =
-    !newsroomByline ||
-    guestWithoutSources ||
-    Boolean(article.reportingBasis) ||
-    visibleSources.length > 0;
-  const showTechAutoLine =
-    !partner.show &&
-    !linksOnlyCta &&
-    !showPricePartner &&
-    Boolean(partnerTests?.techAuto) &&
-    blockBeforeBelowAd &&
-    isTechAutoTestStory(article);
-  // One Dev Deepawali Partner line, and never next to an AdSense slot.
-  // After the body when author or sources separate it from the below-article
-  // ad. Otherwise before related stories, with Latest Stories in between.
-  // Stories that already have a partner unit in the text skip this line.
-  const devDeepawaliSlot = devDeepawaliPartnerSlot({
-    show:
-      Boolean(devDeepawaliVaranasi) &&
-      !showPartnerPlacements &&
-      !linksOnlyCta &&
-      !festivalCta &&
-      !showPricePartner &&
-      !showTechAutoLine,
-    separatedFromBelowAd: blockBeforeBelowAd,
-    hasLatestStories: latestArticles.length > 0,
-  });
-  // One Sponsored end unit, and never next to an AdSense slot. After the body
-  // when author or sources separate it from the below-article ad. Otherwise
-  // before related stories, with Latest Stories between it and that ad.
-  const sponsoredPlacement = sponsoredEndPlacement({
-    show: canShowSponsoredEndUnit(article, {
-      hasPriceGuide: showPricePartner,
-      hasTechAutoLine: showTechAutoLine,
-    }),
-    separatedFromBelowAd: blockBeforeBelowAd,
-    hasLatestStories: latestArticles.length > 0,
-  });
-  const sponsoredTone = isHardNewsStory(article) ? "hard-news" : "general";
-  // Dalimss News app box. Never next to an AdSense slot (Latest Stories or
-  // Related Stories always sit between it and the below-article ad) and never
-  // in the same spot as a Partner unit.
+  // Pocket Jyotish partner units were removed on 11 Dec 2026 (Maahir: replace
+  // them with Dalimss News app promotion). The app box takes the end-of-story
+  // spot, and one mid-article app box takes the spot of the in-article widget.
   const appCta = appCtaForStory(article);
+  const appCtaMid = appCtaForStory(article, "article_mid");
   const appCtaSlot = appCta
     ? appCtaPlacement({
         hasLatestStories: latestArticles.length > 0,
         hasRelatedBlock:
           relatedArticles.length > 0 || Boolean(priceHubLinkForArticle(article)),
-        partnerBeforeRelated:
-          (devDeepawaliSlot !== "none" && devDeepawaliSlot !== "after-body") ||
-          (sponsoredPlacement !== "none" && sponsoredPlacement !== "after-body"),
       })
     : null;
   const renderedBody =
@@ -797,8 +688,7 @@ const ArticlePage: React.FC<Props> = ({
               rehypeFigureGallery,
               rehypeAdSlots({ after: [3, 7] }),
               rehypeInstagramEmbed(),
-              rehypePartnerSlot({ enabled: showPartnerPlacements, after: 2 }),
-              rehypePartnerInlineCard({ enabled: showInlineCard, after: 3 }),
+              rehypeAppMidSlot({ enabled: Boolean(appCtaMid) }),
             ]}
             components={{
               p: ({ children }: any) => {
@@ -901,15 +791,8 @@ const ArticlePage: React.FC<Props> = ({
                   shortcode={shortcode}
                 />
               ),
-              "partner-slot": () => (
-                <PartnerRashifal
-                  sign={partner.sign}
-                  lang={partner.lang}
-                  slug={article.slug}
-                  upcomingVratId={upcomingVratId}
-                />
-              ),
-              "partner-inline-card": () => <PartnerInlineCard lang={partner.lang} slug={article.slug} />,
+              "app-mid-slot": () =>
+                appCtaMid ? <AppInstallCta cta={appCtaMid} placement="mid" /> : null,
               "ad-slot": ({ index }: any) => (
                 <AdSlot
                   key={`${article.slug}-${index}`}
@@ -954,36 +837,6 @@ const ArticlePage: React.FC<Props> = ({
         </p>
       )}
 
-      {devDeepawaliSlot === "after-body" && (
-        <PartnerDevDeepawaliLine lang={partnerLang} slug={article.slug} />
-      )}
-      {festivalCta && (
-        <PartnerFestivalLine lang={partnerLang} slug={article.slug} festivalCtaId={festivalCta.id} variant={partnerVariant} />
-      )}
-      {linksOnlyCta && festivalCta && (
-        <PartnerEndCard lang={partnerLang} slug={article.slug} festivalCtaId={festivalCta.id} variant={null} />
-      )}
-      {showPartnerPlacements && (
-        <PartnerEndCard
-          lang={partner.lang}
-          slug={article.slug}
-          diwaliCta={diwaliCta}
-          festivalCtaId={festivalCta?.id ?? null}
-          upcomingVratId={upcomingVratId}
-          variant={partnerVariant}
-        />
-      )}
-      {sponsoredPlacement === "after-body" && (
-        <PartnerSponsoredUnit
-          lang={partnerLang}
-          slug={article.slug}
-          tone={sponsoredTone}
-          mode={sponsoredEndMode ?? "a"}
-          placement="after-body"
-        />
-      )}
-      {showPricePartner && <PartnerPriceLine lang={isHindi ? "hi" : "en"} slug={article.slug} />}
-      {showTechAutoLine && <PartnerTechAutoLine slug={article.slug} />}
 
       {!newsroomByline && (
         <AuthorBox
@@ -1060,34 +913,7 @@ const ArticlePage: React.FC<Props> = ({
         minHeight={280}
       />
 
-      {showPartnerPlacements && (
-        <PartnerSidebar
-          lang={partner.lang}
-          slug={article.slug}
-          diwaliCta={diwaliCta}
-          festivalCtaId={festivalCta?.id ?? null}
-          upcomingVratId={upcomingVratId}
-          variant={partnerVariant}
-        />
-      )}
-      {linksOnlyCta && festivalCta && (
-        <PartnerSidebar lang={partnerLang} slug={article.slug} festivalCtaId={festivalCta.id} variant={null} />
-      )}
-
       <LatestStories stories={latestArticles} heading="Latest" />
-
-      {devDeepawaliSlot === "before-related" && (
-        <PartnerDevDeepawaliLine lang={partnerLang} slug={article.slug} />
-      )}
-      {sponsoredPlacement === "before-related" && (
-        <PartnerSponsoredUnit
-          lang={partnerLang}
-          slug={article.slug}
-          tone={sponsoredTone}
-          mode={sponsoredEndMode ?? "a"}
-          placement="before-related"
-        />
-      )}
 
       {appCta && appCtaSlot === "before-related" && <AppInstallCta cta={appCta} />}
 
@@ -1281,9 +1107,6 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     }
   }
 
-  const partnerNow = new Date();
-  const festivalCta = festivalPartnerCtaFor(article, partnerNow);
-  const upcomingVrat = upcomingVratForStory(article, partnerNow);
   const cityAnchors = articleCityAnchors(article);
 
   return {
@@ -1314,29 +1137,12 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       authorStats,
       authorRecord,
       bodyContent,
-      partnerTests: {
-        inline: isPartnerInlineTestActive(),
-        techAuto: isPartnerTechAutoTestActive(),
-      },
-      festivalCtaId: festivalCta?.id ?? null,
-      upcomingVratId: upcomingVrat?.id ?? null,
-      sponsoredEndMode: sponsoredEndModeForStory(article, partnerNow),
-      devDeepawaliVaranasi: showDevDeepawaliVaranasiPartner(article, partnerNow),
       translationArticles,
       cityHubLink: cityAnchors.hub,
       civicUpdatesLink: cityAnchors.civic,
     },
-    // Regenerate at 00:00 IST when a partner window expires or a guide starts, else hourly.
-    revalidate: partnerPageRevalidateSeconds(
-      [
-        festivalCta,
-        upcomingVrat,
-        ...pendingVratStartsForStory(article, partnerNow),
-        ...sponsoredEndWindowsForStory(article, partnerNow),
-        ...devDeepawaliVaranasiWindows(article, partnerNow),
-      ],
-      partnerNow
-    ),
+    // Hourly regeneration.
+    revalidate: 3600,
   };
 };
 
