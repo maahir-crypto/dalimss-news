@@ -501,6 +501,28 @@ const nextConfig = {
           "/articles/cbse-open-house-affiliation-meeting-registration",
         permanent: true,
       },
+      // 10 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source:
+          "/articles/gurugram-gita-video-contest-december14-deadline-dec9",
+        destination:
+          "/articles/gurugram-gita-video-entry-deadline-december14-festival",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-ramnagar-homes-skills-job-letters-dec8-2026",
+        destination:
+          "/articles/varanasi-ramnagar-aftercare-four-appointments-dec8-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-shahanshahpur-iivr-seed-training-dec11-2026",
+        destination:
+          "/articles/varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
+        permanent: true,
+      },
     ];
   },
 

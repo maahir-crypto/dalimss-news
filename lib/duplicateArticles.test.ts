@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 53);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 56);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -492,6 +492,31 @@ loadRedirects()
     [
       "gurugram-cbse-affiliation-meeting-register-december15",
       "cbse-open-house-affiliation-meeting-registration",
+    ],
+  ];
+  for (const [copy, keeper] of pairs) {
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(isDuplicateArticleCopy(keeper), false);
+    assert.equal(duplicateCanonicalSlug(copy), keeper);
+  }
+}
+
+// 10 Dec 2026 same-event merges.
+{
+  const pairs: [string, string][] = [
+    [
+      "gurugram-gita-video-contest-december14-deadline-dec9",
+      "gurugram-gita-video-entry-deadline-december14-festival",
+    ],
+    [
+      "varanasi-ramnagar-homes-skills-job-letters-dec8-2026",
+      "varanasi-ramnagar-aftercare-four-appointments-dec8-2026",
+    ],
+    [
+      "varanasi-shahanshahpur-iivr-seed-training-dec11-2026",
+      "varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
     ],
   ];
   for (const [copy, keeper] of pairs) {
