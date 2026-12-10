@@ -38,6 +38,12 @@ export type TopicHubConfig = {
    * Only the Varanasi and Gurugram hubs set this.
    */
   cityTodayName?: string;
+  /** How many stories the today block lists. Default CITY_TODAY_STORY_LIMIT. */
+  cityTodayLimit?: number;
+  /** Show the India date in the "Today in" heading. */
+  cityTodayDated?: boolean;
+  /** The place this hub covers, added to the CollectionPage schema as `about`. */
+  place?: { name: string; alternateName?: string[]; containedIn?: string };
   canonicalPath: string;
   feedPath?: string;
   keywords: string[];
@@ -102,14 +108,21 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
   gurugram: {
     slug: "gurugram",
     cityTodayName: "Gurugram",
+    cityTodayLimit: 12,
+    cityTodayDated: true,
+    place: {
+      name: "Gurugram",
+      alternateName: ["Gurgaon"],
+      containedIn: "Haryana",
+    },
     title: "Gurugram News",
     titleHi: "गुरुग्राम समाचार",
     seoTitle: "Gurugram News Today: Latest Gurgaon News | Dalimss News",
     h1: "Gurugram News Today: Latest Gurgaon News",
     description:
-      "Latest Gurugram (Gurgaon) news today from Dalimss News: verified civic, traffic, real estate, corporate, neighbourhood and Haryana reporting.",
+      "Gurugram (Gurgaon) news today from Dalimss News: MCG, GMDA, traffic, police, courts, power cuts, AQI, Metro and property orders, updated through the day.",
     intro:
-      "Dalimss News is headquartered in Gurugram and Varanasi, and its Gurugram desk covers the city and the wider district. Coverage follows the Municipal Corporation of Gurugram (MCG), the Gurugram Metropolitan Development Authority (GMDA), traffic, real estate and neighbourhood civic issues. Stories that use Gurgaon, the city's former name, appear here too, newest first.",
+      "Gurugram news today, newest first: Dalimss News reports MCG and GMDA decisions, traffic advisories, police and court orders, DHBVN power cuts, air quality, Metro and RRTS updates and HRERA property orders from official notices. Gurgaon, the city's former name, is covered here too. Stories are filed by our Gurugram desk under the Ajay Verma and Dalimss News Desk bylines.",
     introLink: {
       label: "Gurugram civic updates tracker",
       href: "/gurugram-news/civic-updates",
@@ -118,25 +131,42 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     feedPath: "/gurugram/feed.xml",
     keywords: ["Gurugram", "Gurgaon", "Cyber City", "Haryana", "गुरुग्राम"],
     backgroundLinks: [
+      { label: "Gurugram civic updates tracker", href: "/gurugram-news/civic-updates" },
+      { label: "Stories by Ajay Verma", href: "/author/ajay-verma" },
       { label: "Business coverage", href: "/category/business" },
       { label: "India headlines", href: "/category/india" },
       { label: "Contact newsroom", href: "/contact" },
     ],
     faqs: [
       {
-        question: "What Gurugram topics are tracked here?",
+        question: "Where can I read Gurugram news today?",
         answer:
-          "This hub tracks local administration, traffic, civic services, corporate and real-estate developments, public safety and neighbourhood updates in Gurugram.",
+          "This page lists the newest Gurugram stories from Dalimss News first. The Today in Gurugram block at the top shows every story filed in the last 24 hours with its time in IST, and the page updates as new reports are published.",
       },
       {
         question: "Is Gurgaon news included on this page?",
         answer:
-          "Yes. Dalimss News treats Gurugram and Gurgaon as the same local coverage area and consolidates those reports here.",
+          "Yes. Gurgaon is the city's former name, and Dalimss News treats Gurugram and Gurgaon as the same coverage area, so all those reports appear here.",
       },
       {
-        question: "How can a Gurugram correction be reported?",
+        question: "What Gurugram topics are tracked here?",
         answer:
-          "Corrections can be sent through the corrections policy page with the article URL, specific issue and supporting evidence.",
+          "The hub follows the Municipal Corporation of Gurugram (MCG), the Gurugram Metropolitan Development Authority (GMDA), Gurugram Traffic Police and Gurugram Police, court orders, DHBVN power cuts, water supply, HSVP and HRERA property orders, district school orders, air quality, Metro and RRTS projects and neighbourhood issues.",
+      },
+      {
+        question: "Where can I check Gurugram traffic, power and civic notices?",
+        answer:
+          "The Gurugram civic updates tracker at dalimss.news/gurugram-news/civic-updates collects traffic and challan updates, MCG and GMDA orders, power and water notices, air quality and property notices, each linked to the official order.",
+      },
+      {
+        question: "Who reports Gurugram news for Dalimss News?",
+        answer:
+          "Gurugram stories are filed by the Dalimss News Gurugram desk under the Ajay Verma and Dalimss News Desk bylines. Each story links the official notice, order or press note it is based on.",
+      },
+      {
+        question: "How can a Gurugram correction or news tip be sent?",
+        answer:
+          "Email editor@dalimss.news with the article link and supporting documents, or follow the corrections policy page. Verified corrections are made on the story itself.",
       },
     ],
   },
@@ -347,7 +377,7 @@ export function makeTopicHubServerSideProps(
         ? prisma.article.findMany({
             where: articleWhere,
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            take: CITY_TODAY_STORY_LIMIT,
+            take: hub.cityTodayLimit ?? CITY_TODAY_STORY_LIMIT,
             select: { slug: true, title: true, createdAt: true },
           })
         : Promise.resolve([]);
@@ -405,6 +435,8 @@ export function makeTopicHubServerSideProps(
         ? buildCityTodayBlock({
             cityName: hub.cityTodayName,
             now: requestedAt,
+            limit: hub.cityTodayLimit ?? CITY_TODAY_STORY_LIMIT,
+            dated: Boolean(hub.cityTodayDated),
             stories: cityTodayRows.map((row) => ({
               slug: row.slug,
               title: cleanHubListingTitle(row.title),

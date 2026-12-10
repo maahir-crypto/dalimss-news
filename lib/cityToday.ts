@@ -100,6 +100,27 @@ export function cityTodayHeading(cityName: string, fresh: boolean): string {
   return fresh ? `Today in ${cityName}` : `Latest from ${cityName}`;
 }
 
+/** "Thursday, 10 December 2026" for `now` in Asia/Kolkata. Empty on a bad date. */
+export function formatCityTodayDate(now: string | Date): string {
+  const ms = publishedMillis(now);
+  if (Number.isNaN(ms)) return "";
+  const parts = new Intl.DateTimeFormat("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+    calendar: "gregory",
+    numberingSystem: "latn",
+  }).formatToParts(new Date(ms));
+  const map: Record<string, string> = {};
+  for (const part of parts) {
+    if (part.type !== "literal") map[part.type] = part.value;
+  }
+  if (!map.weekday || !map.day || !map.month || !map.year) return "";
+  return `${map.weekday}, ${Number(map.day)} ${map.month} ${map.year}`;
+}
+
 /**
  * Newest stories for one city hub.
  * Returns null when nothing qualifies, so the hub renders no section.
@@ -111,6 +132,8 @@ export function buildCityTodayBlock(input: {
   stories: CityTodayStory[];
   now: string | Date;
   limit?: number;
+  /** Opt-in: add the India date to the "Today in" heading. */
+  dated?: boolean;
 }): CityTodayBlock | null {
   const cityName = input.cityName.trim();
   if (!cityName) return null;
@@ -136,8 +159,11 @@ export function buildCityTodayBlock(input: {
     isCityStoryFromToday(new Date(row.ms), input.now)
   );
 
+  const dateLabel = fresh && input.dated ? formatCityTodayDate(input.now) : "";
   return {
-    heading: cityTodayHeading(cityName, fresh),
+    heading: dateLabel
+      ? `${cityTodayHeading(cityName, fresh)}: ${dateLabel}`
+      : cityTodayHeading(cityName, fresh),
     items: ranked.map((row) => ({
       slug: row.story.slug.trim(),
       title: row.story.title.trim(),

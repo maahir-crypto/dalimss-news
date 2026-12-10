@@ -78,6 +78,25 @@ export default function TopicHubPage({
       "@id": WEBSITE_ID,
     },
     mainEntity: itemList,
+    ...(hub.place
+      ? {
+          about: {
+            "@type": "City",
+            name: hub.place.name,
+            ...(hub.place.alternateName?.length
+              ? { alternateName: hub.place.alternateName }
+              : {}),
+            ...(hub.place.containedIn
+              ? {
+                  containedInPlace: {
+                    "@type": "State",
+                    name: hub.place.containedIn,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
     ...(latestUpdateIso ? { dateModified: latestUpdateIso } : {}),
     publisher: {
       "@type": "NewsMediaOrganization",
