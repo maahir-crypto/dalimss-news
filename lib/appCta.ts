@@ -121,3 +121,28 @@ export function appCtaPlacement(opts: {
   if (opts.hasRelatedBlock) return "after-related";
   return null;
 }
+
+/**
+ * Hub link to the app landing page for a city. The app site captures the UTM
+ * values and carries them to its Play button. Returns null for hubs that have
+ * no app page yet.
+ */
+export function appHubLink(hubSlug: string): { href: string; text: string; label: string } | null {
+  const map: Record<string, { path: string; campaign: string; city: string }> = {
+    varanasi: { path: "varanasi", campaign: "varanasi", city: "Varanasi" },
+    gurugram: { path: "gurugram", campaign: "gurgaon", city: "Gurugram" },
+  };
+  const entry = map[hubSlug];
+  if (!entry) return null;
+  const query = [
+    "utm_source=website",
+    "utm_medium=banner",
+    `utm_campaign=${entry.campaign}_launch`,
+    "utm_content=hub",
+  ].join("&");
+  return {
+    href: `${APP_WEB_URL}/${entry.path}?${query}`,
+    text: appCtaCopy(entry.campaign === "gurgaon" ? "gurgaon" : "varanasi", "en"),
+    label: `Get the ${entry.city} news app`,
+  };
+}
