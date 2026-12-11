@@ -523,6 +523,18 @@ const nextConfig = {
           "/articles/varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
         permanent: true,
       },
+      // 11 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source: "/articles/varanasi-lanka-iit-bhu-paving-tender-dec9-2026",
+        destination: "/articles/varanasi-lanka-iit-bhu-paving-bids-dec9-2026",
+        permanent: true,
+      },
+      {
+        source:
+          "/articles/varanasi-dec12-13-regional-fog-warning-dec10-2026",
+        destination: "/articles/varanasi-weekend-fog-warning-dec10-2026",
+        permanent: true,
+      },
     ];
   },
 

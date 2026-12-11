@@ -138,6 +138,18 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     tokens: ["admit card", "admit-card", "hall ticket", "hall-ticket"],
     pattern: /admit[ -]card|hall[ -]ticket/,
   },
+  {
+    slug: "gurugram-university",
+    name: "Gurugram University",
+    h1: "Gurugram University News: Date Sheet, Admit Card and Results",
+    seoTitle: "Gurugram University News: Date Sheet, Admit Card, Result | Dalimss News Education",
+    description:
+      "Gurugram University news from Dalimss News: exam date sheets, paper changes, admit cards, re-evaluation results, admissions and recruitment notices, each linked to the official university notice.",
+    intro:
+      "Gurugram University news, newest first: semester exam date sheets and paper changes, reappear forms, admit cards, re-evaluation results, admissions and recruitment notices, written by our Gurugram desk from notices on the official university website.",
+    tokens: ["gurugram university", "gurugram-university", "gurgaon university"],
+    pattern: /gurugram[ -]university|gurgaon[ -]university/,
+  },
 ];
 
 export function getEducationTopic(slug: string | undefined): EducationTopic | undefined {

@@ -158,6 +158,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     keywords: ["Gurugram", "Gurgaon", "Cyber City", "Haryana", "गुरुग्राम"],
     backgroundLinks: [
       { label: "Gurugram civic updates tracker", href: "/gurugram-news/civic-updates" },
+      { label: "Gurugram University exams and results", href: "/education/gurugram-university" },
       { label: "Stories by Ajay Verma", href: "/author/ajay-verma" },
       { label: "Business coverage", href: "/category/business" },
       { label: "India headlines", href: "/category/india" },

@@ -48,4 +48,7 @@ const stale = buildEducationTodayBlock({
 });
 assert.equal(stale?.heading, "Latest education news");
 assert.equal(buildEducationTodayBlock({ now, stories: [] }), null);
+const gu = getEducationTopic("gurugram-university")!;
+assert.equal(matchesEducationTopic(gu, { title: "x", slug: "gurugram-university-final-pg-timetable-january-3-notice-20261208" }), true);
+assert.equal(matchesEducationTopic(gu, { title: "Gurugram MCG order", slug: "gurugram-mcg-order" }), false);
 console.log("educationTopics.test.ts ok");
