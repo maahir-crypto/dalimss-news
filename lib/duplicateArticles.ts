@@ -156,6 +156,11 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-ramnagar-aftercare-four-appointments-dec8-2026",
   "varanasi-shahanshahpur-iivr-seed-training-dec11-2026":
     "varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
+  // 11 Dec 2026 same-event merges. Keeper kept, facts folded into the keeper in the CMS.
+  "varanasi-lanka-iit-bhu-paving-tender-dec9-2026":
+    "varanasi-lanka-iit-bhu-paving-bids-dec9-2026",
+  "varanasi-dec12-13-regional-fog-warning-dec10-2026":
+    "varanasi-weekend-fog-warning-dec10-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

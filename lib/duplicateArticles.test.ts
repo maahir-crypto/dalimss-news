@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 56);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 58);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -517,6 +517,27 @@ loadRedirects()
     [
       "varanasi-shahanshahpur-iivr-seed-training-dec11-2026",
       "varanasi-jakkhini-iivr-seed-course-ten-dec9-2026",
+    ],
+  ];
+  for (const [copy, keeper] of pairs) {
+    assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+    assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+    assert.equal(isDuplicateArticleCopy(copy), true);
+    assert.equal(isDuplicateArticleCopy(keeper), false);
+    assert.equal(duplicateCanonicalSlug(copy), keeper);
+  }
+}
+
+// 11 Dec 2026 same-event merges.
+{
+  const pairs: [string, string][] = [
+    [
+      "varanasi-lanka-iit-bhu-paving-tender-dec9-2026",
+      "varanasi-lanka-iit-bhu-paving-bids-dec9-2026",
+    ],
+    [
+      "varanasi-dec12-13-regional-fog-warning-dec10-2026",
+      "varanasi-weekend-fog-warning-dec10-2026",
     ],
   ];
   for (const [copy, keeper] of pairs) {
