@@ -6,6 +6,8 @@ import {
   GURUGRAM_CIVIC_UPDATES_CITATION,
   GURUGRAM_CIVIC_UPDATES_CITE_HEADING,
   GURUGRAM_CIVIC_UPDATES_CITE_TEXT,
+  GURUGRAM_CIVIC_UPDATES_DATASET_URL,
+  CIVIC_UPDATES_DATASET_LABEL,
   GURUGRAM_CIVIC_UPDATES_DESCRIPTION,
   GURUGRAM_CIVIC_UPDATES_H1,
   GURUGRAM_CIVIC_UPDATES_INTRO,
@@ -178,6 +180,15 @@ export default function GurugramCivicUpdatesPage({
           </h2>
           <p>{GURUGRAM_CIVIC_UPDATES_CITE_TEXT}</p>
           <p className="text-gray-600">{GURUGRAM_CIVIC_UPDATES_CITATION}</p>
+          <p>
+            <a
+              href={GURUGRAM_CIVIC_UPDATES_DATASET_URL}
+              rel="noopener"
+              className="text-blue-700 underline"
+            >
+              {CIVIC_UPDATES_DATASET_LABEL}
+            </a>
+          </p>
         </section>
 
         <p className="mt-10">

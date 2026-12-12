@@ -99,7 +99,13 @@ export const GURUGRAM_CIVIC_UPDATES_MORE_LABEL = "More Gurugram news";
 export const GURUGRAM_CIVIC_UPDATES_CITE_HEADING = "How to cite this data";
 
 export const GURUGRAM_CIVIC_UPDATES_CITE_TEXT =
-  "You are welcome to quote or link this list of dated Gurugram civic reports. Please credit Dalimss News and link to this page.";
+  "You are welcome to quote or link this list of dated Gurugram civic reports. The list (headlines, IST publish times, links and summaries) is available under the Creative Commons Attribution 4.0 licence (CC BY 4.0). Please credit Dalimss News and link to this page.";
+
+/** Open data snapshot of the Gurugram tracker (CC BY 4.0), first published 12 Dec 2026, refreshed from the live page. */
+export const GURUGRAM_CIVIC_UPDATES_DATASET_URL =
+  "https://www.kaggle.com/datasets/dalimssnews/gurugram-civic-updates-dalimss-news";
+
+export const GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET = `- Gurugram civic updates dataset (CC BY 4.0): ${GURUGRAM_CIVIC_UPDATES_DATASET_URL}. A dated CSV snapshot of the tracker: group, headline, IST publish time, article URL and summary.`;
 
 export const GURUGRAM_CIVIC_UPDATES_CITATION = `Suggested citation: Dalimss News, Gurugram civic updates, ${GURUGRAM_CIVIC_UPDATES_CANONICAL}`;
 

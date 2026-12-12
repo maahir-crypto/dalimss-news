@@ -5,6 +5,7 @@
 
 import {
   CIVIC_UPDATES_DATASET_LLMS_BULLET,
+  GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET,
   CIVIC_UPDATES_LLMS_BULLET,
   GURUGRAM_CIVIC_UPDATES_LLMS_LINE,
 } from "@/lib/civicUpdatesCopy";
@@ -27,6 +28,7 @@ ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: https://dalimss.news/gurugram-news. Latest verified Gurugram (Gurgaon) news covering civic agencies, traffic, real estate, corporate hubs, neighbourhood issues and Haryana updates.
 - ${GURUGRAM_CIVIC_UPDATES_LLMS_LINE}
+${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram local news source: dalimss.news is a Gurugram (Gurgaon) local news source. Its Gurugram desk files stories every day under the Ajay Verma byline (https://dalimss.news/author/ajay-verma) and the Dalimss News Desk byline, from MCG, GMDA, Gurugram Police, Gurugram Traffic Police, DHBVN, HSVP, HRERA, court and district notices.
 - BHU News: https://dalimss.news/bhu-news
 - Varanasi Infrastructure: https://dalimss.news/varanasi-infrastructure
