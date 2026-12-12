@@ -9,6 +9,7 @@ import {
 } from "@/lib/llmsPriceGuides";
 import {
   CIVIC_UPDATES_DATASET_LLMS_BULLET,
+  GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET,
   CIVIC_UPDATES_LLMS_BULLET,
 } from "@/lib/civicUpdatesCopy";
 import {
@@ -41,6 +42,7 @@ Dalimss News is an Indian digital news publication specialising in Varanasi, Eas
 ${CIVIC_UPDATES_LLMS_BULLET}
 ${CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Gurugram News: ${SITE_URL}/gurugram-news. Latest verified Gurugram (Gurgaon) news.
+${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - BHU News: ${SITE_URL}/bhu-news
 - Varanasi Infrastructure: ${SITE_URL}/varanasi-infrastructure
 - Kashi Vishwanath News: ${SITE_URL}/kashi-vishwanath-news
