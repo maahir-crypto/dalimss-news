@@ -535,6 +535,12 @@ const nextConfig = {
         destination: "/articles/varanasi-weekend-fog-warning-dec10-2026",
         permanent: true,
       },
+      // 12 Dec 2026 same-event merge. Keeper kept, facts folded into the keeper in the CMS.
+      {
+        source: "/articles/varanasi-lanka-bhu-13878-degrees-dec10-2026",
+        destination: "/articles/varanasi-lanka-bhu-joshi-chief-guest-dec10-2026",
+        permanent: true,
+      },
     ];
   },
 

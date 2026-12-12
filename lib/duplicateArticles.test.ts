@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 58);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 59);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -547,4 +547,15 @@ loadRedirects()
     assert.equal(isDuplicateArticleCopy(keeper), false);
     assert.equal(duplicateCanonicalSlug(copy), keeper);
   }
+}
+
+// 12 Dec 2026 same-event merge.
+{
+  const copy = "varanasi-lanka-bhu-13878-degrees-dec10-2026";
+  const keeper = "varanasi-lanka-bhu-joshi-chief-guest-dec10-2026";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
 }
