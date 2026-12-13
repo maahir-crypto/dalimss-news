@@ -16,6 +16,7 @@ import { canonicalArticleSlug } from "@/lib/seo";
 import { TOPIC_HUBS } from "@/lib/topicHubs";
 import {
   CIVIC_UPDATES_ARTICLE_LABEL,
+  CIVIC_UPDATES_GROUP_ARTICLE_LINKS,
   CIVIC_UPDATES_GROUP_LIMIT,
   CIVIC_UPDATES_INDEX_MIN,
   CIVIC_UPDATES_PATH,
@@ -469,9 +470,17 @@ export function civicUpdatesArticleLink(article: {
   category?: string | null;
   tags?: string | null;
   focusKeyword?: string | null;
+  language?: string | null;
 }): { href: string; label: string } | null {
   const href = civicUpdatesPathForArticle(article);
   if (!href) return null;
+  const hindi =
+    article.language === "hi" || /[\u0900-\u097F]/.test(article.title || "");
+  const group = hindi ? null : civicGroupForStory(article);
+  const specific = group ? CIVIC_UPDATES_GROUP_ARTICLE_LINKS[group.id] : undefined;
+  if (specific) {
+    return { href: `${href}#${specific.fragment}`, label: specific.label };
+  }
   return { href, label: CIVIC_UPDATES_ARTICLE_LABEL };
 }
 

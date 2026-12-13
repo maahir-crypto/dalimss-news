@@ -39,6 +39,26 @@ export const CIVIC_UPDATES_MORE_LABEL = "More Varanasi news";
 export const CIVIC_UPDATES_ARTICLE_LABEL =
   "Varanasi civic updates: traffic, power, water, schools";
 
+/**
+ * Group-specific anchors (13 Dec 2026). English Varanasi stories in the
+ * traffic or schools group link to that section of the tracker, with an
+ * anchor that names what readers search for ("route diversion in varanasi
+ * today", "today exam in varanasi"). Other groups and Hindi stories keep
+ * CIVIC_UPDATES_ARTICLE_LABEL and the plain tracker path.
+ */
+export const CIVIC_UPDATES_GROUP_ARTICLE_LINKS: Readonly<
+  Record<string, { fragment: string; label: string }>
+> = {
+  traffic: {
+    fragment: "civic-traffic",
+    label: "Varanasi traffic diversions today: all current advisories",
+  },
+  schools: {
+    fragment: "civic-schools",
+    label: "Varanasi school and exam notices: all current updates",
+  },
+};
+
 export const CIVIC_UPDATES_LLMS_LINE =
   "Varanasi civic updates: traffic diversions, police transfers, school notices, power and water updates, collected from official orders.";
 
