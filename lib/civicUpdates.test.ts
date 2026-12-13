@@ -787,7 +787,11 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
   });
   assert.equal(visitCivic.hub?.href, "/varanasi-news");
   assert.equal(visitCivic.hub?.label, "Varanasi news today");
-  assert.equal(visitCivic.civic?.href, CIVIC_UPDATES_PATH);
+  assert.equal(visitCivic.civic?.href, `${CIVIC_UPDATES_PATH}#civic-traffic`);
+  assert.equal(
+    visitCivic.civic?.label,
+    "Varanasi traffic diversions today: all current advisories"
+  );
   assert.equal(
     groupCivicStories(
       [
@@ -938,7 +942,10 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
       category: "Varanasi",
       language: "en",
     }).civic,
-    { href: CIVIC_UPDATES_PATH, label: CIVIC_UPDATES_ARTICLE_LABEL }
+    {
+      href: `${CIVIC_UPDATES_PATH}#civic-traffic`,
+      label: "Varanasi traffic diversions today: all current advisories",
+    }
   );
   assert.equal(GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2014"), false);
   assert.equal(GURUGRAM_CIVIC_UPDATES_ARTICLE_LABEL.includes("\u2013"), false);
@@ -1181,4 +1188,41 @@ import { civicArticleHubLink, CIVIC_UPDATES_DATASET_LLMS_BULLET } from "./civicU
   assert.ok(
     llms.slice(start + newsLine.length).startsWith(`\n- ${GURUGRAM_CIVIC_UPDATES_LLMS_LINE}`)
   );
+}
+
+// 13 Dec 2026: group-specific tracker anchors for English traffic and school stories.
+{
+  const traffic = civicUpdatesArticleLink({
+    slug: "varanasi-babatpur-rajghat-traffic-dec12-2026",
+    title: "Varanasi Babatpur traffic plan: Rajghat restriction from noon December 12",
+    category: "India, Uttar Pradesh, Varanasi",
+    language: "en",
+  });
+  assert.deepEqual(traffic, {
+    href: `${CIVIC_UPDATES_PATH}#civic-traffic`,
+    label: "Varanasi traffic diversions today: all current advisories",
+  });
+  const exams = civicUpdatesArticleLink({
+    slug: "varanasi-maldahiya-mgkvp-dec14-exams-postponed-2026",
+    title: "Varanasi Maldahiya: MGKVP postpones December 14 exams",
+    category: "India, Uttar Pradesh, Varanasi, Education",
+    language: "en",
+  });
+  assert.deepEqual(exams, {
+    href: `${CIVIC_UPDATES_PATH}#civic-schools`,
+    label: "Varanasi school and exam notices: all current updates",
+  });
+  const hindiSchool = civicUpdatesArticleLink({
+    slug: "varanasi-school-chhutti",
+    title: "वाराणसी में स्कूल की छुट्टी",
+    language: "hi",
+  });
+  assert.deepEqual(hindiSchool, {
+    href: CIVIC_UPDATES_PATH,
+    label: CIVIC_UPDATES_ARTICLE_LABEL,
+  });
+  for (const label of [traffic?.label || "", exams?.label || ""]) {
+    assert.equal(label.includes("\u2014"), false);
+    assert.equal(label.includes("\u2013"), false);
+  }
 }
