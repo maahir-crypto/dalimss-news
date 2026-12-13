@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 59);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 63);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -553,6 +553,44 @@ loadRedirects()
 {
   const copy = "varanasi-lanka-bhu-13878-degrees-dec10-2026";
   const keeper = "varanasi-lanka-bhu-joshi-chief-guest-dec10-2026";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+
+// 13 Dec 2026 same-event merges.
+{
+  const copy = "varanasi-vasundhara-colony-hospital-2031-dec12-2026";
+  const keeper = "varanasi-vasundhara-hospital-first-phase-2031-dec12-2026";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+{
+  const copy = "varanasi-paras-health-500-bed-hospital-2031-vasundhara-colony";
+  const keeper = "varanasi-vasundhara-hospital-first-phase-2031-dec12-2026";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+{
+  const copy = "frido-250-crore-claypond-orbimed-consumer-health";
+  const keeper = "frido-250-crore-claypond-orbimed-comfort-stores";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+{
+  const copy = "bhashini-maharashtra-mahavistaar-15000-voice-calls";
+  const keeper = "mahavistaar-bhashini-voice-ai-15000-farmer-calls";
   assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
   assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
   assert.equal(isDuplicateArticleCopy(copy), true);

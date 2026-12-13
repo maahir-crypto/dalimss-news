@@ -164,6 +164,15 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
   // 12 Dec 2026 same-event merge. Keeper kept, facts folded into the keeper in the CMS.
   "varanasi-lanka-bhu-13878-degrees-dec10-2026":
     "varanasi-lanka-bhu-joshi-chief-guest-dec10-2026",
+  // 13 Dec 2026 same-event merges. Keepers kept, facts folded into the keepers in the CMS.
+  "varanasi-vasundhara-colony-hospital-2031-dec12-2026":
+    "varanasi-vasundhara-hospital-first-phase-2031-dec12-2026",
+  "varanasi-paras-health-500-bed-hospital-2031-vasundhara-colony":
+    "varanasi-vasundhara-hospital-first-phase-2031-dec12-2026",
+  "frido-250-crore-claypond-orbimed-consumer-health":
+    "frido-250-crore-claypond-orbimed-comfort-stores",
+  "bhashini-maharashtra-mahavistaar-15000-voice-calls":
+    "mahavistaar-bhashini-voice-ai-15000-farmer-calls",
 };
 
 /** Slug whose URL should be the canonical for this article. */

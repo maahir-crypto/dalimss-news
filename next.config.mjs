@@ -541,6 +541,27 @@ const nextConfig = {
         destination: "/articles/varanasi-lanka-bhu-joshi-chief-guest-dec10-2026",
         permanent: true,
       },
+      // 13 Dec 2026 same-event merges. Keepers kept, facts folded into the keepers in the CMS.
+      {
+        source: "/articles/varanasi-vasundhara-colony-hospital-2031-dec12-2026",
+        destination: "/articles/varanasi-vasundhara-hospital-first-phase-2031-dec12-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-paras-health-500-bed-hospital-2031-vasundhara-colony",
+        destination: "/articles/varanasi-vasundhara-hospital-first-phase-2031-dec12-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/frido-250-crore-claypond-orbimed-consumer-health",
+        destination: "/articles/frido-250-crore-claypond-orbimed-comfort-stores",
+        permanent: true,
+      },
+      {
+        source: "/articles/bhashini-maharashtra-mahavistaar-15000-voice-calls",
+        destination: "/articles/mahavistaar-bhashini-voice-ai-15000-farmer-calls",
+        permanent: true,
+      },
     ];
   },
 
