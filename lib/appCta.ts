@@ -5,6 +5,9 @@ import { isPurvanchalArticle } from "@/lib/purvanchal";
 export const APP_PACKAGE = "com.dalimss.dalimss_news";
 export const APP_PLAY_LISTING_URL = `https://play.google.com/store/apps/details?id=${APP_PACKAGE}`;
 export const APP_WEB_URL = "https://app.dalimss.news";
+/** iPhone and iPad app, live on the App Store since 12 Dec 2026 (bundle com.dalimss.news). */
+export const APP_STORE_LISTING_URL =
+  "https://apps.apple.com/in/app/dalimss-news/id6846127204";
 
 export type AppLinkMedium = "banner" | "inline" | "footer";
 export type AppCtaCity = "varanasi" | "gurgaon" | "purvanchal" | "generic";
@@ -32,6 +35,25 @@ export function appPlayUrl(opts: {
   return `${APP_PLAY_LISTING_URL}&referrer=${encodeURIComponent(referrer)}`;
 }
 
+/**
+ * App Store link for the story boxes. Apple does not read install referrers,
+ * so the same UTM values as the Play link ride on the URL as query params.
+ */
+export function appStoreUrl(opts: {
+  medium: AppLinkMedium;
+  campaign: string;
+  content: string;
+  source?: string;
+}): string {
+  const query = [
+    `utm_source=${opts.source ?? "website"}`,
+    `utm_medium=${opts.medium}`,
+    `utm_campaign=${opts.campaign}_launch`,
+    `utm_content=${opts.content}`,
+  ].join("&");
+  return `${APP_STORE_LISTING_URL}?${query}`;
+}
+
 const CITY_NAME: Record<AppCtaCity, Record<AppCtaLang, string>> = {
   varanasi: { en: "Varanasi", hi: "वाराणसी" },
   gurgaon: { en: "Gurugram", hi: "गुरुग्राम" },
@@ -43,17 +65,22 @@ export function appCtaCopy(city: AppCtaCity, lang: AppCtaLang): string {
   const name = CITY_NAME[city][lang];
   if (lang === "hi") {
     return name
-      ? `${name} की खबरें 60 शब्दों में, सोर्स के साथ। फ्री Android ऐप।`
-      : "खबरें 60 शब्दों में, सोर्स के साथ। फ्री Android ऐप।";
+      ? `${name} की खबरें 60 शब्दों में, सोर्स के साथ। फ्री ऐप, Android और iPhone पर।`
+      : "खबरें 60 शब्दों में, सोर्स के साथ। फ्री ऐप, Android और iPhone पर।";
   }
   return name
-    ? `${name} news in 60 words, with sources. Free Android app.`
-    : "News in 60 words, with sources. Free Android app.";
+    ? `${name} news in 60 words, with sources. Free app for Android and iPhone.`
+    : "News in 60 words, with sources. Free app for Android and iPhone.";
 }
 
 export const APP_CTA_BUTTON: Record<AppCtaLang, string> = {
   en: "Get it on Google Play",
   hi: "Google Play पर पाएं",
+};
+
+export const APP_CTA_IOS_BUTTON: Record<AppCtaLang, string> = {
+  en: "Download on the App Store",
+  hi: "App Store से डाउनलोड करें",
 };
 
 export const APP_CTA_LABEL: Record<AppCtaLang, string> = {
@@ -84,6 +111,8 @@ export type AppCta = {
   button: string;
   label: string;
   href: string;
+  iosButton: string;
+  iosHref: string;
 };
 
 /**
@@ -104,6 +133,13 @@ export function appCtaForStory(
     text: appCtaCopy(city, lang),
     button: APP_CTA_BUTTON[lang],
     label: APP_CTA_LABEL[lang],
+    iosButton: APP_CTA_IOS_BUTTON[lang],
+    iosHref: appStoreUrl({
+      medium: "inline",
+      campaign: city === "generic" ? "india" : city,
+      content,
+      source: APP_UTM_SOURCE_STORY,
+    }),
     href: appPlayUrl({
       medium: "inline",
       campaign: city === "generic" ? "india" : city,
