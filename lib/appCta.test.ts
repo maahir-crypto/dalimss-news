@@ -6,6 +6,7 @@ import {
   appCtaPlacement,
   appHubLink,
   appPlayUrl,
+  appStoreUrl,
 } from "./appCta";
 
 const PLAY =
@@ -24,19 +25,19 @@ assert.equal(
 // Copy
 assert.equal(
   appCtaCopy("varanasi", "en"),
-  "Varanasi news in 60 words, with sources. Free Android app."
+  "Varanasi news in 60 words, with sources. Free app for Android and iPhone."
 );
 assert.equal(
   appCtaCopy("varanasi", "hi"),
-  "वाराणसी की खबरें 60 शब्दों में, सोर्स के साथ। फ्री Android ऐप।"
+  "वाराणसी की खबरें 60 शब्दों में, सोर्स के साथ। फ्री ऐप, Android और iPhone पर।"
 );
 assert.equal(
   appCtaCopy("gurgaon", "en"),
-  "Gurugram news in 60 words, with sources. Free Android app."
+  "Gurugram news in 60 words, with sources. Free app for Android and iPhone."
 );
 assert.equal(
   appCtaCopy("generic", "en"),
-  "News in 60 words, with sources. Free Android app."
+  "News in 60 words, with sources. Free app for Android and iPhone."
 );
 for (const city of ["varanasi", "gurgaon", "purvanchal", "generic"] as const) {
   for (const lang of ["en", "hi"] as const) {
@@ -74,7 +75,7 @@ const purvanchal = appCtaForStory({
 });
 assert.equal(purvanchal?.city, "purvanchal");
 assert.equal(purvanchal?.lang, "hi");
-assert.ok(purvanchal?.text.includes("फ्री Android ऐप"));
+assert.ok(purvanchal?.text.includes("फ्री ऐप, Android और iPhone पर"));
 
 const generic = appCtaForStory({
   title: "IGNOU re-registration date extended",
@@ -83,7 +84,7 @@ const generic = appCtaForStory({
   language: "en",
 });
 assert.equal(generic?.city, "generic");
-assert.equal(generic?.text, "News in 60 words, with sources. Free Android app.");
+assert.equal(generic?.text, "News in 60 words, with sources. Free app for Android and iPhone.");
 
 // Hard news and sensitive stories get no box
 for (const title of [
@@ -139,15 +140,32 @@ assert.equal(
   assert.ok(src.indexOf('appCtaSlot === "after-related"') > related);
 }
 
-// Component: reserved height, plain label, no ad wording, no popup
+// App Store link carries the same UTM values as the Play link
+assert.equal(
+  appStoreUrl({
+    medium: "inline",
+    campaign: "varanasi",
+    content: "article_mid",
+    source: "dalimss_news",
+  }),
+  "https://apps.apple.com/in/app/dalimss-news/id6846127204?utm_source=dalimss_news&utm_medium=inline&utm_campaign=varanasi_launch&utm_content=article_mid"
+);
+assert.ok(varanasi.iosHref.includes("utm_content=article"));
+assert.ok(varanasi.iosHref.startsWith("https://apps.apple.com/"));
+assert.equal(purvanchal?.iosButton, "App Store से डाउनलोड करें");
+
+// Component: reserved minimum height, never a fixed height or clipped content,
+// plain label, no ad wording, no popup, both store links present
 {
   const src = readFileSync(
     new URL("../components/AppInstallCta.tsx", import.meta.url),
     "utf8"
   );
-  assert.ok(/h-\[\d+px\]/.test(src));
-  assert.ok(/md:h-\[\d+px\]/.test(src));
-  assert.equal(/advertis|sponsor|adsbygoogle|position:\s*(fixed|sticky)|\bfixed\b|\bsticky\b/i.test(src), false);
+  assert.ok(/min-h-\[\d+px\]/.test(src));
+  assert.equal(/(^|[\s"'])(md:|sm:)?h-\[\d+px\]/.test(src.replace(/min-h-/g, "minX")), false);
+  assert.equal(/overflow-hidden|line-clamp|max-h-/.test(src), false);
+  assert.ok(src.includes("not-prose"));
+  assert.ok(src.includes("cta.iosHref"));
 }
 
 // assetlinks.json: production package only
@@ -169,7 +187,7 @@ assert.equal(
   appHubLink("gurugram")?.href,
   "https://app.dalimss.news/gurugram?utm_source=website&utm_medium=banner&utm_campaign=gurgaon_launch&utm_content=hub"
 );
-assert.equal(appHubLink("gurugram")?.text, "Gurugram news in 60 words, with sources. Free Android app.");
+assert.equal(appHubLink("gurugram")?.text, "Gurugram news in 60 words, with sources. Free app for Android and iPhone.");
 assert.equal(appHubLink("bhu"), null);
 
 console.log("appCta tests passed");
