@@ -80,7 +80,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Varanasi news today in English from Dalimss News: traffic diversions, school orders, BHU, police, civic works, ghats and temples in Banaras, updated through the day.",
     intro:
-      "Varanasi news today in English, newest first: Dalimss News reports traffic diversions and VIP movement, school closures and DM orders, BHU and university notices, police and court updates, Nagar Nigam and VDA works, power cuts, the ghats, Kashi Vishwanath Dham and tourism in Banaras. Stories are filed from our Sigra newsroom under the Saurav Yadav and Dalimss News Desk bylines, each linked to the official notice it is based on.",
+      "Varanasi news today in English, newest first: Dalimss News Varanasi reports traffic diversions and VIP movement, school closures and DM orders, BHU and university notices, police and court updates, Nagar Nigam and VDA works, power cuts, the ghats, Kashi Vishwanath Dham and tourism in Banaras. Stories are filed from our Sigra newsroom under the Saurav Yadav and Dalimss News Desk bylines, each linked to the official notice it is based on.",
     introLink: {
       label: "Varanasi civic updates tracker",
       href: "/varanasi-news/civic-updates",
@@ -122,7 +122,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
       {
         question: "Who reports Varanasi news for Dalimss News?",
         answer:
-          "Varanasi stories are filed from the Dalimss News office in Sigra, Varanasi, under the Saurav Yadav and Dalimss News Desk bylines. Each story names and links the official notice, order or press note it is based on.",
+          "Dalimss News Varanasi files its stories from the Dalimss News office in Sigra, Varanasi, under the Saurav Yadav and Dalimss News Desk bylines. Each story names and links the official notice, order or press note it is based on.",
       },
       {
         question: "How can a Varanasi news tip or correction be sent?",
