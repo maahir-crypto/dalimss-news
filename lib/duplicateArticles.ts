@@ -173,6 +173,9 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "frido-250-crore-claypond-orbimed-comfort-stores",
   "bhashini-maharashtra-mahavistaar-15000-voice-calls":
     "mahavistaar-bhashini-voice-ai-15000-farmer-calls",
+  // 14 Dec 2026 same-event merge. The keeper already carries every fact in the copy.
+  "iit-kanpur-drone-hub-500-crore-military-technology":
+    "iit-kanpur-drone-hub-500-crore-startup-research",
 };
 
 /** Slug whose URL should be the canonical for this article. */

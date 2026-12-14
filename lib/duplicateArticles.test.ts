@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 63);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 64);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -591,6 +591,17 @@ loadRedirects()
 {
   const copy = "bhashini-maharashtra-mahavistaar-15000-voice-calls";
   const keeper = "mahavistaar-bhashini-voice-ai-15000-farmer-calls";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+
+// 14 Dec 2026 same-event merge.
+{
+  const copy = "iit-kanpur-drone-hub-500-crore-military-technology";
+  const keeper = "iit-kanpur-drone-hub-500-crore-startup-research";
   assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
   assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
   assert.equal(isDuplicateArticleCopy(copy), true);

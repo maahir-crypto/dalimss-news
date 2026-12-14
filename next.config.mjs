@@ -562,6 +562,12 @@ const nextConfig = {
         destination: "/articles/mahavistaar-bhashini-voice-ai-15000-farmer-calls",
         permanent: true,
       },
+      // 14 Dec 2026 same-event merge. The keeper already carries every fact in the copy.
+      {
+        source: "/articles/iit-kanpur-drone-hub-500-crore-military-technology",
+        destination: "/articles/iit-kanpur-drone-hub-500-crore-startup-research",
+        permanent: true,
+      },
     ];
   },
 
