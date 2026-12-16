@@ -568,6 +568,12 @@ const nextConfig = {
         destination: "/articles/iit-kanpur-drone-hub-500-crore-startup-research",
         permanent: true,
       },
+      // 16 Dec 2026 same-event merge. Unique sourced facts from the copy were folded into the keeper.
+      {
+        source: "/articles/varanasi-lanka-bhu-teacher-arrest-dec15-2026",
+        destination: "/articles/varanasi-lanka-bhu-teacher-suspended-dec15-2026",
+        permanent: true,
+      },
     ];
   },
 

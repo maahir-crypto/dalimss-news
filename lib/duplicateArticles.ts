@@ -176,6 +176,9 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
   // 14 Dec 2026 same-event merge. The keeper already carries every fact in the copy.
   "iit-kanpur-drone-hub-500-crore-military-technology":
     "iit-kanpur-drone-hub-500-crore-startup-research",
+  // 16 Dec 2026 same-event merge. Unique sourced facts from the copy were folded into the keeper.
+  "varanasi-lanka-bhu-teacher-arrest-dec15-2026":
+    "varanasi-lanka-bhu-teacher-suspended-dec15-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */
