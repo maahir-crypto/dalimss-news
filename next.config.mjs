@@ -574,6 +574,17 @@ const nextConfig = {
         destination: "/articles/varanasi-lanka-bhu-teacher-suspended-dec15-2026",
         permanent: true,
       },
+      // 17 Dec 2026 same-event merges. Unique sourced facts from the copies were folded into the keepers.
+      {
+        source: "/articles/varanasi-uptet-revised-result-2287-dec14-2026",
+        destination: "/articles/uptet-revised-result-qualified-candidates",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-circuit-house-road-repairs-dec15-2026",
+        destination: "/articles/varanasi-cantt-shelter-road-review-dec15-2026",
+        permanent: true,
+      },
     ];
   },
 
