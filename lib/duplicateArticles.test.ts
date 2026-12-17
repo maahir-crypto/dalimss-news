@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 65);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 67);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -613,6 +613,18 @@ loadRedirects()
 {
   const copy = "varanasi-lanka-bhu-teacher-arrest-dec15-2026";
   const keeper = "varanasi-lanka-bhu-teacher-suspended-dec15-2026";
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+
+// 17 Dec 2026 same-event merges.
+for (const [copy, keeper] of [
+  ["varanasi-uptet-revised-result-2287-dec14-2026", "uptet-revised-result-qualified-candidates"],
+  ["varanasi-circuit-house-road-repairs-dec15-2026", "varanasi-cantt-shelter-road-review-dec15-2026"],
+]) {
   assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
   assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
   assert.equal(isDuplicateArticleCopy(copy), true);

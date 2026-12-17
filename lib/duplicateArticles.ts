@@ -179,6 +179,11 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
   // 16 Dec 2026 same-event merge. Unique sourced facts from the copy were folded into the keeper.
   "varanasi-lanka-bhu-teacher-arrest-dec15-2026":
     "varanasi-lanka-bhu-teacher-suspended-dec15-2026",
+  // 17 Dec 2026 same-event merges. Unique sourced facts from the copies were folded into the keepers.
+  "varanasi-uptet-revised-result-2287-dec14-2026":
+    "uptet-revised-result-qualified-candidates",
+  "varanasi-circuit-house-road-repairs-dec15-2026":
+    "varanasi-cantt-shelter-road-review-dec15-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */
