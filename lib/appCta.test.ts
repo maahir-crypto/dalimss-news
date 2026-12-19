@@ -86,22 +86,27 @@ const generic = appCtaForStory({
 assert.equal(generic?.city, "generic");
 assert.equal(generic?.text, "News in 60 words, with sources. Free app for Android and iPhone.");
 
-// Hard news and sensitive stories get no box
+// Crime and accident stories get the box, including theft, arrest, police
+// cases, road crashes, injuries and deaths reported as news.
 for (const title of [
   "Varanasi theft case: accused held after robbery at jewellery shop",
   "Gurugram kidnapping of trader, police register FIR",
   "Varanasi road accident kills two",
+  "Varanasi chain snatching: two held after loot near Godowlia",
+  "Gurugram crash injures three on Golf Course Road",
 ]) {
-  assert.equal(
+  assert.ok(
     appCtaForStory({ title, slug: "x", category: "Varanasi", language: "en" }),
-    null,
     title
   );
+  assert.ok(
+    appCtaForStory({ title, slug: "x", category: "Varanasi", language: "en" }, "article_mid"),
+    `${title} mid`
+  );
 }
-assert.equal(
-  appCtaForStory({ title: "Anything", slug: "x", category: "Crime", language: "en" }),
-  null
-);
+assert.ok(appCtaForStory({ title: "Anything", slug: "x", category: "Crime", language: "en" }));
+assert.ok(appCtaForStory({ title: "वाराणसी में चोरी, दो गिरफ्तार", slug: "x", category: "Varanasi", language: "hi" }));
+assert.ok(appCtaForStory({ title: "गुरुग्राम में सड़क हादसा, दो घायल", slug: "x", category: "Gurugram", language: "hi" }));
 
 // Live non-hard-news stories that the Pocket Jyotish keyword list hid.
 // Each haystack includes the published title, slug, category and tags.
@@ -162,8 +167,8 @@ for (const story of restoredStories) {
   assert.ok(appCtaForStory(story, "article_mid"), `${story.slug} mid`);
 }
 
-// Representative real hard news still gets no box
-const hardNewsStories = [
+// Live crime and accident stories that previously lost the box
+const crimeAndAccidentStories = [
   {
     title: "Six arrested near Varanasi's Machhodari Park in wedding-night theft case",
     slug: "varanasi-kotwali-machhodari-park-six-arrested-house-theft",
@@ -186,12 +191,41 @@ const hardNewsStories = [
     language: "en",
   },
   {
+    title: "Gurugram bus stand robbery accused sent to judicial custody",
+    slug: "gurugram-bus-stand-robbery-judicial-custody-december14",
+    category: "India, Gurugram, Crime",
+    tags: "Gurugram, robbery, police, judicial custody",
+    language: "en",
+  },
+  {
     title: "Gurugram court to hear Pranit More cases together",
     slug: "gurugram-pranit-more-mumbai-case-transfer-december17",
     category: "India, Gurugram, Crime",
     tags: "Gurugram, Gurgaon, DLF Phase 2, Pranit More, Supreme Court, court case, FIR transfer",
     language: "en",
   },
+  {
+    title: "Police raid at a Varanasi warehouse",
+    slug: "police-raid-varanasi-warehouse",
+    category: "Varanasi",
+    tags: "Varanasi, police raid",
+    language: "en",
+  },
+  {
+    title: "New Colony Murder: Man Held for Killing Retired Teacher",
+    slug: "new-colony-retired-teacher-murder-arrest",
+    category: "Gurugram, Crime",
+    tags: "Gurugram, murder, arrest, police",
+    language: "en",
+  },
+];
+for (const story of crimeAndAccidentStories) {
+  assert.ok(appCtaForStory(story), story.slug);
+  assert.ok(appCtaForStory(story, "article_mid"), `${story.slug} mid`);
+}
+
+// Distressing stories, politics and non-crime court stories still get no box
+const excludedStories = [
   {
     title: "Varanasi Ganga floodplains: court bars work in three zones",
     slug: "varanasi-ganga-floodplain-three-zones-dec16-2026",
@@ -207,20 +241,94 @@ const hardNewsStories = [
     language: "en",
   },
   {
-    title: "Police raid at a Varanasi warehouse",
-    slug: "police-raid-varanasi-warehouse",
-    category: "Varanasi",
-    tags: "Varanasi, police raid",
-    language: "en",
-  },
-  {
     title: "Building collapse kills three in Gurugram",
     slug: "gurugram-building-collapse-kills-three",
     category: "Gurugram",
     language: "en",
   },
+  {
+    title: "Couple Killed as 12-Foot Wall Collapses in Chandpur Industrial Area",
+    slug: "couple-killed-wall-collapse-chandpur-industrial-area-varanasi",
+    category: "Varanasi",
+    tags: "Varanasi, wall collapse, deaths",
+    language: "en",
+  },
+  {
+    title: "Sexual Assault Accused Arrested in Varanasi",
+    slug: "police-arrest-man-accused-sexual-assault-mentally-ill-woman-varanasi",
+    category: "Varanasi, Crime",
+    tags: "Varanasi, sexual assault, arrest",
+    language: "en",
+  },
+  {
+    title: "Mirzamurad Police Arrest Mother in Stepdaughter Assault Case",
+    slug: "mirzamurad-mother-arrested-stepdaughter-sexual-assault-case",
+    category: "Varanasi, Crime",
+    tags: "Varanasi, POCSO, sexual assault, minor",
+    language: "en",
+  },
+  {
+    title: "Sensation in Varanasi: Brother and Sister Found Dead in Parade Kothi Hotel",
+    slug: "sensation-in-varanasi-brother-and-sister-found-dea-v42zbh",
+    category: "Varanasi",
+    tags: "Varanasi, Kashi, Banaras, crime news, Sigra, Parade Kothi",
+    language: "en",
+  },
+  {
+    title: "Varanasi hotel suicide: two guests found dead",
+    slug: "varanasi-hotel-suicide-two-found-dead",
+    category: "Varanasi",
+    language: "en",
+  },
+  {
+    title: "Grandfather and Toddler Killed by Trains Near Mirzamurad Tracks",
+    slug: "mirzamurad-lachhapur-train-deaths-nazar-29-sep",
+    category: "Varanasi",
+    tags: "Varanasi, toddler, railway accident",
+    language: "en",
+  },
+  {
+    title: "Lanka Police, NDRF Search Ganga After Teen Drowns at Ravidas Ghat",
+    slug: "ravidas-ghat-shivam-biswas-drowning-search-26-sep",
+    category: "Varanasi",
+    tags: "Varanasi, teen, drowning",
+    language: "en",
+  },
+  {
+    title: "Terror attack foiled near Varanasi station",
+    slug: "terror-attack-foiled-varanasi-station",
+    category: "Varanasi",
+    tags: "Varanasi, terror",
+    language: "en",
+  },
+  {
+    title: "Communal clash after Friday prayers in old city",
+    slug: "communal-clash-old-city",
+    category: "Varanasi",
+    tags: "Varanasi, communal violence",
+    language: "en",
+  },
+  {
+    title: "वाराणसी में नाबालिग लापता",
+    slug: "varanasi-minor-missing",
+    category: "Varanasi",
+    language: "hi",
+  },
+  {
+    title: "वाराणसी होटल में भाई-बहन की आत्महत्या",
+    slug: "varanasi-hotel-suicide",
+    category: "Varanasi",
+    language: "hi",
+  },
+  {
+    title: "Gurugram assembly election dates announced",
+    slug: "gurugram-assembly-election-dates",
+    category: "India, Gurugram, Politics",
+    tags: "Gurugram, election, BJP, Congress",
+    language: "en",
+  },
 ];
-for (const story of hardNewsStories) {
+for (const story of excludedStories) {
   assert.equal(appCtaForStory(story), null, story.slug);
   assert.equal(appCtaForStory(story, "article_mid"), null, `${story.slug} mid`);
 }

@@ -66,8 +66,12 @@ assert.ok(end.href.includes("utm_content%3Darticle"));
 assert.ok(mid.href.includes("utm_content%3Darticle_mid"));
 assert.ok(mid.href.includes("utm_medium%3Dinline"));
 
-// Hard news gets no mid box
-assert.equal(appCtaForStory({ title: "Varanasi road accident kills two", slug: "x", category: "Varanasi" }, "article_mid"), null);
+// Accident stories get the mid box; suicide stories do not
+assert.ok(appCtaForStory({ title: "Varanasi road accident kills two", slug: "x", category: "Varanasi" }, "article_mid"));
+assert.equal(
+  appCtaForStory({ title: "Varanasi hotel suicide: two found dead", slug: "x", category: "Varanasi" }, "article_mid"),
+  null
+);
 
 // Article template renders no Pocket Jyotish unit
 {
