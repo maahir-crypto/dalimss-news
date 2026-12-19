@@ -15,7 +15,10 @@ class MyDocument extends Document {
     return (
       <Html lang={lang} {...(isStory ? { amp: "" } : {})}>
         <Head />
-        <body>
+        {/* google-anno-skip opts the page out of AdSense ad intents
+            (chips, anchors, and intent links). Regular AdSense units,
+            Auto ads, and the loader are unchanged. */}
+        <body className="google-anno-skip">
           <Main />
           {!isStory && <NextScript />}
         </body>
