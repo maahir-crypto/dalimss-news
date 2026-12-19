@@ -1,5 +1,5 @@
 import { articleBreadcrumbCategory } from "@/lib/categories";
-import { isHardNewsStory } from "@/lib/partnerRashifal";
+import { isSensitiveStory } from "@/lib/partnerRashifal";
 import { isPurvanchalArticle } from "@/lib/purvanchal";
 
 export const APP_PACKAGE = "com.dalimss.dalimss_news";
@@ -116,15 +116,62 @@ export type AppCta = {
 };
 
 /**
- * The end-of-story app box. Hard news and sensitive stories (crime, accident,
- * death, politics, courts, civic hard news and the rest of the Pocket Jyotish
- * keyword lists) get none.
+ * App-box haystack: title, slug words, category and tags. Same fields the
+ * Pocket Jyotish hard-news gate reads, kept local so that gate can stay wide.
+ */
+function appCtaHay(story: AppCtaStory): string {
+  const slugText = (story.slug || "").replace(/-/g, " ");
+  return [story.title, slugText, story.category, story.tags].filter(Boolean).join(" ");
+}
+
+/**
+ * Categories that are hard news even when the stored value is a mixed list
+ * such as "India, Gurugram, Crime". Civic, transport, travel and weather
+ * labels are not enough on their own.
+ */
+const APP_CTA_EXCLUDED_CATEGORY =
+  /^(crime|crimes|criminal|politics|political|police|accident|accidents|disaster|disasters|courts?|tragedy|violence|terror|terrorism|अपराध|राजनीति|आपदा|हादसा|हिंसा|आतंक)$/i;
+
+function categoryExcludesAppCta(category?: string | null): boolean {
+  if (!category) return false;
+  return category.split(",").some((part) => APP_CTA_EXCLUDED_CATEGORY.test(part.trim()));
+}
+
+/**
+ * Genuine hard-news signals for the app box. The Pocket Jyotish list also
+ * treats civic, infrastructure, trains, railways, metros, cantt, bare
+ * "missing" and bare "raid" as hard news. Those tokens hide the box on
+ * explainers, entertainment titles and service stories, so they are not
+ * used here. Missing-person and police-raid phrasing still excludes.
+ */
+const APP_CTA_HARD_NEWS_EN =
+  /\b(police|cops?|arrest(?:s|ed)?|fir|custody|probe|injur(?:ed|ies|y)|politics?|political|elections?|polls?|bjp|congress|samajwadi|aap|bsp|minister|mla|cm|chief[\s-]minister|courts?|verdict|bail|tribunals?|judges?|litigation|scam|fraud|protests?|clash(?:es)?|missing[\s-]+(?:persons?|people|child(?:ren)?|boys?|girls?|women|woman|men|man|youths?|students?|teens?)|(?:persons?|people|child(?:ren)?|boys?|girls?|women|woman|men|man|youths?|students?|teens?)[\s-]+missing|(?:gone|reported|still)[\s-]+missing|police[\s-]+raids?|raids?[\s-]+(?:by[\s-]+)?police)\b/i;
+const APP_CTA_HARD_NEWS_HI =
+  /(पुलिस|गिरफ्तार|गिरफ्तारी|लापता|घायल|राजनीति|राजनीतिक|चुनाव|भाजपा|कांग्रेस|सपा|बसपा|मंत्री|विधायक|मुख्यमंत्री|अदालत|कोर्ट|जमानत|न्यायाधिकरण|घोटाला|ठगी|प्रदर्शन|बवाल)/;
+
+/**
+ * True when the story is sensitive or genuine hard news, so the app box
+ * must stay off. Civic works, train timings, entertainment titles and
+ * similar non-hard-news stories return false.
+ */
+export function isAppCtaExcludedStory(story: AppCtaStory): boolean {
+  if (isSensitiveStory(story)) return true;
+  if (categoryExcludesAppCta(story.category)) return true;
+  const hay = appCtaHay(story);
+  return APP_CTA_HARD_NEWS_EN.test(hay) || APP_CTA_HARD_NEWS_HI.test(hay);
+}
+
+/**
+ * The end-of-story app box. Sensitive stories and genuine hard news (crime,
+ * theft, robbery, accident, death, disaster, courts, arrests, police,
+ * politics and similar) get none. Civic, transport and keyword false
+ * positives still get the box.
  */
 export function appCtaForStory(
   story: AppCtaStory,
   content: "article" | "article_mid" = "article"
 ): AppCta | null {
-  if (isHardNewsStory(story)) return null;
+  if (isAppCtaExcludedStory(story)) return null;
   const lang: AppCtaLang = story.language === "hi" ? "hi" : "en";
   const city = appCtaCity(story);
   return {
