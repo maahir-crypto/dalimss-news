@@ -1,5 +1,4 @@
 import { articleBreadcrumbCategory } from "@/lib/categories";
-import { isSensitiveStory } from "@/lib/partnerRashifal";
 import { isPurvanchalArticle } from "@/lib/purvanchal";
 
 export const APP_PACKAGE = "com.dalimss.dalimss_news";
@@ -125,47 +124,134 @@ function appCtaHay(story: AppCtaStory): string {
 }
 
 /**
- * Categories that are hard news even when the stored value is a mixed list
- * such as "India, Gurugram, Crime". Civic, transport, travel and weather
- * labels are not enough on their own.
+ * Politics and non-crime court labels still hide the box, including mixed
+ * values such as "India, Gurugram, Politics". Crime, accident and police
+ * labels do not hide it on their own.
  */
-const APP_CTA_EXCLUDED_CATEGORY =
-  /^(crime|crimes|criminal|politics|political|police|accident|accidents|disaster|disasters|courts?|tragedy|violence|terror|terrorism|अपराध|राजनीति|आपदा|हादसा|हिंसा|आतंक)$/i;
+const APP_CTA_POLITICS_CATEGORY = /^(politics|political|राजनीति)$/i;
+const APP_CTA_COURT_CATEGORY = /^(courts?|अदालत|कोर्ट)$/i;
 
-function categoryExcludesAppCta(category?: string | null): boolean {
-  if (!category) return false;
-  return category.split(",").some((part) => APP_CTA_EXCLUDED_CATEGORY.test(part.trim()));
+function categoryParts(category?: string | null): string[] {
+  if (!category) return [];
+  return category
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function categoryMatches(category: string | null | undefined, re: RegExp): boolean {
+  return categoryParts(category).some((part) => re.test(part));
 }
 
 /**
- * Genuine hard-news signals for the app box. The Pocket Jyotish list also
- * treats civic, infrastructure, trains, railways, metros, cantt, bare
- * "missing" and bare "raid" as hard news. Those tokens hide the box on
- * explainers, entertainment titles and service stories, so they are not
- * used here. Missing-person and police-raid phrasing still excludes.
+ * Crime and accident reporting, including theft, arrest, police cases,
+ * road crashes, injuries and deaths in those stories. Used so a crime
+ * story that also mentions a court still gets the box.
  */
-const APP_CTA_HARD_NEWS_EN =
-  /\b(police|cops?|arrest(?:s|ed)?|fir|custody|probe|injur(?:ed|ies|y)|politics?|political|elections?|polls?|bjp|congress|samajwadi|aap|bsp|minister|mla|cm|chief[\s-]minister|courts?|verdict|bail|tribunals?|judges?|litigation|scam|fraud|protests?|clash(?:es)?|missing[\s-]+(?:persons?|people|child(?:ren)?|boys?|girls?|women|woman|men|man|youths?|students?|teens?)|(?:persons?|people|child(?:ren)?|boys?|girls?|women|woman|men|man|youths?|students?|teens?)[\s-]+missing|(?:gone|reported|still)[\s-]+missing|police[\s-]+raids?|raids?[\s-]+(?:by[\s-]+)?police)\b/i;
-const APP_CTA_HARD_NEWS_HI =
-  /(पुलिस|गिरफ्तार|गिरफ्तारी|लापता|घायल|राजनीति|राजनीतिक|चुनाव|भाजपा|कांग्रेस|सपा|बसपा|मंत्री|विधायक|मुख्यमंत्री|अदालत|कोर्ट|जमानत|न्यायाधिकरण|घोटाला|ठगी|प्रदर्शन|बवाल)/;
+const APP_CTA_CRIME_ACCIDENT_CATEGORY =
+  /^(crime|crimes|criminal|police|accident|accidents|अपराध|हादसा)$/i;
+const APP_CTA_CRIME_ACCIDENT_EN =
+  /\b(crimes?|criminals?|thefts?|thie(?:f|ves)|stolen|steal(?:s|ing)?|robber(?:y|ies|s)?|robbed|loot(?:s|ed|ing)?|burglar(?:y|ies|s)?|snatch(?:es|ed|ing|ers?)?|pickpocket(?:s|ing)?|dacoity|accused|arrest(?:s|ed)?|fir|police|cops?|custody|kidnap(?:s|ped|ping)?|abduct(?:ed|ion|s)?|extortion|smuggl(?:ing|ed|ers?)|scams?|frauds?|murders?|murdered|homicides?|accidents?|crash(?:es|ed|ing)?|collisions?|hit[\s-]and[\s-]run|injur(?:ed|ies|y)|killed|kills|died|dies)\b/i;
+const APP_CTA_CRIME_ACCIDENT_HI =
+  /(अपराध|चोरी|चोर|लूट|डकैती|छिनैती|गिरफ्तार|गिरफ्तारी|पुलिस|आरोपी|अपहरण|ठगी|घोटाला|हत्या|हादसा|हादसे|दुर्घटना|घायल|मौत)/;
+
+function isCrimeOrAccidentStory(story: AppCtaStory, hay: string): boolean {
+  if (categoryMatches(story.category, APP_CTA_CRIME_ACCIDENT_CATEGORY)) return true;
+  return APP_CTA_CRIME_ACCIDENT_EN.test(hay) || APP_CTA_CRIME_ACCIDENT_HI.test(hay);
+}
 
 /**
- * True when the story is sensitive or genuine hard news, so the app box
- * must stay off. Civic works, train timings, entertainment titles and
- * similar non-hard-news stories return false.
+ * Stories where a download prompt would look exploitative. Crime and
+ * accident reporting is not in this list.
+ */
+const APP_CTA_DISTRESSING_EN =
+  /\b(suicides?|suicidal|self[\s-]?harm|rapes?|raped|gang[\s-]?rapes?|sexual[\s-]+assaults?|sexually[\s-]+assaulted|sexual[\s-]+offences?|sexual[\s-]+offenses?|molest(?:ed|ation|s)?|pocso|terrors?|terrorists?|terrorism|communal|riots?|lynch(?:ed|ing|ings)?|massacres?)\b/i;
+const APP_CTA_DISTRESSING_HI =
+  /(आत्महत्या|खुदकुशी|बलात्कार|दुष्कर्म|यौन\s?(?:उत्पीड़न|शोषण|हमला|अपराध)|छेड़छाड़|पॉक्सो|पोक्सो|आतंकवाद|आतंकी|आतंक|सांप्रदायिक|साम्प्रदायिक|सम्प्रदायिक|संप्रदायिक|दंगा|लिंचिंग)/;
+
+const APP_CTA_MISSING_CHILD_EN =
+  /\b(?:missing[\s-]+(?:child(?:ren)?|kids?|minors?|toddlers?|infants?|boys?|girls?|teens?|teenagers?)|(?:child(?:ren)?|kids?|minors?|toddlers?|infants?|boys?|girls?|teens?|teenagers?)[\s-]+missing)\b/i;
+const APP_CTA_MISSING_CHILD_HI =
+  /(?:लापता|गायब).{0,16}(?:बच्चा|बच्ची|बच्चे|बालक|बालिका|नाबालिग|किशोर|किशोरी)|(?:बच्चा|बच्ची|बच्चे|बालक|बालिका|नाबालिग|किशोर|किशोरी).{0,16}(?:लापता|गायब)/;
+
+const APP_CTA_CHILD_EN =
+  /\b(child(?:ren)?|kids?|minors?|toddlers?|infants?|boys?|girls?|teens?|teenagers?|stepdaughters?|stepson)\b/i;
+const APP_CTA_CHILD_HI = /(बच्चा|बच्ची|बच्चे|बालक|बालिका|नाबालिग|किशोर|किशोरी|नाबालिग़)/;
+const APP_CTA_CHILD_HARM_EN =
+  /\b(killed|kills|dead|died|dies|death|murder(?:ed|s)?|homicides?|rape[sd]?|assault(?:ed|s)?|molest(?:ed|ation)?|drown(?:ed|ing|s)?|victims?|kidnap(?:s|ped|ping)?|abduct(?:ed|ion|s)?|missing|injur(?:ed|ies|y)|pocso|sexual)\b/i;
+const APP_CTA_CHILD_HARM_HI =
+  /(मौत|मृत्यु|हत्या|बलात्कार|दुष्कर्म|हमला|अपहरण|लापता|घायल|डूब|यौन)/;
+
+const APP_CTA_DISASTER_EN =
+  /\b(disasters?|flood(?:s|ed|ing)?|earthquakes?|cyclones?|landslides?|stampedes?|collapses?|collapsed|wall[\s-]collapse|fires?|blaze|explosions?|blasts?|cloudbursts?)\b/i;
+const APP_CTA_DISASTER_HI =
+  /(आपदा|बाढ़|भूकंप|भूकम्प|चक्रवात|भूस्खलन|भगदड़|आगजनी|अग्निकांड|विस्फोट|धमाका|दीवार\s?गिरी|मकान\s?गिरा)/;
+const APP_CTA_DEATH_EN = /\b(deaths?|dead|died|dies|dying|killed|kills|killing)\b/i;
+const APP_CTA_DEATH_HI = /(मौत|मृत्यु|निधन|मारे\s?गए|मारा\s?गया|जान\s?गई)/;
+/** Unexplained deaths, often suicide, unless the story is clearly an accident or murder. */
+const APP_CTA_FOUND_DEAD_EN = /\b(?:found[\s-]+dead|bodies[\s-]+found|body[\s-]+found)\b/i;
+const APP_CTA_FOUND_DEAD_HI = /(शव\s?(?:मिला|मिली|मिले)|लाश\s?(?:मिली|मिला)|मृत\s?(?:मिला|मिली|पाए|पाया|पाई))/;
+const APP_CTA_FOUND_DEAD_EXPLAINED_EN =
+  /\b(accidents?|crash(?:es|ed|ing)?|hit[\s-]and[\s-]run|murders?|murdered|homicides?)\b/i;
+const APP_CTA_FOUND_DEAD_EXPLAINED_HI = /(हादसा|दुर्घटना|हत्या)/;
+
+function isChildVictimStory(hay: string): boolean {
+  if (APP_CTA_MISSING_CHILD_EN.test(hay) || APP_CTA_MISSING_CHILD_HI.test(hay)) return true;
+  const child = APP_CTA_CHILD_EN.test(hay) || APP_CTA_CHILD_HI.test(hay);
+  if (!child) return false;
+  return APP_CTA_CHILD_HARM_EN.test(hay) || APP_CTA_CHILD_HARM_HI.test(hay);
+}
+
+function isDisasterWithDeaths(hay: string): boolean {
+  const disaster = APP_CTA_DISASTER_EN.test(hay) || APP_CTA_DISASTER_HI.test(hay);
+  if (!disaster) return false;
+  return APP_CTA_DEATH_EN.test(hay) || APP_CTA_DEATH_HI.test(hay);
+}
+
+function isUnexplainedFoundDead(hay: string): boolean {
+  const found = APP_CTA_FOUND_DEAD_EN.test(hay) || APP_CTA_FOUND_DEAD_HI.test(hay);
+  if (!found) return false;
+  return !(APP_CTA_FOUND_DEAD_EXPLAINED_EN.test(hay) || APP_CTA_FOUND_DEAD_EXPLAINED_HI.test(hay));
+}
+
+/**
+ * Politics stays off the app box. Court stories stay off unless they are
+ * crime or accident reporting, which often names a court or custody.
+ */
+const APP_CTA_POLITICS_EN =
+  /\b(politics?|political|elections?|polls?|bjp|congress|samajwadi|aap|bsp|minister|mla|cm|chief[\s-]minister)\b/i;
+const APP_CTA_POLITICS_HI =
+  /(राजनीति|राजनीतिक|चुनाव|भाजपा|कांग्रेस|सपा|बसपा|मंत्री|विधायक|मुख्यमंत्री)/;
+const APP_CTA_COURT_EN =
+  /\b(courts?|verdict|bail|tribunals?|judges?|litigation)\b/i;
+const APP_CTA_COURT_HI = /(अदालत|कोर्ट|जमानत|न्यायाधिकरण)/;
+
+/**
+ * True when the app box must stay off. Crime and accident stories return
+ * false unless they are also suicide, sexual violence, a child victim or
+ * missing child, terror, communal violence, or a disaster with deaths.
+ * Politics and non-crime court stories still return true. Pocket Jyotish
+ * classification is not used here.
  */
 export function isAppCtaExcludedStory(story: AppCtaStory): boolean {
-  if (isSensitiveStory(story)) return true;
-  if (categoryExcludesAppCta(story.category)) return true;
   const hay = appCtaHay(story);
-  return APP_CTA_HARD_NEWS_EN.test(hay) || APP_CTA_HARD_NEWS_HI.test(hay);
+  if (APP_CTA_DISTRESSING_EN.test(hay) || APP_CTA_DISTRESSING_HI.test(hay)) return true;
+  if (isChildVictimStory(hay) || isDisasterWithDeaths(hay) || isUnexplainedFoundDead(hay)) return true;
+  if (categoryMatches(story.category, /^(tragedy|terror|terrorism|आतंक)$/i)) return true;
+  if (isCrimeOrAccidentStory(story, hay)) return false;
+  if (categoryMatches(story.category, APP_CTA_POLITICS_CATEGORY)) return true;
+  if (categoryMatches(story.category, APP_CTA_COURT_CATEGORY)) return true;
+  if (APP_CTA_POLITICS_EN.test(hay) || APP_CTA_POLITICS_HI.test(hay)) return true;
+  if (APP_CTA_COURT_EN.test(hay) || APP_CTA_COURT_HI.test(hay)) return true;
+  return false;
 }
 
 /**
- * The end-of-story app box. Sensitive stories and genuine hard news (crime,
- * theft, robbery, accident, death, disaster, courts, arrests, police,
- * politics and similar) get none. Civic, transport and keyword false
- * positives still get the box.
+ * The end-of-story app box. Suicide, sexual violence, child victims,
+ * missing children, terror, communal violence, disasters with deaths,
+ * politics and non-crime court stories get none. Crime and accident
+ * stories, including theft, arrest, police cases, road crashes, injuries
+ * and deaths reported as news, get the box.
  */
 export function appCtaForStory(
   story: AppCtaStory,
