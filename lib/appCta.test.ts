@@ -103,6 +103,128 @@ assert.equal(
   null
 );
 
+// Live non-hard-news stories that the Pocket Jyotish keyword list hid.
+// Each haystack includes the published title, slug, category and tags.
+const restoredStories = [
+  {
+    title: "IGNOU grade card status: official portal steps and missing assignment marks",
+    slug: "ignou-grade-card-status-assignment-marks-official-steps",
+    category: "Education",
+    tags: "IGNOU, Grade card, Assignment marks, Student services, Distance education, IGNOU grade card status",
+    language: "en",
+  },
+  {
+    title: "The Railway Men episode guide: four Netflix episodes, runtimes and Hindi audio",
+    slug: "the-railway-men-episodes-runtime-netflix-india",
+    category: "Entertainment",
+    tags: "The Railway Men, Netflix India, YRF Entertainment, Bhopal, Kay Kay Menon, limited series",
+    language: "en",
+  },
+  {
+    title: "Varanasi Pindra: ESIC approves acquisition of about 13 acres",
+    slug: "varanasi-pindra-esic-land-approval-dec14-2026",
+    category: "India, Uttar Pradesh, Varanasi, Health",
+    tags: "Varanasi, Pindra, ESIC, medical college, Pandeypur, health infrastructure",
+    language: "en",
+  },
+  {
+    title: "Varanasi Begampura leaves at 3:25 PM on December 14 to 17",
+    slug: "varanasi-cantt-begampura-325pm-dec14-17-2026",
+    category: "India, Uttar Pradesh, Varanasi, Travel",
+    tags: "Varanasi, Cantt, Begampura Express, Sabarmati Express, Sarkoni, Train diversions",
+    language: "en",
+  },
+  {
+    title: "Voltas appliance delivery: report missing accessories in 48 hours",
+    slug: "voltas-appliance-delivery-missing-accessories-48-hours",
+    category: "Technology",
+    tags: "Voltas, Appliances, Delivery, Refrigerators, Washing machines, Consumer guides",
+    language: "en",
+  },
+  {
+    title: "Kabaddi raid: how a raider scores",
+    slug: "kabaddi-raid-how-a-raider-scores",
+    category: "Sports",
+    tags: "Kabaddi, raid, sports explainer",
+    language: "en",
+  },
+  {
+    title: "Cargo booking rules for sellers",
+    slug: "cargo-booking-rules-for-sellers",
+    category: "Business",
+    tags: "cargo, transport, logistics",
+    language: "en",
+  },
+];
+for (const story of restoredStories) {
+  const box = appCtaForStory(story);
+  assert.ok(box, story.slug);
+  assert.ok(appCtaForStory(story, "article_mid"), `${story.slug} mid`);
+}
+
+// Representative real hard news still gets no box
+const hardNewsStories = [
+  {
+    title: "Six arrested near Varanasi's Machhodari Park in wedding-night theft case",
+    slug: "varanasi-kotwali-machhodari-park-six-arrested-house-theft",
+    category: "India, Varanasi",
+    tags: "Varanasi, Kotwali, Machhodari Park, theft",
+    language: "en",
+  },
+  {
+    title: "Varanasi Sigra police arrest 14 in visitor theft case, recover Rs 57,960",
+    slug: "varanasi-sigra-14-arrests-visitor-theft-nov24-2026",
+    category: "India, Uttar Pradesh, Varanasi, Crime",
+    tags: "Varanasi, Sigra police, Visitor theft, Dev Deepawali, Police investigation, Cash recovery",
+    language: "en",
+  },
+  {
+    title: "Lohta Hit-and-Run: Hardoi Truck Driver Ankit Pal Arrested",
+    slug: "lohta-truck-driver-ankit-pal-arrested-27-sep",
+    category: "Varanasi",
+    tags: "Varanasi, Lohta, crime, accident, police",
+    language: "en",
+  },
+  {
+    title: "Gurugram court to hear Pranit More cases together",
+    slug: "gurugram-pranit-more-mumbai-case-transfer-december17",
+    category: "India, Gurugram, Crime",
+    tags: "Gurugram, Gurgaon, DLF Phase 2, Pranit More, Supreme Court, court case, FIR transfer",
+    language: "en",
+  },
+  {
+    title: "Varanasi Ganga floodplains: court bars work in three zones",
+    slug: "varanasi-ganga-floodplain-three-zones-dec16-2026",
+    category: "India, Uttar Pradesh, Varanasi, Environment",
+    tags: "Varanasi, Ganga, floodplain, Supreme Court, Uttar Pradesh, river protection",
+    language: "en",
+  },
+  {
+    title: "Girl missing in Varanasi after evening market",
+    slug: "varanasi-girl-missing-evening-market",
+    category: "Varanasi",
+    tags: "Varanasi, missing person",
+    language: "en",
+  },
+  {
+    title: "Police raid at a Varanasi warehouse",
+    slug: "police-raid-varanasi-warehouse",
+    category: "Varanasi",
+    tags: "Varanasi, police raid",
+    language: "en",
+  },
+  {
+    title: "Building collapse kills three in Gurugram",
+    slug: "gurugram-building-collapse-kills-three",
+    category: "Gurugram",
+    language: "en",
+  },
+];
+for (const story of hardNewsStories) {
+  assert.equal(appCtaForStory(story), null, story.slug);
+  assert.equal(appCtaForStory(story, "article_mid"), null, `${story.slug} mid`);
+}
+
 // Placement: Latest Stories sits between the below-article ad and the box
 assert.equal(
   appCtaPlacement({ hasLatestStories: true, hasRelatedBlock: true, partnerBeforeRelated: false }),
