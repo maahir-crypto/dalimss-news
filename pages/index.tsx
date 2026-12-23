@@ -22,6 +22,14 @@ import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImage
 import { loadHomePage, type HomeSection } from "@/lib/homeListing";
 import { articlePath } from "@/lib/publicPaths";
 import { useRouter } from "next/router";
+import {
+  APP_CTA_BUTTON,
+  APP_CTA_IOS_BUTTON,
+  APP_CTA_LABEL,
+  appCtaCopy,
+  appPlayUrl,
+  appStoreUrl,
+} from "@/lib/appCta";
 
 interface Props {
   articles: Article[];
@@ -35,6 +43,54 @@ const HOME_TITLE = "Dalimss News | Varanasi, Gurugram, Tech and Auto News";
 const HOME_DESCRIPTION =
   "Dalimss News covers Varanasi, Gurugram and Delhi-NCR, plus technology and automotive news, phone and car price guides, and major stories from across India.";
 const SITE_URL = "https://dalimss.news";
+const HOME_APP_LINK = {
+  medium: "banner",
+  campaign: "home",
+  content: "homepage_strip",
+} as const;
+const HOME_APP_PLAY_URL = appPlayUrl(HOME_APP_LINK);
+const HOME_APP_STORE_URL = appStoreUrl(HOME_APP_LINK);
+const HOME_APP_STORE_BUTTON =
+  "inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold leading-tight text-white !no-underline hover:bg-gray-800";
+
+const HomeAppDownloadStrip = () => (
+  <aside
+    aria-label={APP_CTA_LABEL.en}
+    data-app-cta="homepage_strip"
+    className="box-border min-h-[196px] rounded-lg border border-gray-200 bg-gray-50 px-4 py-4 sm:min-h-[140px] sm:px-5"
+  >
+    <p className="m-0 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      {APP_CTA_LABEL.en}
+    </p>
+    <p className="m-0 mt-1 text-base leading-snug text-gray-900">
+      {appCtaCopy("generic", "en")}
+    </p>
+    <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
+      <Link
+        href="/app"
+        className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
+      >
+        Get the app
+      </Link>
+      <a
+        href={HOME_APP_PLAY_URL}
+        rel="noopener"
+        className={HOME_APP_STORE_BUTTON}
+        data-app-store="google-play"
+      >
+        {APP_CTA_BUTTON.en}
+      </a>
+      <a
+        href={HOME_APP_STORE_URL}
+        rel="noopener"
+        className={HOME_APP_STORE_BUTTON}
+        data-app-store="app-store"
+      >
+        {APP_CTA_IOS_BUTTON.en}
+      </a>
+    </div>
+  </aside>
+);
 
 const SectionHeader = ({ title, href }: { title: string; href?: string }) => (
   <div className="mb-5 flex items-end justify-between border-b border-gray-200">
@@ -135,6 +191,9 @@ export default function HomePage({
           ) : null}
         </Head>
         <div className="container mx-auto px-4 py-20 text-center">
+          <div className="mb-10 text-left">
+            <HomeAppDownloadStrip />
+          </div>
           <h1 className="text-2xl font-bold text-gray-400">No articles found.</h1>
           {session &&
             session.user &&
@@ -306,6 +365,25 @@ export default function HomePage({
               href="/varanasi-news"
             />
           )}
+          {!searchQuery && (
+            <nav
+              aria-label="Local news hubs"
+              className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+            >
+              <Link
+                href="/varanasi-news"
+                className="font-semibold text-red-700 hover:text-red-800"
+              >
+                Varanasi news today
+              </Link>
+              <Link
+                href="/gurugram-news"
+                className="font-semibold text-red-700 hover:text-red-800"
+              >
+                Gurugram (Gurgaon) news today
+              </Link>
+            </nav>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7">
               <div className="h-full overflow-hidden rounded-lg border border-gray-100 bg-white group hover:shadow-md transition-shadow">
@@ -361,6 +439,8 @@ export default function HomePage({
             </div>
           </div>
         </section>
+
+        <HomeAppDownloadStrip />
 
         {!searchQuery &&
           Array.isArray(sections) &&
