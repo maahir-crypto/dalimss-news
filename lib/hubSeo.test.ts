@@ -53,11 +53,11 @@ assert.equal(
 );
 assert.equal(
   TOPIC_HUBS.gurugram.h1,
-  "Gurugram News Today: Latest Gurgaon News"
+  "Gurugram (Gurgaon) News Today"
 );
 assert.equal(
   TOPIC_HUBS.gurugram.seoTitle,
-  "Gurugram News Today: Latest Gurgaon News | Dalimss News"
+  "Gurugram (Gurgaon) News Today: Latest Updates | Dalimss News"
 );
 assert.equal(
   TOPIC_HUBS.gurugram.description,

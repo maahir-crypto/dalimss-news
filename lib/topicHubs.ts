@@ -143,8 +143,8 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     },
     title: "Gurugram News",
     titleHi: "गुरुग्राम समाचार",
-    seoTitle: "Gurugram News Today: Latest Gurgaon News | Dalimss News",
-    h1: "Gurugram News Today: Latest Gurgaon News",
+    seoTitle: "Gurugram (Gurgaon) News Today: Latest Updates | Dalimss News",
+    h1: "Gurugram (Gurgaon) News Today",
     description:
       "Gurugram (Gurgaon) news today from Dalimss News: MCG, GMDA, traffic, police, courts, power cuts, AQI, Metro and property orders, updated through the day.",
     intro:

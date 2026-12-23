@@ -39,6 +39,12 @@ const Footer = () => {
               News Categories
             </h4>
             <div className="grid grid-cols-1 gap-x-4 text-left text-sm sm:grid-cols-2">
+              <Link href="/varanasi-news" className={footerAccentLinkClass}>
+                Varanasi news today
+              </Link>
+              <Link href="/gurugram-news" className={footerAccentLinkClass}>
+                Gurugram (Gurgaon) news
+              </Link>
               <Link href="/ott" className={footerAccentLinkClass}>
                 OTT
               </Link>

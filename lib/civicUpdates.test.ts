@@ -567,15 +567,15 @@ function labelsOf(stories: CivicStorySource[]) {
 
 {
   const title = TOPIC_HUBS.gurugram.seoTitle || "";
-  assert.equal(title, "Gurugram News Today: Latest Gurgaon News | Dalimss News");
-  assert.equal(title.length, 55);
+  assert.equal(title, "Gurugram (Gurgaon) News Today: Latest Updates | Dalimss News");
+  assert.equal(title.length, 60);
   assert.ok(title.length <= 60);
-  assert.equal(title.includes("Gurugram News"), true);
+  assert.equal(title.includes("Gurugram (Gurgaon) News"), true);
   assert.equal(title.includes("Gurgaon"), true);
   assert.equal(title.includes("\u2014"), false);
   assert.equal(title.includes("\u2013"), false);
-  assert.equal(TOPIC_HUBS.gurugram.h1, "Gurugram News Today: Latest Gurgaon News");
-  assert.equal(title, `${TOPIC_HUBS.gurugram.h1} | Dalimss News`);
+  assert.equal(TOPIC_HUBS.gurugram.h1, "Gurugram (Gurgaon) News Today");
+  assert.equal(TOPIC_HUBS.gurugram.titleHi, "गुरुग्राम समाचार");
   assert.equal(
     TOPIC_HUBS.varanasi.seoTitle,
     `${TOPIC_HUBS.varanasi.h1} | Dalimss News`
