@@ -85,12 +85,40 @@ function assertWordBoundary(full: string): void {
     "Temple ritual draws devotees at Varanasi's Bulanala shrine today",
     48
   );
-  assert.equal(possessive, "Temple ritual draws devotees at Varanasi");
+  assert.equal(possessive, "Temple ritual draws devotees");
   const curly = trimTitleAtWordBoundary(
     "Temple ritual draws devotees at Varanasi\u2019s Bulanala shrine today",
     48
   );
-  assert.equal(curly, "Temple ritual draws devotees at Varanasi");
+  assert.equal(curly, "Temple ritual draws devotees");
+}
+
+{
+  const hindiHeadline =
+    "बलिया में 26 दिसंबर को कोहरे का नारंगी अलर्ट, 27 को पीली चेतावनी, सफर से पहले देखें अपडेट";
+  const hindiTitle = trimTitleAtWordBoundary(hindiHeadline, 60);
+  assert.ok(hindiTitle.length <= 60, hindiTitle);
+  assert.equal(hindiTitle.includes("पीली"), false, hindiTitle);
+  assert.equal(/पीली$/.test(hindiTitle), false, hindiTitle);
+  assert.equal(hindiHeadline.startsWith(hindiTitle), true);
+  assert.equal(hindiTitle.includes("\u2026"), false);
+  assert.ok(hindiTitle.length >= 24, hindiTitle);
+  assert.equal(/[,\u0964]$/.test(hindiTitle), false, hindiTitle);
+
+  const englishHeadline =
+    "27 lakh mantra recitations mark Gayatri ritual at Varanasi\u2019s Bulanala temple";
+  const englishTitle = trimTitleAtWordBoundary(englishHeadline, 60);
+  assert.ok(englishTitle.length <= 60, englishTitle);
+  assert.equal(/at Varanasi$/i.test(englishTitle), false, englishTitle);
+  assert.equal(/Varanasi['\u2019]s$/i.test(englishTitle), false, englishTitle);
+  assert.equal(englishHeadline.startsWith(englishTitle), true);
+  assert.match(englishTitle, /Gayatri ritual$/);
+
+  const colourCut = trimTitleAtWordBoundary(
+    "District schools stay open despite yellow alert for dense fog tonight",
+    52
+  );
+  assert.equal(/\byellow$/i.test(colourCut), false, colourCut);
 }
 
 {

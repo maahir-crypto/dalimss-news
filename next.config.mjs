@@ -595,6 +595,17 @@ const nextConfig = {
         destination: "/articles/varanasi-cantt-shelter-road-review-dec15-2026",
         permanent: true,
       },
+      // 25 Dec 2026 same-event merges. Keepers kept; retired URLs 308 to the surviving story.
+      {
+        source: "/articles/varanasi-mgkvp-semester-fee-exam-deadlines-oct30-2026",
+        destination: "/articles/varanasi-maldahiya-mgkvp-exam-forms-dec16-2026",
+        permanent: true,
+      },
+      {
+        source: "/articles/varanasi-challan-lok-adalat-help-contacts-nov28-2026",
+        destination: "/articles/varanasi-national-lok-adalat-december-12-2026",
+        permanent: true,
+      },
     ];
   },
 

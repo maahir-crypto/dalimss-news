@@ -9,6 +9,7 @@ import {
   DNE_LOGO_HEIGHT,
   DNE_LOGO_WIDTH,
   DNE_NAME,
+  DNE_TITLE_NAME,
   DNE_OG_HEIGHT,
   DNE_OG_WIDTH,
   DNE_ORGANIZATION_ID,
@@ -169,9 +170,9 @@ assert.ok(education);
   assert.equal(source?.url, "https://dalimss.news/category/education");
   const title = educationDocumentTitle(archana.metaTitle);
   assert.equal(title.startsWith("Archana S Mankotia on leadership"), true);
-  assert.equal(title.endsWith(` | ${DNE_NAME}`), true);
+  assert.equal(title.endsWith(` | ${DNE_TITLE_NAME}`), true);
   assert.equal(title.includes("\u2014"), false);
-  assert.equal(title.length <= 85, true);
+  assert.equal(title.length <= 80, true);
   const share = articleShareImage({
     mediaUrl: null,
     category: archana.category,
@@ -208,24 +209,28 @@ assert.ok(education);
 {
   const hubLead = "Education News Today: CBSE, UP Board and Exam News";
   const hubTitle = educationDocumentTitle(hubLead);
-  assert.equal(hubTitle, `${hubLead} | ${DNE_NAME}`);
-  assert.equal(hubTitle.length <= 85, true);
+  assert.equal(hubTitle, `${hubLead} | ${DNE_TITLE_NAME}`);
+  assert.equal(hubTitle.length <= 80, true);
   assert.equal(educationDocumentTitle(`${hubLead} | Dalimss News`), hubTitle);
   assert.equal(
-    educationDocumentTitle("CBSE date sheet 2026"),
-    "CBSE date sheet 2026 | Dalimss News Education"
+    educationDocumentTitle(`${hubLead} | Dalimss News Education`),
+    hubTitle
   );
-  assert.equal(educationDocumentTitle("   "), DNE_NAME);
-  assert.equal(educationDocumentTitle("| Dalimss News"), DNE_NAME);
+  assert.equal(
+    educationDocumentTitle("CBSE date sheet 2026"),
+    "CBSE date sheet 2026 | Dalimss Education"
+  );
+  assert.equal(educationDocumentTitle("   "), DNE_TITLE_NAME);
+  assert.equal(educationDocumentTitle("| Dalimss News"), DNE_TITLE_NAME);
 
   const longLead =
     "CBSE Class 10 and Class 12 board exam dates announced for students from every region this season after the official circular";
   const longTitle = educationDocumentTitle(longLead);
-  assert.equal(longTitle.endsWith(` | ${DNE_NAME}`), true);
-  assert.equal(longTitle.length <= 85, true);
+  assert.equal(longTitle.endsWith(` | ${DNE_TITLE_NAME}`), true);
+  assert.equal(longTitle.length <= 80, true);
   assert.equal(longTitle.includes("\u2026"), false);
   assert.equal(longTitle.includes("..."), false);
-  const head = longTitle.slice(0, longTitle.length - ` | ${DNE_NAME}`.length);
+  const head = longTitle.slice(0, longTitle.length - ` | ${DNE_TITLE_NAME}`.length);
   assert.equal(longLead.startsWith(head), true);
   assert.equal(longLead.charAt(head.length), " ");
   assert.equal(/\b(from|to|for|and|the)$/i.test(head), false);

@@ -184,6 +184,11 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "uptet-revised-result-qualified-candidates",
   "varanasi-circuit-house-road-repairs-dec15-2026":
     "varanasi-cantt-shelter-road-review-dec15-2026",
+  // 25 Dec 2026 same-event merges. Keepers kept; retired URLs 308 to the surviving story.
+  "varanasi-mgkvp-semester-fee-exam-deadlines-oct30-2026":
+    "varanasi-maldahiya-mgkvp-exam-forms-dec16-2026",
+  "varanasi-challan-lok-adalat-help-contacts-nov28-2026":
+    "varanasi-national-lok-adalat-december-12-2026",
 };
 
 /** Slug whose URL should be the canonical for this article. */

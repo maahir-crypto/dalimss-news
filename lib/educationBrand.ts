@@ -16,6 +16,8 @@ import {
 import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 
 export const DNE_NAME = "Dalimss News Education";
+/** Shorter document-title suffix so Education titles stay closer to SERP length. */
+export const DNE_TITLE_NAME = "Dalimss Education";
 export const DNE_SHORT_NAME = "DN Education";
 export const DNE_PATH = "/category/education";
 export const DNE_URL = `${SITE_URL}${DNE_PATH}`;
@@ -44,12 +46,12 @@ export const DNE_OG_IMAGE = `${SITE_URL}${DNE_OG_PATH}`;
 
 /**
  * Headline budget matches the site's 60-character document titles.
- * The education suffix is kept whole, so a long title can run to 85.
+ * The education suffix is kept whole, so a long title can run past 60.
  */
-export const EDUCATION_TITLE_MAX = 85;
+export const EDUCATION_TITLE_MAX = 80;
 
-const TITLE_SUFFIX = ` | ${DNE_NAME}`;
-const BRAND_SUFFIXES = [DNE_NAME, "Dalimss News"];
+const TITLE_SUFFIX = ` | ${DNE_TITLE_NAME}`;
+const BRAND_SUFFIXES = [DNE_NAME, DNE_TITLE_NAME, "Dalimss News"];
 
 const EDUCATION_HUB_PATHS = ["/education-voices", "/education-rankings"];
 
@@ -95,11 +97,11 @@ function stripBrandSuffix(value: string): string {
 /**
  * Document title for an education hub or education article.
  * Keeps the keyword lead, swaps a trailing "| Dalimss News", and cuts on a
- * word boundary when the lead plus the education suffix would pass 85 characters.
+ * word boundary when the lead plus the education suffix would pass 80 characters.
  */
 export function educationDocumentTitle(lead: string): string {
   const headline = stripBrandSuffix(lead);
-  if (!headline) return DNE_NAME;
+  if (!headline) return DNE_TITLE_NAME;
   const full = `${headline}${TITLE_SUFFIX}`;
   if (full.length <= EDUCATION_TITLE_MAX) return full;
   const room = EDUCATION_TITLE_MAX - TITLE_SUFFIX.length;

@@ -82,6 +82,9 @@ assert.equal(
   TOPIC_HUBS.varanasi.h1,
   "Varanasi News Today: Latest Banaras News"
 );
+assert.ok(TOPIC_HUBS.varanasi.description.length <= 155);
+assert.equal(TOPIC_HUBS.varanasi.description.includes("\u2014"), false);
+assert.equal(TOPIC_HUBS.varanasi.description.includes("\u2013"), false);
 for (const topic of Object.values(TOPIC_HUBS)) {
   const copy = englishHubOlderStoriesCopy(topic.title, 2);
   const blob = `${copy.h1}\n${copy.title}\n${copy.description}`;

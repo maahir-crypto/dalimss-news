@@ -34,7 +34,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "board-exams",
     name: "Board Exams",
     h1: "Board Exam News: CBSE, UP Board and State Boards",
-    seoTitle: "Board Exam News 2027: Date Sheets, Admit Cards, Results | Dalimss News Education",
+    seoTitle: "Board Exam News 2027: Date Sheets, Admit Cards, Results | Dalimss Education",
     description:
       "Board exam news for 2027 from Dalimss News Education: CBSE, UP Board and state board date sheets, practicals, admit cards, attendance rules and results from official circulars.",
     intro:
@@ -46,7 +46,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "cbse",
     name: "CBSE",
     h1: "CBSE News: Circulars, Date Sheet, Admit Card and Results",
-    seoTitle: "CBSE News Today: Circulars, Date Sheet, Results | Dalimss News Education",
+    seoTitle: "CBSE News Today: Circulars, Date Sheet, Results | Dalimss Education",
     description:
       "CBSE news from Dalimss News Education: board circulars, Class 10 and 12 date sheets, practicals, admit cards, affiliation and results, each linked to the official CBSE notice.",
     intro:
@@ -58,7 +58,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "up-board",
     name: "UP Board",
     h1: "UP Board News: UPMSP Exams, Admit Card and Results",
-    seoTitle: "UP Board News 2027: UPMSP Exams, Admit Card, Result | Dalimss News Education",
+    seoTitle: "UP Board News 2027: UPMSP Exams, Admit Card, Result | Dalimss Education",
     description:
       "UP Board (UPMSP) news from Dalimss News Education: High School and Intermediate exam dates, practicals, admit cards, registration and results from official notices.",
     intro:
@@ -70,7 +70,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "neet",
     name: "NEET",
     h1: "NEET News: NEET UG and PG Counselling, Admit Card, Results",
-    seoTitle: "NEET News: UG and PG Counselling, Admit Card, Result | Dalimss News Education",
+    seoTitle: "NEET News: UG and PG Counselling, Admit Card, Result | Dalimss Education",
     description:
       "NEET news from Dalimss News Education: NEET UG and NEET PG registration, admit cards, counselling rounds, stray vacancy rounds and results from NTA, MCC and state notices.",
     intro:
@@ -82,7 +82,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "jee",
     name: "JEE",
     h1: "JEE News: JEE Main and Advanced Dates, Admit Card, Results",
-    seoTitle: "JEE Main and Advanced News: Dates, Admit Card, Result | Dalimss News Education",
+    seoTitle: "JEE Main and Advanced News: Dates, Admit Card, Result | Dalimss Education",
     description:
       "JEE news from Dalimss News Education: JEE Main and JEE Advanced registration, exam dates, admit cards, answer keys, results and JoSAA counselling from official notices.",
     intro:
@@ -94,7 +94,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "cuet",
     name: "CUET",
     h1: "CUET News: CUET UG and PG Registration, Admit Card, Results",
-    seoTitle: "CUET News: UG and PG Registration, Admit Card, Result | Dalimss News Education",
+    seoTitle: "CUET News: UG and PG Registration, Admit Card, Result | Dalimss Education",
     description:
       "CUET news from Dalimss News Education: CUET UG and CUET PG registration, exam city slips, admit cards, answer keys, results and university admissions from official notices.",
     intro:
@@ -106,7 +106,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "ugc-net",
     name: "UGC NET",
     h1: "UGC NET News: Admit Card, Exam City Slip, Dates and Result",
-    seoTitle: "UGC NET News: Admit Card, City Slip, Exam Dates, Result | Dalimss News Education",
+    seoTitle: "UGC NET News: Admit Card, City Slip, Exam Dates, Result | Dalimss Education",
     description:
       "UGC NET news from Dalimss News Education: application, exam city slip, admit card, exam schedule, answer key and result updates from official NTA notices.",
     intro:
@@ -118,7 +118,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "scholarships",
     name: "Scholarships",
     h1: "Scholarship News: NSP, State and University Scholarships",
-    seoTitle: "Scholarship News 2026: NSP and State Scholarships, Last Dates | Dalimss News Education",
+    seoTitle: "Scholarship News 2026: NSP and State Scholarships, Last Dates | Dalimss Education",
     description:
       "Scholarship news from Dalimss News Education: National Scholarship Portal (NSP), state and university scholarships, eligibility, last dates and how to apply from official notices.",
     intro:
@@ -130,7 +130,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "admit-cards",
     name: "Admit Cards",
     h1: "Admit Card News: Exam Admit Cards and Hall Tickets",
-    seoTitle: "Admit Card News: Exam Hall Tickets and Download Steps | Dalimss News Education",
+    seoTitle: "Admit Card News: Exam Hall Tickets and Download Steps | Dalimss Education",
     description:
       "Admit card news from Dalimss News Education: release dates, download steps and exam-day rules for national, state and university exams, from official notices.",
     intro:
@@ -142,7 +142,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "gurugram-university",
     name: "Gurugram University",
     h1: "Gurugram University News: Date Sheet, Admit Card and Results",
-    seoTitle: "Gurugram University News: Date Sheet, Admit Card, Result | Dalimss News Education",
+    seoTitle: "Gurugram University News: Date Sheet, Admit Card, Result | Dalimss Education",
     description:
       "Gurugram University news from Dalimss News: exam date sheets, paper changes, admit cards, re-evaluation results, admissions and recruitment notices, each linked to the official university notice.",
     intro:
@@ -154,7 +154,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "results",
     name: "Results",
     h1: "Exam Result News: Board, Entrance and University Results",
-    seoTitle: "Exam Results 2027: Board, NEET, JEE and University Results | Dalimss News Education",
+    seoTitle: "Exam Results 2027: Board, NEET, JEE and University Results | Dalimss Education",
     description:
       "Exam result news for 2027 from Dalimss News Education: CBSE, UP Board, NEET, JEE, CUET, university and recruitment results, each linked to the official result notice.",
     intro:
@@ -166,7 +166,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "admissions",
     name: "Admissions",
     h1: "Admission News: School, College and University Admissions",
-    seoTitle: "Admission News 2027: School, College and University Admissions | Dalimss News Education",
+    seoTitle: "Admission News 2027: School, College and University Admissions | Dalimss Education",
     description:
       "Admission news for 2027 from Dalimss News Education: school, college, university and entrance admissions, eligibility, last dates and counselling from official notices.",
     intro:
@@ -178,7 +178,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "haryana-board",
     name: "Haryana Board",
     h1: "Haryana Board News: BSEH Exams, Admit Card and Results",
-    seoTitle: "Haryana Board News 2027: BSEH Exams, Admit Card, Result | Dalimss News Education",
+    seoTitle: "Haryana Board News 2027: BSEH Exams, Admit Card, Result | Dalimss Education",
     description:
       "Haryana Board (BSEH) news from Dalimss News Education: Class 10 and 12 exam dates, practicals, admit cards, registration and results from official BSEH notices.",
     intro:
@@ -190,7 +190,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "school-holidays",
     name: "School Holidays",
     h1: "School Holiday News: Closures, Vacation and Timing Orders",
-    seoTitle: "School Holiday News: Closures, Vacation and Timing Orders | Dalimss News Education",
+    seoTitle: "School Holiday News: Closures, Vacation and Timing Orders | Dalimss Education",
     description:
       "School holiday news from Dalimss News Education: district closure orders, winter and summer vacation dates, and revised school timings from official notices.",
     intro:

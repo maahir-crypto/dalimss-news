@@ -1,0 +1,68 @@
+name: SEO PR check
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: Preview or site URL to check
+        required: false
+        type: string
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Run SEO check unit tests
+        run: python3 tools/test_seo_pr_check.py
+
+  live:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Resolve target URL
+        id: target
+        env:
+          INPUT_TARGET_URL: ${{ github.event.inputs.target_url }}
+          DISPATCH_TARGET_URL: ${{ vars.SEO_TARGET_URL }}
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          DEPLOYMENT_TARGET_URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          TARGET_URL="${INPUT_TARGET_URL:-}"
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="${DISPATCH_TARGET_URL:-}"
+          fi
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="${DEPLOYMENT_URL:-}"
+          fi
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="${DEPLOYMENT_TARGET_URL:-}"
+          fi
+          echo "url=$TARGET_URL" >> "$GITHUB_OUTPUT"
+          if [ -z "$TARGET_URL" ]; then
+            echo "No preview URL yet; skipping live SEO check."
+          else
+            echo "Checking $TARGET_URL"
+          fi
+      - name: Run live SEO check
+        if: steps.target.outputs.url != ''
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
+        run: python3 tools/seo_pr_check.py --target "$TARGET_URL"
