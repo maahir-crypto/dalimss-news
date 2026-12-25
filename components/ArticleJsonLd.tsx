@@ -157,9 +157,10 @@ export function ArticleJsonLd({
           },
         ];
 
+  const schemaType = articleSchemaType(article);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": articleSchemaType(article),
+    "@type": schemaType,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
@@ -200,6 +201,14 @@ export function ArticleJsonLd({
       },
     },
     ...(educationSource ? { sourceOrganization: educationSource } : {}),
+    ...(schemaType === "NewsArticle"
+      ? {
+          speakable: {
+            "@type": "SpeakableSpecification",
+            cssSelector: ["h1", ".article-summary, article p:first-of-type"],
+          },
+        }
+      : {}),
   };
 
   return (

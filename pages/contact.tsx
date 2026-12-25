@@ -17,6 +17,7 @@ import {
   ORGANIZATION_ADDRESS,
   ORGANIZATION_ID,
   ORGANIZATION_LANGUAGES,
+  ORGANIZATION_SAME_AS,
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
@@ -88,11 +89,7 @@ const ContactPage: React.FC = () => {
       telephone: "+91-6392752976",
       availableLanguage: ORGANIZATION_LANGUAGES,
     },
-    sameAs: [
-      "https://www.instagram.com/dalimss.news.banaras/",
-      "https://www.youtube.com/@dalimss_news",
-      "https://x.com/Dalimss_News",
-    ],
+    sameAs: ORGANIZATION_SAME_AS,
   };
   const [formData, setFormData] = useState({
     name: "",
@@ -133,12 +130,13 @@ const ContactPage: React.FC = () => {
   return (
     <>
       <Head>
-        <title>Contact Us | Dalimss News</title>
+        <title>Contact Editorial Desk | Dalimss News</title>
+        <link rel="canonical" href={`${SITE_URL}/contact`} />
         <meta
           name="description"
           content="Contact Dalimss News - Get in touch with us for news tips, feedback, advertising inquiries, or corrections. We're here to help!"
         />
-        <meta property="og:title" content="Contact Us | Dalimss News" />
+        <meta property="og:title" content="Contact Editorial Desk | Dalimss News" />
         <meta
           property="og:description"
           content="Contact Dalimss News - Get in touch with us for news tips, feedback, and inquiries."

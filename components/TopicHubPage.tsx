@@ -8,6 +8,7 @@ import { decodeEntities } from "@/lib/decodeEntities";
 import { englishHubOlderStoriesCopy } from "@/lib/hubSeo";
 import {
   hubPageShowsLeadRail,
+  listingArchiveRobots,
   listingPath,
   listingRelHrefs,
   withPageSuffix,
@@ -132,6 +133,9 @@ export default function TopicHubPage({
         <title>{pageTitle}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
+        {listingArchiveRobots(page) && (
+          <meta name="robots" key="robots" content={listingArchiveRobots(page)!} />
+        )}
         {rel.prev && <link rel="prev" href={rel.prev} />}
         {rel.next && <link rel="next" href={rel.next} />}
         {hub.feedPath && (

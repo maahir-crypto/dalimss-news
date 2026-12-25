@@ -6,6 +6,7 @@ import {
   TOPIC_HUB_PAGE_SIZE,
   isListingPageInRange,
   listingCanonicalUrl,
+  listingArchiveRobots,
   listingPath,
   listingRelHrefs,
   listingTotalPages,
@@ -86,6 +87,8 @@ function ids(page: number, pageSize: number): number[] {
   assert.equal(listingPath("/varanasi-news", 1), "/varanasi-news");
   assert.equal(listingPath("/gurugram-news", 4), "/gurugram-news?page=4");
   assert.equal(listingPath("/category/technology", 1).includes("page="), false);
+  assert.equal(listingArchiveRobots(1), null);
+  assert.equal(listingArchiveRobots(2), "noindex, follow");
 
   assert.equal(
     listingCanonicalUrl("/category/technology", 1),

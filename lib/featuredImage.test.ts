@@ -4,6 +4,7 @@ import sharp from "sharp";
 import {
   detectLetterbox,
   featuredImageNeedsBackfill,
+  leadMediaUnchanged,
   normalizeFeaturedImage,
 } from "./featuredImage";
 import {
@@ -213,5 +214,36 @@ test("a file that is not an image is rejected", async () => {
   await assert.rejects(
     () => normalizeFeaturedImage(Buffer.from("not-an-image")),
     /Could not read the featured image/
+  );
+});
+
+test("metadata-only edits keep the stored lead image", () => {
+  const existing = "https://example.public.blob.vercel-storage.com/lead-1200x675.jpg";
+  assert.equal(
+    leadMediaUnchanged({
+      existingUrl: existing,
+      existingType: "image",
+      nextUrl: existing,
+      nextType: "image",
+    }),
+    true
+  );
+  assert.equal(
+    leadMediaUnchanged({
+      existingUrl: existing,
+      existingType: "image",
+      nextUrl: "",
+      nextType: "image",
+    }),
+    true
+  );
+  assert.equal(
+    leadMediaUnchanged({
+      existingUrl: existing,
+      existingType: "image",
+      nextUrl: "https://example.public.blob.vercel-storage.com/new-lead.jpg",
+      nextType: "image",
+    }),
+    false
   );
 });

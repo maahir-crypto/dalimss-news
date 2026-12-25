@@ -9,7 +9,11 @@ import { createUniqueArticleSlug } from "@/lib/articleSlugs";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { guestAuthorWriteData } from "@/lib/guestAuthor";
 import { canonicalAuthorName, stripForMeta } from "@/lib/seo";
-import { FeaturedImageError, normalizeLeadMedia } from "@/lib/featuredImage";
+import {
+  FeaturedImageError,
+  leadMediaUnchanged,
+  normalizeLeadMedia,
+} from "@/lib/featuredImage";
 import { Prisma } from "@prisma/client";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -86,6 +90,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         content: true,
         tags: true,
         focusKeyword: true,
+        mediaUrl: true,
+        mediaType: true,
+        mediaItems: true,
+        imageWidth: true,
+        imageHeight: true,
       },
     });
 
@@ -113,13 +122,35 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     let lead;
-    try {
-      lead = await normalizeLeadMedia({ mediaUrl, mediaType, mediaItems });
-    } catch (error) {
-      if (error instanceof FeaturedImageError) {
-        return res.status(400).json({ error: error.message });
+    if (
+      leadMediaUnchanged({
+        existingUrl: article.mediaUrl,
+        existingType: article.mediaType,
+        existingItems: article.mediaItems,
+        nextUrl: mediaUrl,
+        nextType: mediaType,
+        nextItems: mediaItems,
+      })
+    ) {
+      lead = {
+        mediaUrl: article.mediaUrl,
+        mediaType: article.mediaType,
+        mediaItems: Array.isArray(article.mediaItems)
+          ? (article.mediaItems as { url: string; type: string }[])
+          : undefined,
+        imageWidth: article.imageWidth,
+        imageHeight: article.imageHeight,
+        imageWarnings: [] as string[],
+      };
+    } else {
+      try {
+        lead = await normalizeLeadMedia({ mediaUrl, mediaType, mediaItems });
+      } catch (error) {
+        if (error instanceof FeaturedImageError) {
+          return res.status(400).json({ error: error.message });
+        }
+        throw error;
       }
-      throw error;
     }
 
     const updatedArticle = await prisma.article.update({

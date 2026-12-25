@@ -65,6 +65,35 @@ function assertWordBoundary(full: string): void {
 }
 
 {
+  assert.equal(
+    trimTitleAtWordBoundary("City desk files a long update after midnight downtown", 35),
+    "City desk files a long update"
+  );
+  assert.equal(
+    trimTitleAtWordBoundary("The committee will brief reporters on midnight downtown", 37),
+    "The committee will brief reporters"
+  );
+  assert.equal(
+    trimTitleAtWordBoundary("Crowd control near midnight downtown", 18),
+    "Crowd control"
+  );
+  assert.equal(
+    trimTitleAtWordBoundary("Hearing scheduled amid midnight downtown", 22),
+    "Hearing scheduled"
+  );
+  const possessive = trimTitleAtWordBoundary(
+    "Temple ritual draws devotees at Varanasi's Bulanala shrine today",
+    48
+  );
+  assert.equal(possessive, "Temple ritual draws devotees at Varanasi");
+  const curly = trimTitleAtWordBoundary(
+    "Temple ritual draws devotees at Varanasi\u2019s Bulanala shrine today",
+    48
+  );
+  assert.equal(curly, "Temple ritual draws devotees at Varanasi");
+}
+
+{
   const home = { name: "Home", href: "/" };
   const varanasi = breadcrumbListJsonLd(
     [home, { name: "Varanasi News", href: "/varanasi-news" }],

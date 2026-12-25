@@ -45,6 +45,16 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/corrections",
+        destination: "/corrections-policy",
+        permanent: true,
+      },
+      {
+        source: "/terms",
+        destination: "/terms-and-conditions",
+        permanent: true,
+      },
+      {
         source: "/varanasi",
         destination: "/varanasi-news",
         permanent: true,

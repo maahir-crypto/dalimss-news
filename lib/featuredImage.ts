@@ -339,6 +339,52 @@ function isVideoUrl(url: string, mediaType?: string | null): boolean {
   return /\.(mp4|mov|webm|m4v|m3u8)(\?|#|$)/i.test(url) || /youtube\.com|youtu\.be/i.test(url);
 }
 
+function normalizedMediaUrl(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function mediaItemsSignature(value: unknown): string {
+  if (!Array.isArray(value)) return "";
+  return JSON.stringify(
+    value.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const record = item as { url?: unknown; type?: unknown };
+      const url = normalizedMediaUrl(record.url);
+      if (!url) return [];
+      return [{ url, type: record.type === "video" ? "video" : "image" }];
+    })
+  );
+}
+
+/**
+ * True when an article edit keeps the stored lead image.
+ * Metadata-only saves must not re-download or recrop older 1200x675 files.
+ */
+export function leadMediaUnchanged(input: {
+  existingUrl?: string | null;
+  existingType?: string | null;
+  existingItems?: unknown;
+  nextUrl?: string | null;
+  nextType?: string | null;
+  nextItems?: unknown;
+}): boolean {
+  const existingUrl = normalizedMediaUrl(input.existingUrl);
+  const nextUrl = normalizedMediaUrl(input.nextUrl);
+  if (nextUrl && nextUrl !== existingUrl) return false;
+  const nextType =
+    typeof input.nextType === "string" && input.nextType.trim()
+      ? input.nextType.trim()
+      : "";
+  const existingType = (input.existingType || "").trim();
+  if (nextType && existingType && nextType !== existingType) return false;
+  if (input.nextItems !== undefined && input.nextItems !== null) {
+    if (mediaItemsSignature(input.nextItems) !== mediaItemsSignature(input.existingItems)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Normalise the lead image and any image entries in mediaItems.
  * Videos are left untouched. The same URL is processed once.

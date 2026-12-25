@@ -51,4 +51,18 @@ assert.equal(buildEducationTodayBlock({ now, stories: [] }), null);
 const gu = getEducationTopic("gurugram-university")!;
 assert.equal(matchesEducationTopic(gu, { title: "x", slug: "gurugram-university-final-pg-timetable-january-3-notice-20261208" }), true);
 assert.equal(matchesEducationTopic(gu, { title: "Gurugram MCG order", slug: "gurugram-mcg-order" }), false);
+for (const slug of ["results", "admissions", "haryana-board", "school-holidays"]) {
+  assert.ok(getEducationTopic(slug), slug);
+}
+const results = getEducationTopic("results")!;
+assert.equal(matchesEducationTopic(results, { title: "CBSE Class 12 result 2027 date", slug: "cbse-class-12-result-2027" }), true);
+assert.equal(matchesEducationTopic(results, { title: "CBSE date sheet", slug: "cbse-date-sheet" }), false);
+const admissions = getEducationTopic("admissions")!;
+assert.equal(matchesEducationTopic(admissions, { title: "IGNOU January 2027 admissions open", slug: "ignou-january-2027-admissions" }), true);
+const haryana = getEducationTopic("haryana-board")!;
+assert.equal(matchesEducationTopic(haryana, { title: "Haryana Board Class 10 date sheet", slug: "haryana-board-class-10" }), true);
+assert.equal(matchesEducationTopic(haryana, { title: "Gurugram MCG order", slug: "gurugram-mcg" }), false);
+const holidays = getEducationTopic("school-holidays")!;
+assert.equal(matchesEducationTopic(holidays, { title: "Varanasi schools closed for cold wave", slug: "varanasi-schools-closed" }), true);
+assert.equal(educationTopicIsIndexable(2), false);
 console.log("educationTopics.test.ts ok");

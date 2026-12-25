@@ -91,11 +91,25 @@ assert.deepEqual(org.sameAs, [
   "https://www.instagram.com/dalimss.news.banaras/",
   "https://www.youtube.com/@dalimss_news",
   "https://x.com/Dalimss_News",
+  "https://www.linkedin.com/company/dalimss-news",
+  "https://flipboard.com/@dalimssnews",
+  "https://apps.apple.com/in/app/dalimss-news/id6846127204",
+  "https://olo.news/source/1262-dalimss-news",
+  "https://www.kaggle.com/dalimssnews",
 ]);
+assert.equal(new Set(org.sameAs).size, org.sameAs.length);
+assert.equal(org.description.includes("phone and car price guides"), false);
+assert.ok(org.description.includes("national India news"));
+assert.ok(org.description.includes("Indian education"));
+assert.ok(org.description.includes("Varanasi"));
+assert.ok(org.description.includes("Gurugram"));
+assert.ok(org.description.includes("Purvanchal Hindi news"));
 const contactSchema = readFileSync(new URL("../pages/contact.tsx", import.meta.url), "utf8");
 const homeSchema = readFileSync(new URL("../pages/index.tsx", import.meta.url), "utf8");
-assert.ok(contactSchema.includes('"https://x.com/Dalimss_News"'));
-assert.ok(homeSchema.includes('"https://x.com/Dalimss_News"'));
+assert.ok(contactSchema.includes("ORGANIZATION_SAME_AS"));
+assert.ok(homeSchema.includes("ORGANIZATION_SAME_AS"));
+assert.ok(homeSchema.includes("ORGANIZATION_DESCRIPTION"));
+assert.equal(homeSchema.includes("phone and car price guides") && homeSchema.includes("description: HOME_DESCRIPTION"), false);
 assert.equal(org.publishingPrinciples, "https://dalimss.news/editorial-policy");
 assert.equal(org.correctionsPolicy, "https://dalimss.news/corrections-policy");
 assert.equal(org.ownershipFundingInfo, "https://dalimss.news/ownership");

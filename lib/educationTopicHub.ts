@@ -4,7 +4,10 @@ import { englishArticleWhere } from "@/lib/articleLanguage";
 import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { listingExcerpt } from "@/lib/pagination";
 import { cleanHubListingTitle } from "@/lib/listingTitle";
-import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
+import {
+  listingHtmlCacheTag,
+  setEducationTopicPageCache,
+} from "@/lib/publicCache";
 import { canonicalAuthorName } from "@/lib/seo";
 import type { Article } from "@/types";
 import {
@@ -91,7 +94,11 @@ export const getEducationTopicServerSideProps: GetServerSideProps<EducationTopic
   const siblingCounts: Record<string, number> = {};
   for (const item of EDUCATION_TOPICS) siblingCounts[item.slug] = counts[item.slug] || 0;
 
-  setPublicPageCache(context.req, context.res, listingHtmlCacheTag(`/education/${topic.slug}`));
+  setEducationTopicPageCache(
+    context.req,
+    context.res,
+    listingHtmlCacheTag(`/education/${topic.slug}`)
+  );
   return {
     props: {
       topicSlug: topic.slug,

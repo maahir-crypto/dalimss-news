@@ -15,6 +15,10 @@ export const PUBLIC_PAGE_CACHE_CONTROL =
 /** ISR interval for listing pages that do not vary per request. */
 export const LISTING_REVALIDATE_SECONDS = 600;
 
+/** Education topic hubs: short fresh window so exam pages stay current at the edge. */
+export const EDUCATION_TOPIC_CACHE_CONTROL =
+  "public, s-maxage=300, stale-while-revalidate=600";
+
 /**
  * /news-sitemap.xml. Fresh for about two minutes, then servable for a day
  * while the edge refreshes it. A published story is in the next response
@@ -93,6 +97,16 @@ export function setPublicPageCache(
   cacheTag?: string
 ): void {
   if (!setSharedCacheControl(req, res, PUBLIC_PAGE_CACHE_CONTROL)) return;
+  if (cacheTag) res.setHeader("Vercel-Cache-Tag", cacheTag);
+}
+
+/** Edge-cache anonymous education topic hub HTML. */
+export function setEducationTopicPageCache(
+  req: IncomingMessage,
+  res: ServerResponse,
+  cacheTag?: string
+): void {
+  if (!setSharedCacheControl(req, res, EDUCATION_TOPIC_CACHE_CONTROL)) return;
   if (cacheTag) res.setHeader("Vercel-Cache-Tag", cacheTag);
 }
 

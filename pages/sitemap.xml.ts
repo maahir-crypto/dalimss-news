@@ -31,6 +31,7 @@ import {
   laterDate,
   maxDate,
 } from "@/lib/sitemapDates";
+import { TOPIC_HUBS, latestTopicHubLastMod } from "@/lib/topicHubs";
 import { loadCivicUpdates, loadGurugramCivicUpdates } from "@/lib/civicUpdatesData";
 import {
   CIVIC_UPDATES_PATH,
@@ -51,6 +52,8 @@ type ArticleRow = {
   customAuthor: string | null;
   language: string;
   content: string;
+  metaDescription: string | null;
+  focusKeyword: string | null;
   lastmod: Date | null;
 };
 
@@ -142,6 +145,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         customAuthor: true,
         language: true,
         content: true,
+        metaDescription: true,
+        focusKeyword: true,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
@@ -289,10 +294,46 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       freq: "hourly",
       lastmod: categoryLastMod.get("gurgaon") || null,
     },
-    { path: "/bhu-news", priority: "0.8", freq: "hourly", lastmod: null },
-    { path: "/varanasi-infrastructure", priority: "0.8", freq: "hourly", lastmod: null },
-    { path: "/kashi-vishwanath-news", priority: "0.8", freq: "hourly", lastmod: null },
-    { path: "/varanasi-airport-news", priority: "0.8", freq: "hourly", lastmod: null },
+    {
+      path: "/bhu-news",
+      priority: "0.8",
+      freq: "hourly",
+      lastmod: latestTopicHubLastMod(
+        TOPIC_HUBS.bhu,
+        englishArticles,
+        categoryLastMod.get("varanasi") || newestArticle
+      ),
+    },
+    {
+      path: "/varanasi-infrastructure",
+      priority: "0.8",
+      freq: "hourly",
+      lastmod: latestTopicHubLastMod(
+        TOPIC_HUBS["varanasi-infrastructure"],
+        englishArticles,
+        categoryLastMod.get("varanasi") || newestArticle
+      ),
+    },
+    {
+      path: "/kashi-vishwanath-news",
+      priority: "0.8",
+      freq: "hourly",
+      lastmod: latestTopicHubLastMod(
+        TOPIC_HUBS["kashi-vishwanath"],
+        englishArticles,
+        categoryLastMod.get("varanasi") || newestArticle
+      ),
+    },
+    {
+      path: "/varanasi-airport-news",
+      priority: "0.8",
+      freq: "hourly",
+      lastmod: latestTopicHubLastMod(
+        TOPIC_HUBS["varanasi-airport"],
+        englishArticles,
+        categoryLastMod.get("varanasi") || newestArticle
+      ),
+    },
   ].map((page) => ({
     loc: absoluteUrl(page.path),
     lastmod: page.lastmod,

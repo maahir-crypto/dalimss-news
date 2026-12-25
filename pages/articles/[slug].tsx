@@ -362,6 +362,7 @@ const ArticlePage: React.FC<Props> = ({
     slug: article.slug,
     publishedAt: article.publishedAt ?? article.createdAt,
   });
+  let assignedLeadSummary = false;
 
   return (
     <>
@@ -743,7 +744,11 @@ const ArticlePage: React.FC<Props> = ({
                   }
                 }
 
-                return <p className="mb-4 whitespace-pre-line leading-[1.75] md:text-[1.125rem]">{children}</p>;
+                const paragraphClass = assignedLeadSummary
+                  ? "mb-4 whitespace-pre-line leading-[1.75] md:text-[1.125rem]"
+                  : "article-summary mb-4 whitespace-pre-line leading-[1.75] md:text-[1.125rem]";
+                assignedLeadSummary = true;
+                return <p className={paragraphClass}>{children}</p>;
               },
               h2: ({ children }: any) => (
                 <h2 className="mb-3 mt-8 font-serif text-2xl font-bold leading-tight text-gray-900">
