@@ -37,7 +37,7 @@ interface Props {
 }
 
 const PAGE_DESCRIPTION =
-  "Dalimss News पर वाराणसी, पूर्वांचल, गुरुग्राम और भारत की ताजा हिंदी खबरें पढ़ें: नागरिक मुद्दे, शिक्षा, व्यापार और स्थानीय घटनाओं की रिपोर्ट।";
+  "Dalimss News पर पूर्वांचल और पूर्वी उत्तर प्रदेश की ताजा हिंदी खबरें पढ़ें: नागरिक मुद्दे, शिक्षा, मौसम और स्थानीय घटनाओं की रिपोर्ट।";
 
 export default function HindiSectionPage({
   articles,
@@ -120,6 +120,7 @@ export default function HindiSectionPage({
         <meta name="twitter:site" content="@dalimss_news" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={PAGE_DESCRIPTION} />
+        <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -148,7 +149,7 @@ export default function HindiSectionPage({
             </Link>
           </div>
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
-            वाराणसी, पूर्वांचल, गुरुग्राम और भारत की ताजा हिंदी खबरें.
+            पूर्वांचल और पूर्वी उत्तर प्रदेश की ताजा हिंदी खबरें.
           </p>
           <nav aria-label="स्थानीय समाचार" className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-red-700">
             <Link href="/purvanchal-news">पूर्वांचल समाचार</Link>
@@ -166,6 +167,9 @@ export default function HindiSectionPage({
           </p>
         ) : (
           <div className="flex flex-col gap-2">
+            <h2 className="font-serif text-xl font-bold text-gray-900">
+              ताजा खबरें
+            </h2>
             {articles.map((article) => (
               <ArticleCard
                 key={article.id}

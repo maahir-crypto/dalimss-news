@@ -220,12 +220,83 @@ export function stripForMeta(content: string, maxLength = 160): string {
 /**
  * Document title of at most `maxLength` characters.
  * Cuts on a space so a word is not split, and does not add an ellipsis.
+ * After a cut, dangling English function words, Hindi postpositions and
+ * colour/alert modifiers are removed so a title is not left mid-phrase
+ * (for example "at Varanasi" or "पीली" when the headline continues).
  */
 const DANGLING_TITLE_WORDS = [
   "from", "to", "and", "or", "of", "for", "vs", "with", "in", "at", "the", "a",
   "on", "by", "as", "after", "near", "amid", "into", "over", "under",
   "who", "whose", "its", "his", "her", "their",
+  "via", "than", "onto", "upon", "about", "across", "against", "among",
+  "between", "during", "without", "within", "through", "toward", "towards",
 ];
+
+const DANGLING_HINDI_WORDS = new Set([
+  "का", "की", "के", "को", "से", "में", "पर", "और", "या", "तक", "लिए",
+  "वाला", "वाली", "वाले", "द्वारा", "बिना", "साथ",
+  "पीली", "पीला", "पीले", "नारंगी", "लाल", "हरी", "हरा", "हरे",
+  "नीली", "नीला", "नीले", "भारी", "घना", "घनी", "घने", "तेज",
+  "हल्का", "हल्की", "मध्यम", "नया", "नई", "नए", "बड़ा", "बड़ी", "बड़े",
+  "छोटा", "छोटी", "छोटे", "पुराना", "पुरानी", "अगला", "अगली", "अगले",
+]);
+
+function bareTitleWord(word: string): string {
+  return word.toLowerCase().replace(/[,:;।!?]+$/g, "");
+}
+
+function stripDanglingTitleWords(
+  value: string,
+  originalContinued: boolean
+): { text: string; strippedPossessive: boolean; droppedWords: boolean } {
+  const words = value.split(" ").filter(Boolean);
+  let strippedPossessive = false;
+  let droppedWords = false;
+
+  while (words.length > 1) {
+    const last = words[words.length - 1];
+    const bare = bareTitleWord(last);
+    if (
+      DANGLING_TITLE_WORDS.indexOf(bare) !== -1 ||
+      DANGLING_HINDI_WORDS.has(bare) ||
+      DANGLING_HINDI_WORDS.has(last.replace(/[,:;।!?]+$/g, ""))
+    ) {
+      words.pop();
+      droppedWords = true;
+      continue;
+    }
+    if (originalContinued && /^\d+$/.test(bare)) {
+      words.pop();
+      droppedWords = true;
+      continue;
+    }
+    // Drop a possessive left hanging at the cut, e.g. "Varanasi's".
+    if (/['\u2019]s$/i.test(bare)) {
+      const withoutPossessive = last.replace(/['\u2019]s([,:;]*)$/i, "$1");
+      if (withoutPossessive && withoutPossessive !== last) {
+        words[words.length - 1] = withoutPossessive;
+        strippedPossessive = true;
+        droppedWords = true;
+        continue;
+      }
+    }
+    break;
+  }
+
+  // "at Varanasi's Temple" cut after the possessive leaves "at Varanasi".
+  // Drop the leftover place and its preposition so the title is not mid-phrase.
+  if (strippedPossessive && originalContinued && words.length > 2) {
+    const previous = bareTitleWord(words[words.length - 2] || "");
+    if (DANGLING_TITLE_WORDS.indexOf(previous) !== -1) {
+      words.pop();
+      words.pop();
+      droppedWords = true;
+    }
+  }
+
+  const text = words.join(" ").replace(/[,:;।]+$/g, "").trim();
+  return { text: text || value, strippedPossessive, droppedWords };
+}
 
 export function trimTitleAtWordBoundary(value: string, maxLength = 60): string {
   const text = value.replace(/\s+/g, " ").trim();
@@ -237,26 +308,8 @@ export function trimTitleAtWordBoundary(value: string, maxLength = 60): string {
   const cut = (boundary > 0 ? text.slice(0, boundary) : windowText).trim();
   const withoutMark = cut.replace(/(?:\u2026|\.\.\.)+$/, "").trim();
   const result = withoutMark || cut;
-  // Never end a trimmed title on a dangling word such as "from" or "to".
-  const words = result.split(" ");
-  while (words.length > 1) {
-    const last = words[words.length - 1];
-    const bare = last.toLowerCase().replace(/[,:;]+$/, "");
-    if (DANGLING_TITLE_WORDS.indexOf(bare) !== -1) {
-      words.pop();
-      continue;
-    }
-    // Drop a possessive left hanging at the cut, e.g. "Varanasi's".
-    if (/['\u2019]s$/i.test(bare)) {
-      const withoutPossessive = last.replace(/['\u2019]s([,:;]*)$/i, "$1");
-      if (withoutPossessive && withoutPossessive !== last) {
-        words[words.length - 1] = withoutPossessive;
-        continue;
-      }
-    }
-    break;
-  }
-  return words.join(" ").replace(/[,:;]+$/, "").trim() || result;
+  const originalContinued = text.length > result.length;
+  return stripDanglingTitleWords(result, originalContinued).text;
 }
 
 function normalizeTitleForCompare(value: string): string {

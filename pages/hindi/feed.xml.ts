@@ -8,7 +8,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     language: "hi",
     title: "हिंदी समाचार - Dalimss News",
     description:
-      "Dalimss News की ताजा हिंदी खबरें: वाराणसी, पूर्वांचल, गुरुग्राम और भारत.",
+      "Dalimss News की ताजा हिंदी खबरें: पूर्वांचल और पूर्वी उत्तर प्रदेश.",
     selfPath: "/hindi/feed.xml",
     channelPath: "/hindi",
   });

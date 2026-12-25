@@ -78,7 +78,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     seoTitle: "Varanasi News Today: Latest Banaras News | Dalimss News",
     h1: "Varanasi News Today: Latest Banaras News",
     description:
-      "Varanasi news today in English from Dalimss News: traffic diversions, school orders, BHU, police, civic works, ghats and temples in Banaras, updated through the day.",
+      "Varanasi news today in English from Dalimss News: traffic diversions, school orders, BHU, police, civic works, ghats and temples in Banaras.",
     intro:
       "Varanasi news today in English, newest first: Dalimss News Varanasi reports traffic diversions and VIP movement, school closures and DM orders, BHU and university notices, police and court updates, Nagar Nigam and VDA works, power cuts, the ghats, Kashi Vishwanath Dham and tourism in Banaras. Stories are filed from our Sigra newsroom under the Saurav Yadav and Dalimss News Desk bylines, each linked to the official notice it is based on.",
     introLink: {

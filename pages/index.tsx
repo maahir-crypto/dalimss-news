@@ -428,6 +428,9 @@ export default function HomePage({
             </div>
 
             <div className="lg:col-span-5">
+              <h2 className="mb-3 font-serif text-lg font-bold text-gray-900">
+                Top stories
+              </h2>
               <div className="grid h-full grid-cols-1 gap-4 sm:grid-cols-2">
                 {topStories.map((article) => (
                   <ArticleCard
