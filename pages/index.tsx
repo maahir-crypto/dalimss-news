@@ -388,7 +388,11 @@ export default function HomePage({
             <div className="lg:col-span-7">
               <div className="h-full overflow-hidden rounded-lg border border-gray-100 bg-white group hover:shadow-md transition-shadow">
                 {heroArticle.mediaUrl && (
-                  <div className="story-frame w-full">
+                  <Link
+                    href={articlePath(heroArticle.slug)}
+                    className="story-frame block w-full"
+                    aria-label={heroTitle}
+                  >
                     <ArticleMediaPreview
                       src={heroArticle.mediaUrl}
                       mediaType={heroArticle.mediaType}
@@ -398,7 +402,7 @@ export default function HomePage({
                       quality={70}
                       className="z-10 object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                  </div>
+                  </Link>
                 )}
                 <div className="flex flex-col p-6">
                   <Link href={articlePath(heroArticle.slug)}>

@@ -384,6 +384,20 @@ assert.ok(varanasi.iosHref.includes("utm_content=article"));
 assert.ok(varanasi.iosHref.startsWith("https://apps.apple.com/"));
 assert.equal(purvanchal?.iosButton, "App Store से डाउनलोड करें");
 
+const varanasiJob = appCtaForStory({
+  title: "BHU teaching posts: walk-in interview on 28 December",
+  slug: "bhu-teaching-posts-walk-in-interview-dec28",
+  category: "Varanasi",
+  tags: "BHU, jobs, recruitment",
+  language: "en",
+});
+assert.ok(varanasiJob);
+assert.ok(varanasiJob.jobsHref?.includes("tab=jobs"));
+assert.ok(varanasiJob.jobsHref?.includes("utm_content=local_jobs"));
+assert.equal(varanasiJob.jobsLabel, "Open Local Jobs");
+assert.ok(varanasiJob.text.includes("local jobs"));
+assert.equal(varanasi?.jobsHref, undefined);
+
 // Component: reserved minimum height, never a fixed height or clipped content,
 // plain label, no ad wording, no popup, both store links present
 {

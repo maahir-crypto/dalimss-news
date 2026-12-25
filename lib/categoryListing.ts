@@ -8,7 +8,7 @@ import {
   listingWindow,
 } from "@/lib/pagination";
 import prisma from "@/lib/prisma";
-import { canonicalAuthorName } from "@/lib/seo";
+import { toListingArticle } from "@/lib/listingArticle";
 import { Article } from "@/types";
 import { Prisma } from "@prisma/client";
 
@@ -42,9 +42,7 @@ const articleSelect = {
   category: true,
   customAuthor: true,
   createdAt: true,
-  metaTitle: true,
-  metaDescription: true,
-  focusKeyword: true,
+  language: true,
 } satisfies Prisma.ArticleSelect;
 
 export type CategoryListing = {
@@ -82,25 +80,6 @@ export async function loadCategoryListing(
     page,
     totalCount,
     totalPages,
-    articles: articles.map((article) => ({
-      id: article.id,
-      slug: article.slug,
-      title: article.title,
-      content: article.content,
-      mediaUrl: article.mediaUrl,
-      mediaType: article.mediaType as Article["mediaType"],
-      createdAt: article.createdAt.toISOString(),
-      authorName: canonicalAuthorName(
-        article.customAuthor || "Dalimss News Desk"
-      ),
-      authorAvatarUrl: "",
-      readTimeInMinutes: article.readTimeInMinutes,
-      claps: 0,
-      commentsCount: 0,
-      category: article.category,
-      metaTitle: article.metaTitle,
-      metaDescription: article.metaDescription,
-      focusKeyword: article.focusKeyword,
-    })),
+    articles: articles.map((article) => toListingArticle(article)),
   };
 }

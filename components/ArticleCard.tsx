@@ -31,7 +31,11 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
     return (
       <div className="group flex gap-4 border-b border-gray-200 py-5 last:border-b-0">
         {article.mediaUrl && (
-          <div className="story-frame w-32 shrink-0 self-start rounded-lg md:w-48">
+          <Link
+            href={articleHref}
+            className="story-frame w-32 shrink-0 self-start rounded-lg md:w-48"
+            aria-label={title}
+          >
              <ArticleMediaPreview
                 src={article.mediaUrl}
                 mediaType={article.mediaType}
@@ -40,7 +44,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
                 loading="lazy"
                 sizes="(max-width: 768px) 128px, 192px"
               />
-          </div>
+          </Link>
         )}
         <div className="flex min-w-0 flex-col justify-between">
           <Link href={articleHref}>
@@ -48,9 +52,11 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
               {title}
             </h3>
           </Link>
-          <p className="hidden md:block text-sm text-gray-600 mt-2 line-clamp-2">
-            {snippet}
-          </p>
+          <Link href={articleHref} className="hidden md:block">
+            <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+              {snippet}
+            </p>
+          </Link>
           <div className="mt-2 flex items-center justify-between">
             <time dateTime={article.createdAt} className="text-xs font-semibold uppercase text-gray-500">
               {formattedDate}
@@ -92,40 +98,40 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'vertical'
   // Default Vertical Card
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow hover:shadow-md">
-      {article.mediaUrl && (
-        <div className="story-frame w-full">
-          <ArticleMediaPreview
-            src={article.mediaUrl}
-            mediaType={article.mediaType}
-            alt={title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-            sizes="(max-width: 640px) 100vw, 320px"
-          />
-        </div>
-      )}
-      <div className="p-4 flex flex-col flex-grow">
-        <Link href={articleHref} className="block mb-2">
-          <h3 lang={titleLang} className="text-xl font-serif font-bold text-gray-900 leading-tight group-hover:text-[#E21B22] transition-colors">
+      <Link href={articleHref} className="flex flex-grow flex-col" aria-label={title}>
+        {article.mediaUrl && (
+          <div className="story-frame w-full">
+            <ArticleMediaPreview
+              src={article.mediaUrl}
+              mediaType={article.mediaType}
+              alt={title}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+              sizes="(max-width: 640px) 100vw, 320px"
+            />
+          </div>
+        )}
+        <div className="flex flex-grow flex-col p-4 pb-0">
+          <h3 lang={titleLang} className="mb-2 text-xl font-serif font-bold text-gray-900 leading-tight group-hover:text-[#E21B22] transition-colors">
             {title}
           </h3>
-        </Link>
-        <p className="text-sm text-gray-600 line-clamp-3 mb-4 flex-grow">
-          {snippet}
-        </p>
-          <div className="flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-          <div className="flex items-center gap-2">
-            <time dateTime={article.createdAt}>
-              {formattedDate}
-            </time>
-            {article.authorName && <span className="font-medium text-gray-700">• {article.authorName}</span>}
-          </div>
-          <ShareButton 
-            url={articleHref}
-            title={title} 
-            variant="minimal"
-          />
+          <p className="mb-4 flex-grow text-sm text-gray-600 line-clamp-3">
+            {snippet}
+          </p>
         </div>
+      </Link>
+      <div className="flex items-center justify-between border-t border-gray-100 px-4 pb-4 pt-3 text-xs text-gray-500">
+        <div className="flex items-center gap-2">
+          <time dateTime={article.createdAt}>
+            {formattedDate}
+          </time>
+          {article.authorName && <span className="font-medium text-gray-700">• {article.authorName}</span>}
+        </div>
+        <ShareButton 
+          url={articleHref}
+          title={title} 
+          variant="minimal"
+        />
       </div>
     </div>
   );

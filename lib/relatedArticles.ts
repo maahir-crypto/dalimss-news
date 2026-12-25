@@ -554,32 +554,12 @@ export function pickRelatedArticles(
 }
 
 /**
- * Rewrite the three in-body article links. The HTML is returned unchanged when
- * the picker keeps the same three articles, or when the body does not have three.
+ * In-body links stay as the editor placed them. Auto related stories belong
+ * in the Related Stories block, not as a silent rewrite of the article HTML.
  */
 export function applyRelatedArticleLinks(
   article: RelatedCandidate,
-  candidates: RelatedCandidate[]
+  _candidates: RelatedCandidate[]
 ): string {
-  const content = article.content || "";
-  const hits = internalArticleAnchors(content);
-  if (hits.length !== RELATED_LINK_COUNT) return content;
-  const picks = pickRelatedArticles(article, candidates);
-  if (picks.length !== RELATED_LINK_COUNT) return content;
-  let same = true;
-  for (let index = 0; index < picks.length; index += 1) {
-    if (picks[index].kind !== "article" || picks[index].slug !== hits[index].slug) {
-      same = false;
-      break;
-    }
-  }
-  if (same) return content;
-
-  let next = content;
-  for (let index = hits.length - 1; index >= 0; index -= 1) {
-    const pick = picks[index];
-    const anchor = `<a href="${escapeHtml(pick.href)}">${escapeHtml(pick.label)}</a>`;
-    next = next.slice(0, hits[index].start) + anchor + next.slice(hits[index].end);
-  }
-  return next;
+  return article.content || "";
 }

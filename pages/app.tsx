@@ -2,6 +2,7 @@ import Head from "next/head";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 import {
+  APP_JOBS_URL,
   APP_PLAY_LISTING_URL,
   APP_STORE_LISTING_URL,
   APP_WEB_URL,
@@ -11,7 +12,7 @@ import {
 
 const pageTitle = `Dalimss News app for Android and iPhone | ${SITE_NAME}`;
 const pageDescription =
-  "The Dalimss News app brings news in 60 words, with sources. Free on Android and iPhone, and also on the web.";
+  "The Dalimss News app brings news in 60 words, with sources, plus Local Jobs. Free on Android and iPhone, and also on the web.";
 
 const APP_PAGE_LINK = {
   medium: "footer",
@@ -47,24 +48,10 @@ export default function AppPage() {
         description: pageDescription,
         url: canonicalUrl,
         applicationCategory: "NewsApplication",
-        operatingSystem: "ANDROID",
-        installUrl: APP_PLAY_LISTING_URL,
-        downloadUrl: APP_PLAY_LISTING_URL,
-        sameAs: [APP_WEB_URL],
-        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-        publisher: { "@id": ORGANIZATION_ID },
-      },
-      {
-        "@type": "MobileApplication",
-        "@id": `${canonicalUrl}#app-ios`,
-        name: "Dalimss News",
-        description: pageDescription,
-        url: canonicalUrl,
-        applicationCategory: "NewsApplication",
-        operatingSystem: "IOS",
-        installUrl: APP_STORE_LISTING_URL,
-        downloadUrl: APP_STORE_LISTING_URL,
-        sameAs: [APP_STORE_LISTING_URL, APP_WEB_URL],
+        operatingSystem: "ANDROID, IOS",
+        installUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
+        downloadUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
+        sameAs: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL, APP_WEB_URL],
         offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
         publisher: { "@id": ORGANIZATION_ID },
       },
@@ -104,6 +91,18 @@ export default function AppPage() {
           </p>
           <p className="mt-3 text-base leading-relaxed text-gray-700">
             The app is free to install from Google Play on Android and from the App Store on iPhone.
+            It peaked at No. 55 in India&apos;s App Store News top free chart.
+          </p>
+          <p className="mt-3 text-base leading-relaxed text-gray-700">
+            Local Jobs is a new section in the app for Varanasi, Gurugram and Purvanchal vacancies.{" "}
+            <a
+              href={APP_JOBS_URL}
+              rel="noopener"
+              className="font-semibold text-red-700 underline underline-offset-2"
+            >
+              Open Local Jobs
+            </a>
+            .
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
             <a

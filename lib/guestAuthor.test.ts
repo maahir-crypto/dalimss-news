@@ -336,15 +336,17 @@ describe("guest author schema", () => {
     assert.equal(JSON.stringify(node).includes("worksFor"), false);
   });
 
-  it("leaves a newsroom byline as a plain person", () => {
+  it("emits a newsroom desk as the publishing Organization", () => {
     const node = buildArticleAuthorNode({
-      authorName: "Dalimss Editorial Team",
-      authorUrl: "https://dalimss.news/author/dalimss-editorial-team",
+      authorName: "Dalimss News Desk",
+      authorUrl: "https://dalimss.news/author/dalimss-news-desk",
       newsroomByline: true,
       guest: false,
-      identity: resolveGuestIdentity({ customAuthor: "Dalimss Editorial Team" }),
-    }) as { name: string; jobTitle?: string; worksFor?: unknown };
-    assert.equal(node.name, "Dalimss Editorial Team");
+      identity: resolveGuestIdentity({ customAuthor: "Dalimss News Desk" }),
+    }) as { "@type": string; "@id"?: string; name: string; jobTitle?: string; worksFor?: unknown };
+    assert.equal(node["@type"], "Organization");
+    assert.equal(node["@id"], "https://dalimss.news/#organization");
+    assert.equal(node.name, "Dalimss News");
     assert.equal(node.jobTitle, undefined);
     assert.equal(node.worksFor, undefined);
   });
