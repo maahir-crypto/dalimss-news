@@ -12,7 +12,8 @@ export type LegacyPriceListFields = {
   content?: string | null;
 };
 
-const WORDPRESS_SUFFIX = /-[a-z0-9]{6}$/;
+/** Genuine WordPress duplicate hashes include a letter. Trailing prices do not. */
+const WORDPRESS_SUFFIX = /-(?=[a-z0-9]{6}$)(?=[a-z0-9]*[a-z])[a-z0-9]{6}$/;
 const PRICE_LIST_SLUG = /(?:^|-)price-list(?:-|$)/;
 const PRICE_LIST_TITLE = /\b(?:daily\s+)?price list\b|\brate list\b/i;
 
@@ -58,7 +59,10 @@ export function isLegacyDailyPriceList(article: LegacyPriceListFields): boolean 
   const wordpress = isWordpressSlug(slug);
   if (!dailyToday && !wordpress) return false;
 
-  if (article.content != null && wordCount(article.content) >= 400) return false;
+  // Missing content is not evidence of a thin page. Sitemap and article
+  // callers must pass the body before a noindex decision can be made.
+  if (article.content == null) return false;
+  if (wordCount(article.content) >= 400) return false;
   return true;
 }
 

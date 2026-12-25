@@ -47,4 +47,50 @@ assert.equal(
   false
 );
 
+// Sitemap rows used to omit content. Missing content is not thin.
+assert.equal(
+  isLegacyDailyPriceList({
+    slug: "samsung-washing-machine-price-list-india",
+    title: "Samsung washing machine price list India",
+    createdAt: "2026-10-24T05:26:40.085Z",
+  }),
+  false
+);
+assert.equal(
+  isLegacyDailyPriceList({
+    slug: "daily-phone-price-list-today-ab12cd",
+    title: "Daily phone price list today",
+    createdAt: "2026-11-10T10:00:00.000Z",
+  }),
+  false
+);
+
+// A trailing 6-digit price is not a WordPress duplicate suffix.
+assert.equal(
+  isLegacyDailyPriceList({
+    slug: "lectrix-nduro-price-list-60350-to-104990",
+    title: "Lectrix NDuro price list: Rs 60,350 to Rs 1,04,990",
+    createdAt: "2026-11-10T10:00:00.000Z",
+    content: "<p>" + "word ".repeat(500) + "</p>",
+  }),
+  false
+);
+assert.equal(
+  isLegacyDailyPriceList({
+    slug: "gaura-g6-price-list-104990",
+    title: "Gaura G6 price list",
+    createdAt: "2026-11-10T10:00:00.000Z",
+    content: "<p>" + "word ".repeat(80) + "</p>",
+  }),
+  false
+);
+assert.equal(
+  isLegacyDailyPriceList({
+    slug: "bounce-infinity-price-list-115605-to-125615",
+    title: "Bounce Infinity price list",
+    createdAt: "2026-11-10T10:00:00.000Z",
+  }),
+  false
+);
+
 console.log("legacyPriceList.test.ts ok");

@@ -50,6 +50,7 @@ type ArticleRow = {
   category: string | null;
   customAuthor: string | null;
   language: string;
+  content: string;
   lastmod: Date | null;
 };
 
@@ -140,6 +141,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         category: true,
         customAuthor: true,
         language: true,
+        content: true,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
