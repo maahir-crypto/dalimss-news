@@ -109,7 +109,11 @@ export default function AllArticlesPage({
             <div className="lg:col-span-7">
               <div className="h-full border border-gray-100 rounded-lg overflow-hidden group relative">
                 {heroArticle.mediaUrl && (
-                  <div className="story-frame w-full">
+                  <Link
+                    href={articlePath(heroArticle.slug)}
+                    className="story-frame block w-full"
+                    aria-label={heroTitle}
+                  >
                     <ArticleMediaPreview
                       src={heroArticle.mediaUrl}
                       mediaType={heroArticle.mediaType}
@@ -119,7 +123,7 @@ export default function AllArticlesPage({
                       quality={70}
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                  </div>
+                  </Link>
                 )}
                 <div className="p-6 bg-white absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-20 text-white">
                   <Link href={articlePath(heroArticle.slug)}>

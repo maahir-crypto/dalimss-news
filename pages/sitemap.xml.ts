@@ -3,6 +3,7 @@
 
 import { purvanchalArticleWhere, purvanchalDistrictsForArticle } from "@/lib/purvanchal";
 import { isDuplicateArticleCopy } from "@/lib/duplicateArticles";
+import { isLegacyDailyPriceList } from "@/lib/legacyPriceList";
 import { EDUCATION_TOPICS, educationTopicIsIndexable, matchesEducationTopic } from "@/lib/educationTopics";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
@@ -49,6 +50,7 @@ type ArticleRow = {
   category: string | null;
   customAuthor: string | null;
   language: string;
+  content: string;
   lastmod: Date | null;
 };
 
@@ -139,6 +141,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         category: true,
         customAuthor: true,
         language: true,
+        content: true,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
@@ -192,6 +195,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   for (const article of preparedArticles) {
     const slug = canonicalArticleSlug(article.slug);
     if (!isPublicSlug(slug) || isDuplicateArticleCopy(article.slug)) continue;
+    if (isLegacyDailyPriceList(article)) continue;
     const loc = absoluteUrl(`/articles/${slug}`);
     const canonical = article.slug === slug;
     const existing = articleUrls.get(loc);

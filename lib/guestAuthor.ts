@@ -8,6 +8,7 @@ import {
 } from "@/lib/authorBoxes";
 import {
   INDEX_AUTHOR_SLUGS,
+  ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
   absoluteImageUrl,
@@ -627,10 +628,19 @@ export interface ArticleAuthorNodeInput {
 
 /**
  * schema.org author node. Guests are a Person with affiliation.
- * Staff keep worksFor. Newsroom bylines stay a plain Person.
+ * Staff keep worksFor. Newsroom desks are the publishing Organization.
  */
 export function buildArticleAuthorNode(input: ArticleAuthorNodeInput): unknown {
   const authorUrl = input.authorUrl || `${SITE_URL}/authors`;
+
+  if (input.newsroomByline) {
+    return {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+    };
+  }
 
   if (input.authorProfile?.guest && input.authorProfile.contributors?.length) {
     return input.authorProfile.contributors.map((person) => ({

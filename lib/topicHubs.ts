@@ -10,8 +10,8 @@ import { cleanHubListingTitle } from "@/lib/listingTitle";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
 import { Article } from "@/types";
-import { canonicalAuthorName } from "@/lib/seo";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
+import { toListingArticle } from "@/lib/listingArticle";
 import {
   TOPIC_HUB_PAGE_SIZE,
   isListingPageInRange,
@@ -427,10 +427,6 @@ export function makeTopicHubServerSideProps(
             category: true,
             customAuthor: true,
             createdAt: true,
-            updatedAt: true,
-            metaTitle: true,
-            metaDescription: true,
-            focusKeyword: true,
           },
         }),
         prisma.article.findMany({
@@ -475,26 +471,9 @@ export function makeTopicHubServerSideProps(
       const ordered =
         page === 1 ? applyListingPins(articles).slice(0, take) : articles;
 
-      const serializedArticles: Article[] = ordered.map((article) => ({
-        id: article.id,
-        slug: article.slug,
-        title: cleanHubListingTitle(article.title),
-        content: article.content,
-        mediaUrl: article.mediaUrl,
-        mediaType: article.mediaType as Article["mediaType"],
-        createdAt: article.createdAt.toISOString(),
-        authorName: canonicalAuthorName(
-          article.customAuthor || "Dalimss News Desk"
-        ),
-        authorAvatarUrl: "",
-        readTimeInMinutes: article.readTimeInMinutes,
-        claps: 0,
-        commentsCount: 0,
-        category: article.category,
-        metaTitle: article.metaTitle,
-        metaDescription: article.metaDescription,
-        focusKeyword: article.focusKeyword,
-      }));
+      const serializedArticles: Article[] = ordered.map((article) =>
+        toListingArticle(article, { cleanTitle: true })
+      );
 
       setPublicPageCache(
         context.req,

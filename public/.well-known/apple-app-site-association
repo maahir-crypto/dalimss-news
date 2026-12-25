@@ -1,0 +1,63 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["7GN6V6J94S.com.dalimss.news"],
+        "appID": "7GN6V6J94S.com.dalimss.news",
+        "components": [
+          { "/": "/admin/*", "exclude": true },
+          { "/": "/api/*", "exclude": true },
+          { "/": "/auth/*", "exclude": true },
+          { "/": "/profile", "exclude": true },
+          { "/": "/app" },
+          { "/": "/app/*" },
+          { "/": "/articles/*" },
+          { "/": "/varanasi-news" },
+          { "/": "/varanasi-news/*" },
+          { "/": "/gurugram-news" },
+          { "/": "/gurugram-news/*" },
+          { "/": "/purvanchal-news" },
+          { "/": "/purvanchal-news/*" },
+          { "/": "/hindi" },
+          { "/": "/hindi/*" },
+          { "/": "/category/*" },
+          { "/": "/education/*" },
+          { "/": "/prices" },
+          { "/": "/prices/*" },
+          { "/": "/stories/*" },
+          { "/": "/ott" },
+          { "/": "/ott/*" },
+          { "/": "/author/*" },
+          { "/": "/" }
+        ],
+        "paths": [
+          "NOT /admin/*",
+          "NOT /api/*",
+          "NOT /auth/*",
+          "NOT /profile",
+          "/app",
+          "/app/*",
+          "/articles/*",
+          "/varanasi-news",
+          "/varanasi-news/*",
+          "/gurugram-news",
+          "/gurugram-news/*",
+          "/purvanchal-news",
+          "/purvanchal-news/*",
+          "/hindi",
+          "/hindi/*",
+          "/category/*",
+          "/education/*",
+          "/prices",
+          "/prices/*",
+          "/stories/*",
+          "/ott",
+          "/ott/*",
+          "/author/*",
+          "/"
+        ]
+      }
+    ]
+  }
+}

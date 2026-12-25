@@ -105,9 +105,9 @@ hmd.content = linked([oldPhone.slug, xiaomiWarranty.slug, samsungWarranty.slug])
     samsungWarranty,
     hmdVs,
   ]);
-  assert.ok(html.indexOf(hmdVs.slug) !== -1);
-  assert.equal(html.indexOf(oldPhone.slug), -1);
-  assert.equal((html.match(/<a\b/g) || []).length, 3);
+  assert.equal(html, hmd.content);
+  assert.ok(html.indexOf(oldPhone.slug) !== -1);
+  assert.equal(html.indexOf(hmdVs.slug), -1);
 }
 
 {
@@ -140,11 +140,9 @@ tecno.content = `<p>Our <a href="https://dalimss.news/articles/${chargingGuide.s
   assert.equal(priceHubIdFor(tecno), null);
   assert.equal(priceHubFamilyFor(tecno), "phones");
   const html = applyRelatedArticleLinks(tecno, pool);
-  assert.ok(html.indexOf("https://dalimss.news/prices/phones") !== -1);
-  assert.ok(html.indexOf("Phone price guide") !== -1);
+  assert.equal(html, tecno.content);
   assert.ok(html.indexOf("https://example.com/policy") !== -1);
-  assert.equal(html.indexOf(xiaomiWarranty.slug), -1);
-  assert.equal((html.match(/<a\b/g) || []).length, 4);
+  assert.ok(html.indexOf(xiaomiWarranty.slug) !== -1);
 }
 
 const cmf = row(

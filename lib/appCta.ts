@@ -4,6 +4,7 @@ import { isPurvanchalArticle } from "@/lib/purvanchal";
 export const APP_PACKAGE = "com.dalimss.dalimss_news";
 export const APP_PLAY_LISTING_URL = `https://play.google.com/store/apps/details?id=${APP_PACKAGE}`;
 export const APP_WEB_URL = "https://app.dalimss.news";
+export const APP_JOBS_URL = `${APP_WEB_URL}/app?tab=jobs`;
 /** iPhone and iPad app, live on the App Store since 12 Dec 2026 (bundle com.dalimss.news). */
 export const APP_STORE_LISTING_URL =
   "https://apps.apple.com/in/app/dalimss-news/id6846127204";
@@ -112,7 +113,46 @@ export type AppCta = {
   href: string;
   iosButton: string;
   iosHref: string;
+  jobsHref?: string;
+  jobsLabel?: string;
 };
+
+const LOCAL_JOBS_STORY =
+  /\b(jobs?|vacanc(?:y|ies)|recruitment|walk[\s-]?in|hiring|naukri|bharti|openings?)\b|भर्ती|नौकरी|रिक्ति/i;
+
+export function isLocalJobsStory(story: AppCtaStory): boolean {
+  const city = appCtaCity(story);
+  if (city !== "varanasi" && city !== "gurgaon" && city !== "purvanchal") {
+    return false;
+  }
+  return LOCAL_JOBS_STORY.test(appCtaHay(story));
+}
+
+export function appJobsUrl(opts: {
+  campaign: string;
+  content: string;
+}): string {
+  const query = [
+    "tab=jobs",
+    "utm_source=dalimss_news",
+    "utm_medium=inline",
+    `utm_campaign=${opts.campaign}_launch`,
+    `utm_content=${opts.content}`,
+  ].join("&");
+  return `${APP_WEB_URL}/app?${query}`;
+}
+
+function localJobsCopy(city: AppCtaCity, lang: AppCtaLang): string {
+  const name = CITY_NAME[city][lang];
+  if (lang === "hi") {
+    return name
+      ? `${name} की लोकल जॉब्स Dalimss News ऐप में देखें। फ्री ऐप, Android और iPhone पर।`
+      : "लोकल जॉब्स Dalimss News ऐप में देखें। फ्री ऐप, Android और iPhone पर।";
+  }
+  return name
+    ? `See ${name} local jobs in the Dalimss News app. Free for Android and iPhone.`
+    : "See local jobs in the Dalimss News app. Free for Android and iPhone.";
+}
 
 /**
  * App-box haystack: title, slug words, category and tags. Same fields the
@@ -260,25 +300,37 @@ export function appCtaForStory(
   if (isAppCtaExcludedStory(story)) return null;
   const lang: AppCtaLang = story.language === "hi" ? "hi" : "en";
   const city = appCtaCity(story);
+  const campaign = city === "generic" ? "india" : city;
+  const jobs = isLocalJobsStory(story);
   return {
     city,
     lang,
-    text: appCtaCopy(city, lang),
+    text: jobs ? localJobsCopy(city, lang) : appCtaCopy(city, lang),
     button: APP_CTA_BUTTON[lang],
-    label: APP_CTA_LABEL[lang],
+    label: jobs
+      ? lang === "hi"
+        ? "Dalimss News लोकल जॉब्स"
+        : "Dalimss News Local Jobs"
+      : APP_CTA_LABEL[lang],
     iosButton: APP_CTA_IOS_BUTTON[lang],
     iosHref: appStoreUrl({
       medium: "inline",
-      campaign: city === "generic" ? "india" : city,
+      campaign,
       content,
       source: APP_UTM_SOURCE_STORY,
     }),
     href: appPlayUrl({
       medium: "inline",
-      campaign: city === "generic" ? "india" : city,
+      campaign,
       content,
       source: APP_UTM_SOURCE_STORY,
     }),
+    ...(jobs
+      ? {
+          jobsHref: appJobsUrl({ campaign, content: "local_jobs" }),
+          jobsLabel: lang === "hi" ? "लोकल जॉब्स खोलें" : "Open Local Jobs",
+        }
+      : {}),
   };
 }
 

@@ -335,7 +335,11 @@ export default function CategoryPage({
                   <div className="lg:col-span-8">
                     <div className="h-full border border-gray-100 rounded-lg overflow-hidden group bg-white hover:shadow-md transition-shadow">
                       {heroArticle.mediaUrl && (
-                        <div className="story-frame w-full">
+                        <Link
+                          href={articlePath(heroArticle.slug)}
+                          className="story-frame block w-full"
+                          aria-label={heroTitle}
+                        >
                           <ArticleMediaPreview
                             src={heroArticle.mediaUrl}
                             mediaType={heroArticle.mediaType}
@@ -345,7 +349,7 @@ export default function CategoryPage({
                             quality={70}
                             className="z-10 object-cover transition-transform duration-700 group-hover:scale-105"
                           />
-                        </div>
+                        </Link>
                       )}
                       <div className="p-6 flex flex-col">
                         <Link href={articlePath(heroArticle.slug)}>

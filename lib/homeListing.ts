@@ -4,6 +4,7 @@ import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { applyListingPins } from "@/lib/listingPins";
 import { cleanHubListingTitle } from "@/lib/listingTitle";
 import { listingExcerpt } from "@/lib/pagination";
+import { isHomeTechAutoGuide } from "@/lib/homeTechAuto";
 import prisma from "@/lib/prisma";
 import { canonicalAuthorName } from "@/lib/seo";
 import { activeStoryWhere } from "@/lib/storyLifetime";
@@ -57,6 +58,7 @@ const articleSelect = {
   customAuthor: true,
   createdAt: true,
   language: true,
+  tags: true,
 } satisfies Prisma.ArticleSelect;
 
 function searchWhere(searchQuery: string): Prisma.ArticleWhereInput {
@@ -216,7 +218,7 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
     prisma.article.findMany({
       where: techAutoWhere,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: SECTION_SIZE,
+      take: SECTION_SIZE * 6,
       select: articleSelect,
     }),
     prisma.article.findMany({
@@ -262,7 +264,10 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
       key: "tech-auto",
       title: "Tech & Auto",
       href: "/category/technology",
-      articles: techAutoRows.map((row) => toArticle(row)),
+      articles: techAutoRows
+        .filter((row) => !isHomeTechAutoGuide(row))
+        .slice(0, SECTION_SIZE)
+        .map((row) => toArticle(row)),
     },
     {
       key: "hindi",

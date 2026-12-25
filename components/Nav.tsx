@@ -353,6 +353,11 @@ const Nav: React.FC = () => {
                 About
               </Link>
             </li>
+            <li className="flex items-stretch">
+              <Link href="/app" onClick={closeDropdowns} className={desktopLinkClass("/app")}>
+                Get App
+              </Link>
+            </li>
             <li className="relative flex items-center">
               <button
                 type="button"
@@ -464,6 +469,13 @@ const Nav: React.FC = () => {
                 className="rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 hover:text-[#E21B22]"
               >
                 About
+              </Link>
+              <Link
+                href="/app"
+                onClick={closeDropdowns}
+                className="rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 hover:text-[#E21B22]"
+              >
+                Get App
               </Link>
             </div>
 

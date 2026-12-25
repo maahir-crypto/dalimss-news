@@ -14,7 +14,9 @@ class MyDocument extends Document {
 
     return (
       <Html lang={lang} {...(isStory ? { amp: "" } : {})}>
-        <Head />
+        <Head>
+          <meta name="apple-itunes-app" content="app-id=6846127204" />
+        </Head>
         {/* google-anno-skip opts the page out of AdSense ad intents
             (chips, anchors, and intent links). Regular AdSense units,
             Auto ads, and the loader are unchanged. */}

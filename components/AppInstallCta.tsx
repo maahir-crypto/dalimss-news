@@ -50,6 +50,16 @@ export default function AppInstallCta({
       </p>
       <p className="m-0 mt-1 !text-base !leading-snug text-gray-900">{cta.text}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
+        {cta.jobsHref && cta.jobsLabel ? (
+          <a
+            href={cta.jobsHref}
+            rel="noopener"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
+            data-app-jobs="local-jobs"
+          >
+            {cta.jobsLabel}
+          </a>
+        ) : null}
         <a href={cta.href} rel="noopener" className={STORE_BUTTON} data-app-store="google-play">
           <PlayIcon />
           <span>{cta.button}</span>

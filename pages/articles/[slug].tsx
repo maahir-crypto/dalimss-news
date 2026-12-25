@@ -162,8 +162,10 @@ import {
 import { isEducationPrimaryArticle } from "@/lib/educationPrimary";
 import { isDealArticle } from "@/lib/dealArticles";
 import { priceHubLinkForArticle } from "@/lib/priceHubs";
-import { applyRelatedArticleLinks } from "@/lib/relatedArticles";
-import { loadRelatedCandidatePool } from "@/lib/relatedCandidatePool";
+import {
+  isLegacyDailyPriceList,
+  LEGACY_PRICE_LIST_ROBOTS,
+} from "@/lib/legacyPriceList";
 import { normalizeImageCaption } from "@/lib/imageCaption";
 import { normalizeArticleSources } from "@/lib/articleSources";
 import { getAuthorBox } from "@/lib/authorBoxes";
@@ -371,7 +373,11 @@ const ArticlePage: React.FC<Props> = ({
       <Head>
         <title>{documentTitle}</title>
         <meta name="description" content={seoDescription} />
-        <meta name="robots" key="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        {isLegacyDailyPriceList(article) ? (
+          <meta name="robots" key="robots" content={LEGACY_PRICE_LIST_ROBOTS} />
+        ) : (
+          <meta name="robots" key="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        )}
         <link rel="canonical" href={canonicalUrl} />
         {alternates.map((alternate) => (
           <link
@@ -1086,26 +1092,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     console.error("Translation pair lookup failed:", err);
   }
 
-  let bodyContent: string | null = null;
-  if (article.content) {
-    try {
-      const pool = await loadRelatedCandidatePool();
-      const rewritten = applyRelatedArticleLinks(
-        {
-          slug: article.slug,
-          title: article.title,
-          tags: article.tags,
-          category: article.category,
-          language: article.language,
-          content: article.content,
-        },
-        pool
-      );
-      if (rewritten !== article.content) bodyContent = rewritten;
-    } catch (err) {
-      console.error("Related article pick failed:", err);
-    }
-  }
+  const bodyContent: string | null = null;
 
   const cityAnchors = articleCityAnchors(article);
 

@@ -25,11 +25,11 @@ export const NEWS_SITEMAP_CACHE_CONTROL =
   "public, s-maxage=120, stale-while-revalidate=86400";
 
 /**
- * /llms.txt and /llms-full.txt. Fresh for about ten minutes, with the same
- * day-long stale window so a crawler still gets an edge response.
+ * /llms.txt and /llms-full.txt. Fresh for one hour at the edge, with a
+ * day-long stale window so a crawler still gets a cached response.
  */
 export const LLMS_CACHE_CONTROL =
-  "public, s-maxage=600, stale-while-revalidate=86400";
+  "public, s-maxage=3600, stale-while-revalidate=86400";
 
 /** CDN tag for /llms.txt, /llms-full.txt, and /news-sitemap.xml. */
 export const CRAWLER_FILES_CACHE_TAG = "crawler-files";

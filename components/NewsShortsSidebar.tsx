@@ -106,29 +106,35 @@ const NewsShortsSidebar = ({ articles }: Props) => {
 
             {/* Image Section */}
             <div className={`story-frame w-full transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
-              {currentArticle.mediaUrl ? (
-                isOptimizableImageSrc(currentArticle.mediaUrl) ? (
-                  <Image
-                    src={currentArticle.mediaUrl}
-                    alt={title}
-                    fill
-                    sizes="380px"
-                    quality={70}
-                    className="object-cover"
-                  />
+              <Link
+                href={articlePath(currentArticle.slug)}
+                className="absolute inset-0"
+                aria-label={title}
+              >
+                {currentArticle.mediaUrl ? (
+                  isOptimizableImageSrc(currentArticle.mediaUrl) ? (
+                    <Image
+                      src={currentArticle.mediaUrl}
+                      alt={title}
+                      fill
+                      sizes="380px"
+                      quality={70}
+                      className="object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={currentArticle.mediaUrl}
+                      alt={title}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  )
                 ) : (
-                  <img
-                    src={currentArticle.mediaUrl}
-                    alt={title}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                )
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
-                  <span className="text-white text-xl font-bold opacity-40">DALIMSS NEWS</span>
-                </div>
-              )}
+                  <div className="w-full h-full bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+                    <span className="text-white text-xl font-bold opacity-40">DALIMSS NEWS</span>
+                  </div>
+                )}
+              </Link>
               
               {/* Share Icon */}
               <button 
