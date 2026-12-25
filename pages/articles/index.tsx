@@ -15,6 +15,7 @@ import { articlePath } from "@/lib/publicPaths";
 import {
   LISTING_PAGE_SIZE,
   listingExcerpt,
+  listingArchiveRobots,
   listingPath,
   parsePageParam,
 } from "@/lib/pagination";
@@ -77,6 +78,9 @@ export default function AllArticlesPage({
         <meta name="description" content="Read all Varanasi news articles on Dalimss News. वाराणसी की ताजा खबरें और समाचार सिर्फ Dalimss News पर पढ़ें।" />
         <meta name="keywords" content="Varanasi news articles, वाराणसी समाचार, latest news Varanasi, uttar pradesh news" />
         <link rel="canonical" href={canonicalUrl} />
+        {listingArchiveRobots(page) && (
+          <meta name="robots" key="robots" content={listingArchiveRobots(page)!} />
+        )}
         {page > 1 && (
           <link
             rel="prev"

@@ -30,6 +30,15 @@ export function listingPath(pathname: string, page: number): string {
   return page > 1 ? `${pathname}?page=${page}` : pathname;
 }
 
+/**
+ * Paginated archives after page 1 stay crawlable through follow links
+ * but should not compete with page 1 in the index.
+ * Page 1 returns null so the layout default `index, follow` stays in place.
+ */
+export function listingArchiveRobots(page: number): string | null {
+  return page > 1 ? "noindex, follow" : null;
+}
+
 /** Absolute canonical URL. Page 1 has no ?page=1. */
 export function listingCanonicalUrl(pathname: string, page: number): string {
   return `${SITE_URL}${listingPath(pathname, page)}`;

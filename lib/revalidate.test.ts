@@ -23,7 +23,7 @@ const article = {
   const tags = listingHtmlCacheTags(article);
   assert.equal(tags.includes("listing-category-technology"), true);
   assert.equal(tags.includes("listing-varanasi-news"), true);
-  assert.equal(tags.includes("listing-gurugram-news"), true);
+  assert.equal(tags.includes("listing-gurugram-news"), false);
   assert.equal(tags.includes("listing-varanasi-airport-news"), true);
   assert.equal(tags.includes("listing-varanasi-news-civic-updates"), true);
   assert.equal(tags.includes("listing-gurugram-news-civic-updates"), false);

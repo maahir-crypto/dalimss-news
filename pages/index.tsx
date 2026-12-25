@@ -12,8 +12,10 @@ import { useSession } from "next-auth/react";
 import { decodeEntities } from "@/lib/decodeEntities";
 import {
   ORGANIZATION_ADDRESS,
+  ORGANIZATION_DESCRIPTION,
   ORGANIZATION_ID,
   ORGANIZATION_LANGUAGES,
+  ORGANIZATION_SAME_AS,
   WEBSITE_ID,
   formatDateIST,
 } from "@/lib/seo";
@@ -267,7 +269,7 @@ export default function HomePage({
       width: 512,
       height: 512,
     },
-    description: HOME_DESCRIPTION,
+    description: ORGANIZATION_DESCRIPTION,
     foundingDate: "2024-02",
     email: "editor@dalimss.news",
     telephone: "+91-9519451993",
@@ -295,12 +297,7 @@ export default function HomePage({
       "@type": "Organization",
       name: "PAMF Digimedia Private Limited",
     },
-    sameAs: [
-      "https://www.instagram.com/dalimss.news.banaras/",
-      "https://x.com/Dalimss_News",
-      "https://www.youtube.com/@dalimss_news",
-      "https://www.linkedin.com/company/dalimss-news",
-    ],
+    sameAs: ORGANIZATION_SAME_AS,
   };
 
   return (

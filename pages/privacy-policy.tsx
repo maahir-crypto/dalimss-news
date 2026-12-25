@@ -118,6 +118,7 @@ const PrivacyPolicyPage: React.FC = () => {
     <>
       <Head>
         <title>Privacy Policy | Dalimss News</title>
+        <link rel="canonical" href="https://dalimss.news/privacy-policy" />
         <meta
           name="description"
           content="Privacy Policy for Dalimss News - Learn how we collect, use, and protect your personal information. Your privacy is important to us."

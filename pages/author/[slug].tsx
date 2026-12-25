@@ -42,6 +42,7 @@ import {
 import {
   LISTING_PAGE_SIZE,
   listingExcerpt,
+  listingArchiveRobots,
   listingPath,
   parsePageParam,
 } from "@/lib/pagination";
@@ -259,7 +260,13 @@ export default function AuthorPage({
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
         <link rel="canonical" href={canonicalUrl} />
-        {totalCount === 0 && <meta name="robots" content="noindex,follow" />}
+        {(totalCount === 0 || listingArchiveRobots(page)) && (
+          <meta
+            name="robots"
+            key="robots"
+            content={listingArchiveRobots(page) || "noindex, follow"}
+          />
+        )}
         {page > 1 && (
           <link
             rel="prev"

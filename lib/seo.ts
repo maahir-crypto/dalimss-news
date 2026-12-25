@@ -223,6 +223,8 @@ export function stripForMeta(content: string, maxLength = 160): string {
  */
 const DANGLING_TITLE_WORDS = [
   "from", "to", "and", "or", "of", "for", "vs", "with", "in", "at", "the", "a",
+  "on", "by", "as", "after", "near", "amid", "into", "over", "under",
+  "who", "whose", "its", "his", "her", "their",
 ];
 
 export function trimTitleAtWordBoundary(value: string, maxLength = 60): string {
@@ -237,13 +239,22 @@ export function trimTitleAtWordBoundary(value: string, maxLength = 60): string {
   const result = withoutMark || cut;
   // Never end a trimmed title on a dangling word such as "from" or "to".
   const words = result.split(" ");
-  while (
-    words.length > 1 &&
-    DANGLING_TITLE_WORDS.indexOf(
-      words[words.length - 1].toLowerCase().replace(/[,:;]+$/, "")
-    ) !== -1
-  ) {
-    words.pop();
+  while (words.length > 1) {
+    const last = words[words.length - 1];
+    const bare = last.toLowerCase().replace(/[,:;]+$/, "");
+    if (DANGLING_TITLE_WORDS.indexOf(bare) !== -1) {
+      words.pop();
+      continue;
+    }
+    // Drop a possessive left hanging at the cut, e.g. "Varanasi's".
+    if (/['\u2019]s$/i.test(bare)) {
+      const withoutPossessive = last.replace(/['\u2019]s([,:;]*)$/i, "$1");
+      if (withoutPossessive && withoutPossessive !== last) {
+        words[words.length - 1] = withoutPossessive;
+        continue;
+      }
+    }
+    break;
   }
   return words.join(" ").replace(/[,:;]+$/, "").trim() || result;
 }
@@ -507,6 +518,23 @@ export const OFFICE_PHONE_TEL = "+919519451993";
 
 export const ORGANIZATION_LANGUAGES = ["English", "Hindi"];
 
+/** Public profiles for NewsMediaOrganization sameAs. Deduped, stable order. */
+export const ORGANIZATION_SAME_AS = Array.from(
+  new Set([
+    "https://www.instagram.com/dalimss.news.banaras/",
+    "https://www.youtube.com/@dalimss_news",
+    "https://x.com/Dalimss_News",
+    "https://www.linkedin.com/company/dalimss-news",
+    "https://flipboard.com/@dalimssnews",
+    "https://apps.apple.com/in/app/dalimss-news/id6846127204",
+    "https://olo.news/source/1262-dalimss-news",
+    "https://www.kaggle.com/dalimssnews",
+  ])
+);
+
+export const ORGANIZATION_DESCRIPTION =
+  "Dalimss News publishes national India news, Indian education coverage, Varanasi and Gurugram reporting, and Purvanchal Hindi news.";
+
 export const ORGANIZATION_LOGO = {
   "@type": "ImageObject",
   url: `${SITE_URL}/logo-square.png`,
@@ -541,11 +569,8 @@ export function newsMediaOrganizationSchema() {
       { "@type": "AdministrativeArea", name: "Delhi-NCR" },
       { "@type": "Country", name: "India" },
     ],
-    sameAs: [
-      "https://www.instagram.com/dalimss.news.banaras/",
-      "https://www.youtube.com/@dalimss_news",
-      "https://x.com/Dalimss_News",
-    ],
+    description: ORGANIZATION_DESCRIPTION,
+    sameAs: ORGANIZATION_SAME_AS,
     founder: {
       "@type": "Person",
       name: "Maahir Madhok",

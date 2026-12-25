@@ -326,23 +326,29 @@ export function getTopicHubBySlug(slug: string) {
 }
 
 /**
- * Hub paths whose keywords appear in the article. Hindi stories are excluded
- * because the hub query itself skips `language: "hi"`.
- * Matching is the same case-insensitive contains check the page uses, done
- * in memory so publish does not run another database scan.
+ * Lightweight hub match fields. `content` is excluded so hub SSR does not
+ * run unindexed full-table scans. `excerpt` maps to stored metaDescription;
+ * `metaKeywords` maps to tags and focusKeyword.
  */
-export function topicHubPathsForArticle(article: {
+export type TopicHubMatchArticle = {
   language?: string | null;
   title?: string | null;
-  content?: string | null;
+  slug?: string | null;
+  excerpt?: string | null;
+  metaDescription?: string | null;
+  metaKeywords?: string | null;
   category?: string | null;
   tags?: string | null;
   focusKeyword?: string | null;
-}): string[] {
-  if (article.language === "hi") return [];
-  const haystack = [
+};
+
+function topicHubHaystack(article: TopicHubMatchArticle): string {
+  return [
     article.title,
-    article.content,
+    article.slug,
+    article.excerpt,
+    article.metaDescription,
+    article.metaKeywords,
     article.category,
     article.tags,
     article.focusKeyword,
@@ -350,12 +356,75 @@ export function topicHubPathsForArticle(article: {
     .filter((part): part is string => Boolean(part && part.trim()))
     .join("\n")
     .toLowerCase();
-  if (!haystack) return [];
+}
+
+/** True when a lightweight field contains one of the hub keywords. */
+export function articleMatchesTopicHub(
+  hub: TopicHubConfig,
+  article: TopicHubMatchArticle
+): boolean {
+  if (article.language === "hi") return false;
+  const haystack = topicHubHaystack(article);
+  if (!haystack) return false;
+  return hub.keywords.some((keyword) =>
+    haystack.includes(keyword.toLowerCase())
+  );
+}
+
+/**
+ * Prisma OR clauses for one hub keyword. Title, slug, excerpt
+ * (metaDescription), tags, focusKeyword, and category only.
+ */
+export function topicHubKeywordWhere(keyword: string) {
+  const slugKeyword = keyword.replace(/\s+/g, "-");
+  return [
+    { title: { contains: keyword, mode: "insensitive" as const } },
+    { slug: { contains: slugKeyword, mode: "insensitive" as const } },
+    { metaDescription: { contains: keyword, mode: "insensitive" as const } },
+    { tags: { contains: keyword, mode: "insensitive" as const } },
+    { focusKeyword: { contains: keyword, mode: "insensitive" as const } },
+    { category: { contains: keyword, mode: "insensitive" as const } },
+  ];
+}
+
+export function topicHubArticleWhere(hub: TopicHubConfig) {
+  return {
+    AND: [
+      { NOT: { language: "hi" } },
+      { slug: listingSlugNotIn() },
+      {
+        OR: hub.keywords.flatMap((keyword) => topicHubKeywordWhere(keyword)),
+      },
+    ],
+  };
+}
+
+/**
+ * Hub paths whose keywords appear in the article. Hindi stories are excluded
+ * because the hub query itself skips `language: "hi"`.
+ * Matching is the same case-insensitive contains check the page uses, done
+ * in memory so publish does not run another database scan.
+ */
+export function topicHubPathsForArticle(article: TopicHubMatchArticle): string[] {
   return Object.values(TOPIC_HUBS)
-    .filter((hub) =>
-      hub.keywords.some((keyword) => haystack.includes(keyword.toLowerCase()))
-    )
+    .filter((hub) => articleMatchesTopicHub(hub, article))
     .map((hub) => hub.canonicalPath);
+}
+
+/** Latest lastmod among articles that belong on this hub, else `fallback`. */
+export function latestTopicHubLastMod(
+  hub: TopicHubConfig,
+  articles: Array<TopicHubMatchArticle & { lastmod?: Date | null }>,
+  fallback: Date | null = null
+): Date | null {
+  let latest: Date | null = null;
+  for (const article of articles) {
+    if (!articleMatchesTopicHub(hub, article) || !article.lastmod) continue;
+    if (!latest || article.lastmod.getTime() > latest.getTime()) {
+      latest = article.lastmod;
+    }
+  }
+  return latest || fallback;
 }
 
 export function makeTopicHubServerSideProps(
@@ -372,21 +441,7 @@ export function makeTopicHubServerSideProps(
       return { redirect: { destination: hub.canonicalPath, permanent: true } };
     }
 
-    const articleWhere = {
-      AND: [
-        { NOT: { language: "hi" } },
-        { slug: listingSlugNotIn() },
-        {
-          OR: hub.keywords.flatMap((keyword) => [
-            { title: { contains: keyword, mode: "insensitive" as const } },
-            { content: { contains: keyword, mode: "insensitive" as const } },
-            { category: { contains: keyword, mode: "insensitive" as const } },
-            { focusKeyword: { contains: keyword, mode: "insensitive" as const } },
-            { tags: { contains: keyword, mode: "insensitive" as const } },
-          ]),
-        },
-      ],
-    };
+    const articleWhere = topicHubArticleWhere(hub);
 
     try {
       const totalCount = await prisma.article.count({ where: articleWhere });

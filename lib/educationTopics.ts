@@ -150,6 +150,64 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     tokens: ["gurugram university", "gurugram-university", "gurgaon university"],
     pattern: /gurugram[ -]university|gurgaon[ -]university/,
   },
+  {
+    slug: "results",
+    name: "Results",
+    h1: "Exam Result News: Board, Entrance and University Results",
+    seoTitle: "Exam Results 2027: Board, NEET, JEE and University Results | Dalimss News Education",
+    description:
+      "Exam result news for 2027 from Dalimss News Education: CBSE, UP Board, NEET, JEE, CUET, university and recruitment results, each linked to the official result notice.",
+    intro:
+      "Exam result news, newest first: board, entrance, university and recruitment results, scorecards and counselling cut-offs, written from the official result notice with the link to check.",
+    tokens: ["result", "results", "scorecard", "score card"],
+    pattern: /\bresults?\b|score[ -]?card/,
+  },
+  {
+    slug: "admissions",
+    name: "Admissions",
+    h1: "Admission News: School, College and University Admissions",
+    seoTitle: "Admission News 2027: School, College and University Admissions | Dalimss News Education",
+    description:
+      "Admission news for 2027 from Dalimss News Education: school, college, university and entrance admissions, eligibility, last dates and counselling from official notices.",
+    intro:
+      "Admission news, newest first: school, college, university and entrance admissions, eligibility, last dates and counselling rounds, written from official admission notices.",
+    tokens: ["admission", "admissions"],
+    pattern: /\badmissions?\b/,
+  },
+  {
+    slug: "haryana-board",
+    name: "Haryana Board",
+    h1: "Haryana Board News: BSEH Exams, Admit Card and Results",
+    seoTitle: "Haryana Board News 2027: BSEH Exams, Admit Card, Result | Dalimss News Education",
+    description:
+      "Haryana Board (BSEH) news from Dalimss News Education: Class 10 and 12 exam dates, practicals, admit cards, registration and results from official BSEH notices.",
+    intro:
+      "Haryana Board news, newest first: Board of School Education Haryana (BSEH) Class 10 and Class 12 exam dates, practicals, admit cards, registration and results, written from official board notices.",
+    tokens: ["haryana board", "haryana-board", "bseh", "hbse", "board of school education haryana"],
+    pattern: /haryana[ -]board|\bbseh\b|\bhbse\b|board of school education haryana/,
+  },
+  {
+    slug: "school-holidays",
+    name: "School Holidays",
+    h1: "School Holiday News: Closures, Vacation and Timing Orders",
+    seoTitle: "School Holiday News: Closures, Vacation and Timing Orders | Dalimss News Education",
+    description:
+      "School holiday news from Dalimss News Education: district closure orders, winter and summer vacation dates, and revised school timings from official notices.",
+    intro:
+      "School holiday news, newest first: district closure orders, winter and summer vacation dates, and revised school timings, written from the official order with the date it applies.",
+    tokens: [
+      "school holiday",
+      "school-holiday",
+      "school holidays",
+      "schools closed",
+      "school closed",
+      "winter vacation",
+      "summer vacation",
+      "school timing",
+    ],
+    pattern:
+      /school[s]?[ -]holidays?|schools? closed|winter vacation|summer vacation|school timings?/,
+  },
 ];
 
 export function getEducationTopic(slug: string | undefined): EducationTopic | undefined {

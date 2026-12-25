@@ -39,6 +39,7 @@ import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { articlePath, sectionPath } from "@/lib/publicPaths";
 import {
   CATEGORY_ARCHIVE_PAGE_SIZE,
+  listingArchiveRobots,
   listingPath,
   listingRelHrefs,
   parsePageParam,
@@ -185,6 +186,9 @@ export default function CategoryPage({
         <title>{pageTitle}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
+        {listingArchiveRobots(page) && (
+          <meta name="robots" key="robots" content={listingArchiveRobots(page)!} />
+        )}
         {rel.prev && <link rel="prev" href={rel.prev} />}
         {rel.next && <link rel="next" href={rel.next} />}
 

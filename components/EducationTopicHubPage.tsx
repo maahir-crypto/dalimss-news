@@ -20,6 +20,7 @@ import {
   educationTopicIsIndexable,
   getEducationTopic,
 } from "@/lib/educationTopics";
+import { listingArchiveRobots } from "@/lib/pagination";
 import type { EducationTopicHubProps } from "@/lib/educationTopicHub";
 
 export default function EducationTopicHubPage({
@@ -27,7 +28,8 @@ export default function EducationTopicHubPage({
   articles,
   totalCount,
   siblingCounts,
-}: EducationTopicHubProps) {
+  page = 1,
+}: EducationTopicHubProps & { page?: number }) {
   const topic = getEducationTopic(topicSlug);
   if (!topic) return null;
   const path = `/education/${topic.slug}`;
@@ -62,7 +64,13 @@ export default function EducationTopicHubPage({
     <>
       <Head>
         <title>{topic.seoTitle}</title>
-        {!indexable && <meta name="robots" content="noindex,follow" />}
+        {(!indexable || listingArchiveRobots(page)) && (
+          <meta
+            name="robots"
+            key="robots"
+            content={listingArchiveRobots(page) || "noindex, follow"}
+          />
+        )}
         <meta name="description" content={topic.description} />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:type" content="website" />
