@@ -1,23 +1,48 @@
 import Head from "next/head";
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 import {
+  APP_GAMES_URL,
+  APP_HOME_DEEP_LINK,
   APP_JOBS_URL,
   APP_PLAY_LISTING_URL,
+  APP_QR_GET_URL,
   APP_STORE_LISTING_URL,
   APP_WEB_URL,
+  appGetUrl,
   appPlayUrl,
   appStoreUrl,
 } from "@/lib/appCta";
+import { APP_QR_PATH, APP_QR_SIZE } from "@/lib/appQrSvg";
 
-const pageTitle = `Dalimss News app for Android and iPhone | ${SITE_NAME}`;
+const pageTitle = `Dalimss News app: Varanasi and Gurugram news | ${SITE_NAME}`;
 const pageDescription =
-  "The Dalimss News app brings news in 60 words, with sources, plus Local Jobs. Free on Android and iPhone, and also on the web.";
+  "Dalimss News app, a Varanasi news app, Gurugram news app and local news app India. Local jobs app, Banaras Bhaukal Run and Gurgaon HR 26 Run.";
+
+const APP_PAGE_FAQS = [
+  {
+    question: "Is the Dalimss News app a Varanasi news app and Gurugram news app?",
+    answer:
+      "Yes. The Dalimss News app is a local news app India readers can use for Varanasi and Gurugram updates in 60 words, with sources.",
+  },
+  {
+    question: "Does the Dalimss News app include a local jobs app?",
+    answer:
+      "Yes. Local Jobs is the local jobs app inside Dalimss News, with a bilingual board of 150+ live listings across Varanasi and Gurugram.",
+  },
+  {
+    question: "Can I play Banaras Bhaukal Run and Gurgaon HR 26 Run in the app?",
+    answer:
+      "Yes. Banaras Bhaukal Run and Gurgaon HR 26 Run are original 3D city games that play inside the Dalimss News app with zero extra download.",
+  },
+];
 
 const APP_PAGE_LINK = {
   medium: "footer",
   campaign: "india",
   content: "app_page",
+  placement: "app_page",
 } as const;
 
 const APP_PAGE_PLAY_URL = appPlayUrl(APP_PAGE_LINK);
@@ -55,6 +80,15 @@ export default function AppPage() {
         offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
         publisher: { "@id": ORGANIZATION_ID },
       },
+      {
+        "@type": "FAQPage",
+        "@id": `${canonicalUrl}#faq`,
+        mainEntity: APP_PAGE_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
     ],
   };
 
@@ -82,19 +116,37 @@ export default function AppPage() {
 
       <main className="bg-white">
         <div className="container mx-auto px-4 max-w-3xl pt-10 pb-14">
-          <Breadcrumbs items={[{ name: "Get the app", href: "/app" }]} />
+          <Breadcrumbs items={[{ name: "App", href: "/app" }]} />
           <h1 className="mt-6 text-3xl md:text-4xl font-bold leading-tight text-gray-900">
-            The Dalimss News app
+            Dalimss News app
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-gray-800">
-            News in 60 words, with sources. Free app for Android and iPhone.
+            The Dalimss News app is a Varanasi news app, a Gurugram news app and a
+            local news app India readers can use for 60-word updates, with sources.
+            Free for Android and iPhone.
           </p>
           <p className="mt-3 text-base leading-relaxed text-gray-700">
             The app is free to install from Google Play on Android and from the App Store on iPhone.
             It peaked at No. 55 in India&apos;s App Store News top free chart.
           </p>
+
+          <h2 className="mt-8 text-xl font-bold text-gray-900">
+            Varanasi news app and Gurugram news app
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-gray-700">
+            Follow Varanasi, Gurugram and India news in 60-word updates, with the source named on
+            each story. City traffic, weather and civic alerts sit next to the day&apos;s reporting.
+          </p>
+
+          <h2 className="mt-8 text-xl font-bold text-gray-900">Local jobs app</h2>
+          <p className="mt-2 text-base leading-relaxed text-gray-700">
+            Local Jobs is a bilingual English and Hindi hyperlocal jobs board inside the app, with
+            150+ live listings across Varanasi and Gurugram. Categories include Healthcare,
+            Schools and Teaching, IT and Corporate, Hospitality, Real Estate, and Government or PSU
+            openings, plus admit card and result updates. Vetted employers carry a Verified by
+            Dalimss News badge. Applying uses free Google or Apple sign-in.
+          </p>
           <p className="mt-3 text-base leading-relaxed text-gray-700">
-            Local Jobs is a new section in the app for Varanasi, Gurugram and Purvanchal vacancies.{" "}
             <a
               href={APP_JOBS_URL}
               rel="noopener"
@@ -102,9 +154,39 @@ export default function AppPage() {
             >
               Open Local Jobs
             </a>
-            .
+            {" · "}
+            <Link href="/jobs" className="font-semibold text-red-700 underline underline-offset-2">
+              Read local job stories
+            </Link>
           </p>
+
+          <h2 className="mt-8 text-xl font-bold text-gray-900">
+            Banaras Bhaukal Run and Gurgaon HR 26 Run
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-gray-700">
+            Two original, lightweight 3D city arcade drives play inside the app with zero extra
+            download: Banaras Bhaukal Run, with 11 Varanasi mohallas, UP 65 Auto and Scooty, and
+            on-foot mode; and Gurgaon HR 26 Run, with Golf Course Road, Rapid Metro, HR 26 SUV and
+            Sedan, and on-foot mode.
+          </p>
+          <p className="mt-3 text-base leading-relaxed text-gray-700">
+            <a
+              href={APP_GAMES_URL}
+              rel="noopener"
+              className="font-semibold text-red-700 underline underline-offset-2"
+            >
+              Open Games Hub
+            </a>
+          </p>
+
           <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+            <a
+              href={appGetUrl("site_app")}
+              rel="noopener"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
+            >
+              Open in App
+            </a>
             <a
               href={APP_PAGE_PLAY_URL}
               rel="noopener"
@@ -131,10 +213,42 @@ export default function AppPage() {
               <span>Download on the App Store</span>
             </a>
           </div>
+
+          {APP_QR_PATH && APP_QR_SIZE > 0 ? (
+            <a
+              href={APP_QR_GET_URL}
+              rel="noopener"
+              className="mt-6 hidden w-fit flex-col items-center gap-1 md:flex"
+              data-app-qr="site_qr"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox={`0 0 ${APP_QR_SIZE} ${APP_QR_SIZE}`}
+                className="h-[104px] w-[104px] bg-white"
+                shapeRendering="crispEdges"
+              >
+                <path d={APP_QR_PATH} fill="#111827" />
+              </svg>
+              <span className="text-xs text-gray-600">Scan to get the app</span>
+            </a>
+          ) : null}
+
+          <section className="mt-10 border-t border-gray-200 pt-6">
+            <h2 className="text-xl font-bold text-gray-900">Dalimss News app questions</h2>
+            <dl className="mt-4 space-y-4">
+              {APP_PAGE_FAQS.map((faq) => (
+                <div key={faq.question}>
+                  <dt className="font-semibold text-gray-900">{faq.question}</dt>
+                  <dd className="mt-1 text-gray-700">{faq.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
           <p className="mt-5 text-base text-gray-700">
             Prefer a browser?{" "}
             <a
-              href={APP_WEB_URL}
+              href={APP_HOME_DEEP_LINK}
               rel="noopener"
               className="font-semibold text-red-700 underline underline-offset-2"
             >

@@ -64,6 +64,7 @@ assert.ok(end.href.includes("utm_medium%3Dinline"));
 assert.ok(end.href.includes("utm_campaign%3Dvaranasi_launch"));
 assert.ok(end.href.includes("utm_content%3Darticle"));
 assert.ok(mid.href.includes("utm_content%3Darticle_mid"));
+assert.equal(end.iosHref.includes("utm_"), false);
 assert.ok(mid.href.includes("utm_medium%3Dinline"));
 
 // Accident stories get the mid box; suicide stories do not

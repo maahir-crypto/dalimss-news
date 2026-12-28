@@ -12,6 +12,7 @@ import {
 } from "@/lib/civicUpdates";
 import { isPurvanchalArticle, purvanchalDistrictsForArticle, type PurvanchalArticle } from "@/lib/purvanchal";
 import { topicHubPathsForArticle } from "@/lib/topicHubs";
+import { jobsPathsForArticle } from "@/lib/jobsHub";
 
 /**
  * Article fields used to choose which pages to refresh.
@@ -102,12 +103,19 @@ export function listingHtmlCacheTags(article: ArticleRevalidateInput): string[] 
     ...purvanchalListingPaths(article),
     ...paginatedListingPaths(article),
     ...civicListingPaths(article),
+    ...jobsPathsForArticle(article),
   ];
   if (article.previous) {
     paths.push(...purvanchalListingPaths({ ...article.previous, slug: article.previousSlug || article.slug }));
     paths.push(...paginatedListingPaths(article.previous));
     paths.push(
       ...civicListingPaths({
+        ...article.previous,
+        slug: article.previousSlug || article.slug,
+      })
+    );
+    paths.push(
+      ...jobsPathsForArticle({
         ...article.previous,
         slug: article.previousSlug || article.slug,
       })

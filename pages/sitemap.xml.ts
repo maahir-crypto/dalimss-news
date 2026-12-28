@@ -37,6 +37,13 @@ import {
   CIVIC_UPDATES_PATH,
   GURUGRAM_CIVIC_UPDATES_PATH,
 } from "@/lib/civicUpdatesCopy";
+import {
+  JOBS_GURUGRAM_PATH,
+  JOBS_PATH,
+  JOBS_VARANASI_PATH,
+  matchesJobsCity,
+  matchesJobsStory,
+} from "@/lib/jobsHub";
 
 const BASE_URL = "https://dalimss.news";
 
@@ -246,6 +253,18 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   }
 
   const newestArticle = maxDate(englishArticles.map((article) => article.lastmod));
+  const jobsArticles = preparedArticles.filter((article) => matchesJobsStory(article));
+  const jobsLastMod = maxDate(jobsArticles.map((article) => article.lastmod));
+  const jobsVaranasiLastMod = maxDate(
+    jobsArticles
+      .filter((article) => matchesJobsCity(article, "varanasi"))
+      .map((article) => article.lastmod)
+  );
+  const jobsGurugramLastMod = maxDate(
+    jobsArticles
+      .filter((article) => matchesJobsCity(article, "gurugram"))
+      .map((article) => article.lastmod)
+  );
   const episodeBulkUpdatedAt = bulkUpdatedAtMillis(
     podcastEpisodes.map((episode) => episode.updatedAt)
   );
@@ -264,6 +283,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     { path: "/ownership", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/contact", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/app", priority: "0.5", freq: "monthly", lastmod: null },
+    { path: JOBS_PATH, priority: "0.8", freq: "hourly", lastmod: jobsLastMod },
+    { path: JOBS_VARANASI_PATH, priority: "0.8", freq: "hourly", lastmod: jobsVaranasiLastMod },
+    { path: JOBS_GURUGRAM_PATH, priority: "0.8", freq: "hourly", lastmod: jobsGurugramLastMod },
     { path: "/privacy-policy", priority: "0.3", freq: "monthly", lastmod: null },
     { path: "/editorial-policy", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/corrections-policy", priority: "0.5", freq: "monthly", lastmod: null },

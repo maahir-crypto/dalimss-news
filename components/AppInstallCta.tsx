@@ -1,5 +1,6 @@
 import React from "react";
 import type { AppCta } from "@/lib/appCta";
+import { APP_QR_PATH, APP_QR_SIZE } from "@/lib/appQrSvg";
 
 /**
  * Dalimss News house box for the app. Plain text plus a Google Play and an
@@ -31,6 +32,30 @@ function AppleIcon() {
   );
 }
 
+function AppQrCode({ href, caption }: { href: string; caption: string }) {
+  if (!APP_QR_PATH || APP_QR_SIZE <= 0) return null;
+  return (
+    <a
+      href={href}
+      rel="noopener"
+      className="hidden shrink-0 flex-col items-center gap-1 md:flex"
+      data-app-qr="site_qr"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox={`0 0 ${APP_QR_SIZE} ${APP_QR_SIZE}`}
+        className="h-[88px] w-[88px] bg-white"
+        shapeRendering="crispEdges"
+      >
+        <path d={APP_QR_PATH} fill="#111827" />
+      </svg>
+      <span className="max-w-[88px] text-center text-[11px] leading-tight text-gray-600">
+        {caption}
+      </span>
+    </a>
+  );
+}
+
 export default function AppInstallCta({
   cta,
   placement = "end",
@@ -45,29 +70,43 @@ export default function AppInstallCta({
       lang={cta.lang === "hi" ? "hi" : undefined}
       className="not-prose my-8 clear-both box-border min-h-[140px] rounded-lg border border-gray-200 bg-gray-50 px-4 py-4 sm:px-5"
     >
-      <p className="m-0 !text-xs !leading-normal font-semibold uppercase tracking-wide text-gray-500">
-        {cta.label}
-      </p>
-      <p className="m-0 mt-1 !text-base !leading-snug text-gray-900">{cta.text}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
-        {cta.jobsHref && cta.jobsLabel ? (
-          <a
-            href={cta.jobsHref}
-            rel="noopener"
-            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
-            data-app-jobs="local-jobs"
-          >
-            {cta.jobsLabel}
-          </a>
-        ) : null}
-        <a href={cta.href} rel="noopener" className={STORE_BUTTON} data-app-store="google-play">
-          <PlayIcon />
-          <span>{cta.button}</span>
-        </a>
-        <a href={cta.iosHref} rel="noopener" className={STORE_BUTTON} data-app-store="app-store">
-          <AppleIcon />
-          <span>{cta.iosButton}</span>
-        </a>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 !text-xs !leading-normal font-semibold uppercase tracking-wide text-gray-500">
+            {cta.label}
+          </p>
+          <p className="m-0 mt-1 !text-base !leading-snug text-gray-900">{cta.text}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
+            {cta.jobsHref && cta.jobsLabel ? (
+              <a
+                href={cta.jobsHref}
+                rel="noopener"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
+                data-app-jobs="local-jobs"
+              >
+                {cta.jobsLabel}
+              </a>
+            ) : (
+              <a
+                href={cta.openHref}
+                rel="noopener"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
+                data-app-open="get"
+              >
+                {cta.openLabel}
+              </a>
+            )}
+            <a href={cta.href} rel="noopener" className={STORE_BUTTON} data-app-store="google-play">
+              <PlayIcon />
+              <span>{cta.button}</span>
+            </a>
+            <a href={cta.iosHref} rel="noopener" className={STORE_BUTTON} data-app-store="app-store">
+              <AppleIcon />
+              <span>{cta.iosButton}</span>
+            </a>
+          </div>
+        </div>
+        <AppQrCode href={cta.qrHref} caption={cta.qrCaption} />
       </div>
     </aside>
   );
