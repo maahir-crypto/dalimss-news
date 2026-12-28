@@ -51,7 +51,10 @@ const HOME_APP_LINK = {
   content: "homepage_strip",
 } as const;
 const HOME_APP_PLAY_URL = appPlayUrl(HOME_APP_LINK);
-const HOME_APP_STORE_URL = appStoreUrl(HOME_APP_LINK);
+const HOME_APP_STORE_URL = appStoreUrl({
+  ...HOME_APP_LINK,
+  placement: "home_strip",
+});
 const HOME_APP_STORE_BUTTON =
   "inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold leading-tight text-white !no-underline hover:bg-gray-800";
 

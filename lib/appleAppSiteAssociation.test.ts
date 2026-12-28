@@ -25,13 +25,19 @@ assert.ok(data.applinks.details[0].paths?.includes("/articles/*"));
 assert.ok(data.applinks.details[0].paths?.includes("/varanasi-news"));
 assert.ok(data.applinks.details[0].paths?.includes("/gurugram-news"));
 assert.ok(data.applinks.details[0].paths?.includes("/app"));
+assert.ok(data.applinks.details[0].paths?.includes("/jobs"));
+assert.ok(data.applinks.details[0].paths?.includes("/jobs/*"));
 
 const nextConfig = readFileSync(new URL("../next.config.mjs", import.meta.url), "utf8");
 assert.ok(nextConfig.includes("/.well-known/apple-app-site-association"));
 assert.ok(nextConfig.includes("application/json"));
 
 const documentSrc = readFileSync(new URL("../pages/_document.tsx", import.meta.url), "utf8");
-assert.ok(documentSrc.includes('apple-itunes-app'));
-assert.ok(documentSrc.includes("app-id=6846127204"));
+assert.ok(documentSrc.includes("apple-itunes-app"));
+assert.ok(documentSrc.includes("appleItunesAppContent"));
+const argumentSrc = readFileSync(new URL("./appleAppArgument.ts", import.meta.url), "utf8");
+assert.ok(argumentSrc.includes("app-id="));
+assert.ok(argumentSrc.includes("APP_STORE_ID"));
+assert.ok(argumentSrc.includes("app-argument="));
 
 console.log("appleAppSiteAssociation.test.ts ok");

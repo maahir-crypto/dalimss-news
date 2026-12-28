@@ -43,6 +43,8 @@ ${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - World: https://dalimss.news/category/world
 - OTT: https://dalimss.news/ott
 - Hindi News: https://dalimss.news/hindi
+- Local jobs: https://dalimss.news/jobs, https://dalimss.news/jobs/varanasi and https://dalimss.news/jobs/gurugram. Vacancy, recruitment and Rojgar Mela stories.
+- Dalimss News app: https://dalimss.news/app. Varanasi news app, Gurugram news app and short news app for India, with Local Jobs and in-app games.
 
 ## Editorial Information
 

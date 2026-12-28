@@ -55,6 +55,8 @@ ${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - World: ${SITE_URL}/category/world
 - OTT: ${SITE_URL}/ott
 - Hindi News: ${SITE_URL}/hindi
+- Local jobs: ${SITE_URL}/jobs, ${SITE_URL}/jobs/varanasi and ${SITE_URL}/jobs/gurugram
+- Dalimss News app: ${SITE_URL}/app
 - Articles: ${SITE_URL}/articles`;
 
 interface ArticleLineSource {

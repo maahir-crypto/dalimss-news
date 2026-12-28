@@ -78,13 +78,38 @@ assert.equal(purvanchal?.lang, "hi");
 assert.ok(purvanchal?.text.includes("फ्री ऐप, Android और iPhone पर"));
 
 const generic = appCtaForStory({
+  title: "Voltas appliance delivery: report missing accessories in 48 hours",
+  slug: "voltas-appliance-delivery-missing-accessories-48-hours",
+  category: "Technology",
+  language: "en",
+});
+assert.equal(generic?.city, "generic");
+assert.equal(generic?.vertical, "technology");
+assert.equal(
+  generic?.text,
+  "Track India tech & auto launches, price alerts, and EV updates on the Dalimss News app."
+);
+assert.equal(generic?.openHref, "https://app.dalimss.news/get?c=site_tech");
+assert.equal(generic?.deepHref, "https://app.dalimss.news/app?section=technology");
+
+const plain = appCtaForStory({
+  title: "Cargo booking rules for sellers",
+  slug: "cargo-booking-rules-for-sellers",
+  category: "Business",
+  tags: "cargo, transport, logistics",
+  language: "en",
+});
+assert.equal(plain?.vertical, "default");
+assert.equal(plain?.text, "News in 60 words, with sources. Free app for Android and iPhone.");
+
+const ignou = appCtaForStory({
   title: "IGNOU re-registration date extended",
   slug: "ignou-re-registration-extended",
   category: "Education",
   language: "en",
 });
-assert.equal(generic?.city, "generic");
-assert.equal(generic?.text, "News in 60 words, with sources. Free app for Android and iPhone.");
+assert.equal(ignou?.vertical, "education");
+assert.ok(ignou?.text.includes("school holiday, exam and result alerts"));
 
 // Crime and accident stories get the box, including theft, arrest, police
 // cases, road crashes, injuries and deaths reported as news.
@@ -370,7 +395,7 @@ assert.equal(
   assert.ok(src.indexOf('appCtaSlot === "after-related"') > related);
 }
 
-// App Store link carries the same UTM values as the Play link
+// App Store link falls back to the bare listing until the provider token is set
 assert.equal(
   appStoreUrl({
     medium: "inline",
@@ -378,11 +403,28 @@ assert.equal(
     content: "article_mid",
     source: "dalimss_news",
   }),
-  "https://apps.apple.com/in/app/dalimss-news/id6846127204?utm_source=dalimss_news&utm_medium=inline&utm_campaign=varanasi_launch&utm_content=article_mid"
+  "https://apps.apple.com/in/app/dalimss-news/id6846127204"
 );
-assert.ok(varanasi.iosHref.includes("utm_content=article"));
+assert.equal(varanasi.iosHref, "https://apps.apple.com/in/app/dalimss-news/id6846127204");
 assert.ok(varanasi.iosHref.startsWith("https://apps.apple.com/"));
+assert.equal(varanasi.iosHref.includes("utm_"), false);
 assert.equal(purvanchal?.iosButton, "App Store से डाउनलोड करें");
+
+{
+  const previous = process.env.NEXT_PUBLIC_APPLE_PROVIDER_TOKEN;
+  process.env.NEXT_PUBLIC_APPLE_PROVIDER_TOKEN = "123456";
+  assert.equal(
+    appStoreUrl({
+      medium: "inline",
+      campaign: "varanasi",
+      content: "article_jobs",
+      placement: "article_jobs",
+    }),
+    "https://apps.apple.com/in/app/dalimss-news/id6846127204?pt=123456&ct=article_jobs&mt=8"
+  );
+  if (previous === undefined) delete process.env.NEXT_PUBLIC_APPLE_PROVIDER_TOKEN;
+  else process.env.NEXT_PUBLIC_APPLE_PROVIDER_TOKEN = previous;
+}
 
 const varanasiJob = appCtaForStory({
   title: "BHU teaching posts: walk-in interview on 28 December",
@@ -393,10 +435,89 @@ const varanasiJob = appCtaForStory({
 });
 assert.ok(varanasiJob);
 assert.ok(varanasiJob.jobsHref?.includes("tab=jobs"));
-assert.ok(varanasiJob.jobsHref?.includes("utm_content=local_jobs"));
+assert.ok(varanasiJob.jobsHref?.includes("city=varanasi"));
 assert.equal(varanasiJob.jobsLabel, "Open Local Jobs");
-assert.ok(varanasiJob.text.includes("local jobs"));
+assert.ok(varanasiJob.text.includes("Local Jobs") || varanasiJob.text.includes("vacancies"));
+assert.equal(varanasiJob.vertical, "jobs");
+assert.equal(varanasiJob.openHref, "https://app.dalimss.news/get?c=site_jobs");
+assert.equal(varanasiJob.qrHref, "https://app.dalimss.news/get?c=site_qr");
+assert.ok(varanasiJob.href.includes("utm_content%3Darticle_jobs"));
 assert.equal(varanasi?.jobsHref, undefined);
+
+const taggedJobs = appCtaForStory({
+  title: "Hospital staff notice",
+  slug: "hospital-staff-notice",
+  category: "Health",
+  tags: "sarkari-jobs, recruitment",
+  language: "en",
+});
+assert.equal(taggedJobs?.vertical, "jobs");
+
+const holiday = appCtaForStory({
+  title: "Varanasi schools closed tomorrow",
+  slug: "varanasi-school-holiday-notice",
+  category: "Varanasi",
+  tags: "school-holidays",
+  language: "en",
+});
+assert.equal(holiday?.vertical, "education");
+assert.equal(holiday?.deepHref, "https://app.dalimss.news/app?section=education");
+
+const civic = appCtaForStory({
+  title: "Gurugram traffic diversion on Golf Course Road",
+  slug: "gurugram-traffic-diversion-golf-course",
+  category: "Gurugram",
+  tags: "traffic-diversion",
+  language: "en",
+});
+assert.equal(civic?.vertical, "civic");
+assert.ok(civic?.text.includes("traffic, weather and civic alerts"));
+
+const games = appCtaForStory({
+  title: "India vs Australia cricket preview",
+  slug: "india-australia-cricket-preview",
+  category: "Sports",
+  tags: "cricket, sports",
+  language: "en",
+});
+assert.equal(games?.vertical, "games");
+assert.equal(games?.deepHref, "https://app.dalimss.news/app?tab=games");
+assert.ok(games?.text.includes("Banaras Bhaukal Run"));
+assert.ok(games?.text.includes("Gurgaon HR 26 Run"));
+
+const finance = appCtaForStory({
+  title: "How SIP and EMI calculators work",
+  slug: "sip-emi-calculator-guide",
+  category: "Business",
+  tags: "sip-emi, personal-finance",
+  language: "en",
+});
+assert.equal(finance?.vertical, "finance");
+
+const autoLaunch = appCtaForStory({
+  title: "New SUV price cut in India",
+  slug: "new-suv-price-cut-india",
+  category: "Automotive",
+  tags: "auto-launch, price-cut, ev-updates",
+  language: "en",
+});
+assert.equal(autoLaunch?.vertical, "automotive");
+assert.equal(autoLaunch?.openHref, "https://app.dalimss.news/get?c=site_auto");
+assert.equal(autoLaunch?.deepHref, "https://app.dalimss.news/app?section=automotive");
+assert.equal(
+  autoLaunch?.text,
+  "Track India tech & auto launches, price alerts, and EV updates on the Dalimss News app."
+);
+
+const telecom = appCtaForStory({
+  title: "Prepaid plan revision",
+  slug: "prepaid-plan-revision",
+  category: "Business",
+  tags: "telecom-plans, price-hike",
+  language: "en",
+});
+assert.equal(telecom?.vertical, "technology");
+assert.equal(telecom?.openHref, "https://app.dalimss.news/get?c=site_tech");
 
 // Component: reserved minimum height, never a fixed height or clipped content,
 // plain label, no ad wording, no popup, both store links present
@@ -406,10 +527,16 @@ assert.equal(varanasi?.jobsHref, undefined);
     "utf8"
   );
   assert.ok(/min-h-\[\d+px\]/.test(src));
-  assert.equal(/(^|[\s"'])(md:|sm:)?h-\[\d+px\]/.test(src.replace(/min-h-/g, "minX")), false);
+  const withoutQr = src.replace(/h-\[88px\] w-\[88px\]/g, "qr-box");
+  assert.equal(/(^|[\s"'])(md:|sm:)?h-\[\d+px\]/.test(withoutQr.replace(/min-h-/g, "minX")), false);
   assert.equal(/overflow-hidden|line-clamp|max-h-/.test(src), false);
   assert.ok(src.includes("not-prose"));
   assert.ok(src.includes("cta.iosHref"));
+  assert.ok(src.includes("hidden"));
+  assert.ok(src.includes("md:flex"));
+  assert.ok(src.includes("Scan to get the app") || src.includes("cta.qrCaption"));
+  assert.ok(src.includes("APP_QR_PATH"));
+  assert.equal(src.includes("adsbygoogle"), false);
 }
 
 // assetlinks.json: production package only
@@ -433,5 +560,56 @@ assert.equal(
 );
 assert.equal(appHubLink("gurugram")?.text, "Gurugram news in 60 words, with sources. Free app for Android and iPhone.");
 assert.equal(appHubLink("bhu"), null);
+
+for (const text of [
+  varanasiJob.text,
+  holiday?.text || "",
+  civic?.text || "",
+  games?.text || "",
+  finance?.text || "",
+  autoLaunch?.text || "",
+  generic?.text || "",
+]) {
+  assert.equal(/[\u2013\u2014]/.test(text), false, text);
+  assert.equal(/\b(DLF|GTA|Zuplerno|735 districts)\b/i.test(text), false, text);
+  assert.equal(/verification fee/i.test(text), false, text);
+}
+
+{
+  const manifest = JSON.parse(
+    readFileSync(new URL("../public/site.webmanifest", import.meta.url), "utf8")
+  );
+  assert.equal(manifest.prefer_related_applications, false);
+  assert.equal(manifest.related_applications[0].id, "com.dalimss.dalimss_news");
+  assert.equal(manifest.related_applications[1].platform, "itunes");
+}
+
+{
+  const nav = readFileSync(new URL("../components/Nav.tsx", import.meta.url), "utf8");
+  assert.ok(nav.includes('href="/app"'));
+  assert.ok(/>\s*App\s*</.test(nav));
+}
+
+{
+  const appPage = readFileSync(new URL("../pages/app.tsx", import.meta.url), "utf8");
+  assert.ok(appPage.includes("MobileApplication"));
+  assert.ok(appPage.includes("operatingSystem"));
+  assert.ok(appPage.includes("Banaras Bhaukal Run"));
+  assert.ok(appPage.includes("Gurgaon HR 26 Run"));
+  assert.ok(appPage.includes("150+ live listings"));
+  for (const keyword of [
+    "Dalimss News app",
+    "Varanasi news app",
+    "Gurugram news app",
+    "local news app India",
+    "local jobs app",
+  ]) {
+    assert.ok(appPage.includes(keyword), keyword);
+  }
+  assert.ok(appPage.includes("FAQPage"));
+  assert.equal(appPage.includes("\u2014"), false);
+  assert.equal(appPage.includes("\u2013"), false);
+  assert.equal(/verification fee/i.test(appPage), false);
+}
 
 console.log("appCta tests passed");
