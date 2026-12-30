@@ -606,6 +606,17 @@ const nextConfig = {
         destination: "/articles/varanasi-national-lok-adalat-december-12-2026",
         permanent: true,
       },
+      // 30 Dec 2026 same-event merges. Keepers kept; retired URLs 308 to the surviving story.
+      {
+        source: "/articles/varanasi-acc-admit-cards-noon-exam-jan4-2027",
+        destination: "/articles/acc-cee-2027-january-4-exam-noon-admit-card",
+        permanent: true,
+      },
+      {
+        source: "/articles/gurugram-water-shutdown-december30-end-times-conflict",
+        destination: "/articles/gurugram-water-shutdown-dec31-10am-update-dec29",
+        permanent: true,
+      },
     ];
   },
 

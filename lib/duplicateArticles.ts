@@ -189,6 +189,11 @@ export const MERGED_ARTICLE_REDIRECTS: Record<string, string> = {
     "varanasi-maldahiya-mgkvp-exam-forms-dec16-2026",
   "varanasi-challan-lok-adalat-help-contacts-nov28-2026":
     "varanasi-national-lok-adalat-december-12-2026",
+  // 30 Dec 2026 same-event merges. Keepers kept; retired URLs 308 to the surviving story.
+  "varanasi-acc-admit-cards-noon-exam-jan4-2027":
+    "acc-cee-2027-january-4-exam-noon-admit-card",
+  "gurugram-water-shutdown-december30-end-times-conflict":
+    "gurugram-water-shutdown-dec31-10am-update-dec29",
 };
 
 /** Slug whose URL should be the canonical for this article. */
