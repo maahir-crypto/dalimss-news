@@ -30,7 +30,7 @@ import { excludedListingSlugs } from "./listingExclusions";
 }
 
 {
-  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 69);
+  assert.equal(Object.keys(MERGED_ARTICLE_REDIRECTS).length, 71);
   for (const [copy, main] of Object.entries(MERGED_ARTICLE_REDIRECTS)) {
     assert.notEqual(copy, main);
     assert.equal(isDuplicateArticleCopy(copy), true);
@@ -624,6 +624,18 @@ loadRedirects()
 for (const [copy, keeper] of [
   ["varanasi-uptet-revised-result-2287-dec14-2026", "uptet-revised-result-qualified-candidates"],
   ["varanasi-circuit-house-road-repairs-dec15-2026", "varanasi-cantt-shelter-road-review-dec15-2026"],
+]) {
+  assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
+  assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
+  assert.equal(isDuplicateArticleCopy(copy), true);
+  assert.equal(isDuplicateArticleCopy(keeper), false);
+  assert.equal(duplicateCanonicalSlug(copy), keeper);
+}
+
+// 30 Dec 2026 same-event merges.
+for (const [copy, keeper] of [
+  ["varanasi-acc-admit-cards-noon-exam-jan4-2027", "acc-cee-2027-january-4-exam-noon-admit-card"],
+  ["gurugram-water-shutdown-december30-end-times-conflict", "gurugram-water-shutdown-dec31-10am-update-dec29"],
 ]) {
   assert.equal(MERGED_ARTICLE_REDIRECTS[copy], keeper);
   assert.equal(MERGED_ARTICLE_REDIRECTS[keeper], undefined);
