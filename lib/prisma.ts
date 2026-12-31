@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaNeonHTTP } from "@prisma/adapter-neon";
 
 declare global {
   // allow global `var` declarations
@@ -17,14 +17,17 @@ function connectionString(): string {
 
 // Static import so the Cloudflare Workers bundle can load the Neon adapter.
 // The old eval("require") form throws "Dynamic require ... is not supported"
-// on workerd. The pg adapter is intentionally not imported here: bundling it
-// pulls in Node's tls module, which the Workers build cannot resolve.
-// PRISMA_DRIVER=pg / hyperdrive is not used by the workers.dev preview.
+// on workerd. PrismaNeon uses a WebSocket pool, and Workers reject I/O created
+// by one request when a later request reuses it ("Cannot perform I/O on behalf
+// of a different request"), which intermittently returned 500 / error 1101.
+// PrismaNeonHTTP sends each query over fetch, which is safe across requests.
+// The pg adapter is intentionally not imported: bundling it pulls in Node's
+// tls module, which the Workers build cannot resolve.
 function createPrismaClient(): PrismaClient {
   const driver = (process.env.PRISMA_DRIVER || "").trim().toLowerCase();
 
   if (driver === "neon") {
-    const adapter = new PrismaNeon({ connectionString: connectionString() });
+    const adapter = new PrismaNeonHTTP(connectionString(), {});
     return new PrismaClient({ adapter });
   }
 
