@@ -57,6 +57,7 @@
     "PRISMA_DRIVER": "neon",
     "SHARP_DISABLED": "1",
     "SKIP_PRISMA_DB_PUSH": "1",
-    "WORKERS_ENV": "preview"
+    "WORKERS_ENV": "production",
+    "INDEXNOW_ENABLED": "true"
   }
 }
