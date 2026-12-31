@@ -3,7 +3,10 @@
 
 import { purvanchalArticleWhere, purvanchalDistrictsForArticle } from "@/lib/purvanchal";
 import { isDuplicateArticleCopy } from "@/lib/duplicateArticles";
-import { isLegacyDailyPriceList } from "@/lib/legacyPriceList";
+import {
+  isLegacyDailyPriceList,
+  LEGACY_PRICE_LIST_CUTOFF_MS,
+} from "@/lib/legacyPriceList";
 import { EDUCATION_TOPICS, educationTopicIsIndexable, matchesEducationTopic } from "@/lib/educationTopics";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
@@ -58,7 +61,7 @@ type ArticleRow = {
   category: string | null;
   customAuthor: string | null;
   language: string;
-  content: string;
+  content: string | null;
   metaDescription: string | null;
   focusKeyword: string | null;
   lastmod: Date | null;
@@ -151,7 +154,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         category: true,
         customAuthor: true,
         language: true,
-        content: true,
+        // content is loaded separately, only for legacy price-list candidates,
+        // so the Worker does not hold every article body in memory.
         metaDescription: true,
         focusKeyword: true,
       },
@@ -194,12 +198,34 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     ? new Date(gurugramCivicUpdates.newestPublishedAt)
     : null;
 
+  // isLegacyDailyPriceList only reads content for pre-cutoff price-list rows,
+  // and treats missing content as "not a thin page". Load bodies only for
+  // those candidates so the URL set stays identical without fetching every body.
+  const legacyCutoff = new Date(LEGACY_PRICE_LIST_CUTOFF_MS);
+  const legacyCandidates = await prisma.article.findMany({
+    where: {
+      createdAt: { lt: legacyCutoff },
+      OR: [
+        { slug: { contains: "price-list", mode: "insensitive" } },
+        { title: { contains: "price list", mode: "insensitive" } },
+        { title: { contains: "rate list", mode: "insensitive" } },
+      ],
+    },
+    select: { id: true, slug: true, content: true },
+  });
+  const legacyContentBySlug = new Map(
+    legacyCandidates.map((row) => [row.slug, row.content])
+  );
+
   const bulkUpdatedAt = bulkUpdatedAtMillis(
     articles.map((article) => article.updatedAt)
   );
 
   const preparedArticles: ArticleRow[] = articles.map((article) => ({
     ...article,
+    content: legacyContentBySlug.has(article.slug)
+      ? legacyContentBySlug.get(article.slug) ?? null
+      : null,
     lastmod: contentLastMod(article, bulkUpdatedAt),
   }));
 

@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
 
 declare global {
   // allow global `var` declarations
@@ -14,26 +15,16 @@ function connectionString(): string {
   );
 }
 
-function nodeRequire(id: string): unknown {
-  // Keep adapter packages out of the Next.js webpack graph. Vercel uses the
-  // default Prisma engine. Workers set PRISMA_DRIVER and load the adapter.
-  // eslint-disable-next-line no-eval
-  const req = eval("require") as NodeRequire;
-  return req(id);
-}
-
+// Static import so the Cloudflare Workers bundle can load the Neon adapter.
+// The old eval("require") form throws "Dynamic require ... is not supported"
+// on workerd. The pg adapter is intentionally not imported here: bundling it
+// pulls in Node's tls module, which the Workers build cannot resolve.
+// PRISMA_DRIVER=pg / hyperdrive is not used by the workers.dev preview.
 function createPrismaClient(): PrismaClient {
   const driver = (process.env.PRISMA_DRIVER || "").trim().toLowerCase();
 
   if (driver === "neon") {
-    const { PrismaNeon } = nodeRequire("@prisma/adapter-neon") as typeof import("@prisma/adapter-neon");
     const adapter = new PrismaNeon({ connectionString: connectionString() });
-    return new PrismaClient({ adapter });
-  }
-
-  if (driver === "pg" || driver === "hyperdrive") {
-    const { PrismaPg } = nodeRequire("@prisma/adapter-pg") as typeof import("@prisma/adapter-pg");
-    const adapter = new PrismaPg({ connectionString: connectionString() });
     return new PrismaClient({ adapter });
   }
 
