@@ -1,4 +1,4 @@
-import { upload } from "@vercel/blob/client";
+import { uploadClientMedia } from "@/lib/clientMediaUpload";
 
 export type ArticleMediaKind = "image" | "video";
 
@@ -32,11 +32,10 @@ export async function uploadArticleMedia(
     };
   }
 
-  const blob = await upload(
+  const blob = await uploadClientMedia(
     `dalimss-news/articles/${kind}/${Date.now()}-${safeFilename(file.name)}`,
     file,
     {
-      access: "public",
       handleUploadUrl: "/api/articles/blob-upload",
       clientPayload: JSON.stringify({ kind }),
       contentType: file.type,

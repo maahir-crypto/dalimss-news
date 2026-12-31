@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
-import { del } from "@vercel/blob";
+import { deleteMedia, isManagedMediaUrl } from "@/lib/mediaStorage";
 import prisma from "@/lib/prisma";
 import { submitIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/seo";
@@ -24,11 +24,7 @@ function isValidPublicUrl(value: unknown) {
 }
 
 function isVercelBlobUrl(value: string) {
-  try {
-    return new URL(value).hostname.endsWith(".blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
+  return isManagedMediaUrl(value);
 }
 
 export default async function handler(
@@ -194,7 +190,7 @@ export default async function handler(
       );
       if (replacedUrls.length > 0) {
         try {
-          await del(replacedUrls);
+          await deleteMedia(replacedUrls);
         } catch (blobError) {
           console.warn("Podcast updated but old Blob cleanup failed:", blobError);
         }
@@ -244,7 +240,7 @@ export default async function handler(
     );
     if (mediaUrls.length > 0) {
       try {
-        await del(mediaUrls);
+        await deleteMedia(mediaUrls);
       } catch (blobError) {
         console.warn("Podcast deleted but Blob cleanup failed:", blobError);
       }

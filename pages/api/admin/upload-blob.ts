@@ -1,9 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { put } from "@vercel/blob";
-import formidable from "formidable";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
-import fs from "fs";
+import { putMedia } from "@/lib/mediaStorage";
+import { formFile, formText, readFormData } from "@/lib/readFormData";
 
 export const config = {
   api: {
@@ -11,6 +10,8 @@ export const config = {
     responseLimit: false,
   },
 };
+
+const MAX_FILE_BYTES = 500 * 1024 * 1024;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -22,10 +23,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  // Only allow admins
   const isAdmin =
-    (session.user as any).role === "admin" ||
-    (session.user as any).role === "editor" ||
+    (session.user as { role?: string }).role === "admin" ||
+    (session.user as { role?: string }).role === "editor" ||
     session.user.email === "admin@dalimss.com" ||
     session.user.email === "sushantgaurav@dalimss.com" ||
     session.user.email === "dalimsssushant@gmail.com";
@@ -34,52 +34,47 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(403).json({ error: "Forbidden" });
   }
 
-  const form = formidable({
-    multiples: false,
-    maxFileSize: 500 * 1024 * 1024, // 500MB for course videos
-  });
-
-  form.parse(req, async (err, fields, files) => {
-    if (err) {
-      console.error("❌ Upload parse error:", err);
-      if (err.code === "LIMIT_FILE_SIZE" || err.message?.includes("maxFileSize")) {
-        return res.status(400).json({ error: "File too large. Maximum size is 500MB." });
-      }
-      return res.status(500).json({ error: "Error parsing file: " + err.message });
+  let form: FormData;
+  try {
+    form = await readFormData(req, MAX_FILE_BYTES);
+  } catch (err: unknown) {
+    const error = err as { code?: string; message?: string };
+    console.error("Upload parse error:", err);
+    if (error.code === "LIMIT_FILE_SIZE" || error.message?.includes("maxFileSize")) {
+      return res.status(400).json({ error: "File too large. Maximum size is 500MB." });
     }
+    return res.status(500).json({ error: "Error parsing file: " + (error.message || "unknown") });
+  }
 
-    const uploaded = files.file;
-    if (!uploaded) {
-      return res.status(400).json({ error: "No file uploaded" });
-    }
+  const file = formFile(form);
+  if (!file) {
+    return res.status(400).json({ error: "No file uploaded" });
+  }
 
-    const file = Array.isArray(uploaded) ? uploaded[0] : uploaded;
-    const folder = Array.isArray(fields.folder) ? fields.folder[0] : fields.folder || "courses";
+  const folder = formText(form, "folder") || "courses";
 
-    try {
-      const fileBuffer = fs.readFileSync(file.filepath);
+  try {
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    const ext = file.name?.split(".").pop() || "bin";
+    const filename = `${folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
-      const ext = file.originalFilename?.split(".").pop() || "bin";
-      const filename = `${folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+    const stored = await putMedia(filename, fileBuffer, {
+      contentType: file.type || undefined,
+      cacheControlMaxAge: 31 * 24 * 60 * 60,
+    });
 
-      const blob = await put(filename, fileBuffer, {
-        access: "public",
-        contentType: file.mimetype || undefined,
-      });
+    console.log("Admin upload success:", stored.url);
 
-      console.log("✅ Admin upload success:", blob.url);
-
-      // Return extra info for video uploads
-      return res.status(200).json({
-        url: blob.url,
-        pathname: blob.pathname,
-        contentType: blob.contentType,
-      });
-    } catch (uploadErr: any) {
-      console.error("❌ Vercel Blob upload failed:", uploadErr);
-      return res.status(500).json({
-        error: uploadErr.message || "Upload failed",
-      });
-    }
-  });
+    return res.status(200).json({
+      url: stored.url,
+      pathname: stored.pathname,
+      contentType: stored.contentType,
+    });
+  } catch (uploadErr: unknown) {
+    const err = uploadErr as { message?: string };
+    console.error("Admin media upload failed:", uploadErr);
+    return res.status(500).json({
+      error: err.message || "Upload failed",
+    });
+  }
 }

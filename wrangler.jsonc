@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dalimss-news",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "dalimss-news"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "dalimss-news-media"
+    },
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "dalimss-news-opennext-cache"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler"]
+    }
+  ],
+  "vars": {
+    "MEDIA_STORAGE": "r2",
+    "NEXT_PUBLIC_MEDIA_STORAGE": "r2",
+    "MEDIA_PUBLIC_BASE_URL": "https://media.dalimss.news",
+    "PRISMA_DRIVER": "neon",
+    "SHARP_DISABLED": "1",
+    "SKIP_PRISMA_DB_PUSH": "1",
+    "WORKERS_ENV": "preview"
+  }
+}

@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getServerSession } from "next-auth";
 import { MAX_OTT_MEDIA_SIZE_BYTES } from "@/lib/ottUpload";
+import { usesR2Media } from "@/lib/mediaStorage";
+import { handleR2ClientUpload } from "@/lib/r2ClientUpload";
 import { authOptions } from "../auth/[...nextauth]";
 
 const EDITOR_EMAILS = new Set([
@@ -26,6 +28,21 @@ export default async function handler(
 
   if (!isAuthorized) {
     return res.status(403).json({ error: "Editors only" });
+  }
+
+  if (usesR2Media()) {
+    try {
+      await handleR2ClientUpload(req, res, {
+        pathnamePrefix: "dalimss-mobile/",
+        maxBytes: MAX_OTT_MEDIA_SIZE_BYTES,
+      });
+    } catch (error) {
+      console.error("Mobile R2 upload failed:", error);
+      return res.status(400).json({
+        error: error instanceof Error ? error.message : "Unable to upload",
+      });
+    }
+    return;
   }
 
   try {

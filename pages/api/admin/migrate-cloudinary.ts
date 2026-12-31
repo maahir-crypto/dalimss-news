@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import prisma from "@/lib/prisma";
-import { put } from "@vercel/blob";
+import { putMedia } from "@/lib/mediaStorage";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { normalizeFeaturedImage } from "@/lib/featuredImage";
 
@@ -222,12 +222,12 @@ async function downloadAndReupload(sourceUrl: string, folder: string): Promise<s
 
   if (folder === "dalimss-news" && contentType.startsWith("image/")) {
     const normalized = await normalizeFeaturedImage(buffer);
-    const blob = await put(
+    const stored = await putMedia(
       `${folder}/${Date.now()}-1600x900.jpg`,
       normalized.buffer,
-      { access: "public", contentType: "image/jpeg" }
+      { contentType: "image/jpeg", cacheControlMaxAge: 31 * 24 * 60 * 60 }
     );
-    return blob.url;
+    return stored.url;
   }
 
   const extMap: Record<string, string> = {
@@ -243,10 +243,10 @@ async function downloadAndReupload(sourceUrl: string, folder: string): Promise<s
 
   const filename = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
 
-  const blob = await put(filename, buffer, {
-    access: "public",
+  const stored = await putMedia(filename, buffer, {
     contentType,
+    cacheControlMaxAge: 31 * 24 * 60 * 60,
   });
 
-  return blob.url;
+  return stored.url;
 }

@@ -5,16 +5,24 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "prisma generate && export DIRECT_URL=\"${DIRECT_URL:=$DATABASE_URL}\" && prisma db push && next build",
+    "build": "prisma generate && export DIRECT_URL=\"${DIRECT_URL:=$DATABASE_URL}\" && if [ \"$SKIP_PRISMA_DB_PUSH\" != \"1\" ]; then prisma db push; fi && next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx lib/publicPaths.test.ts && node --import tsx lib/categories.test.ts && node --import tsx --test lib/preferredSourceButton.test.ts && node --import tsx --test lib/isEvergreenGuide.test.ts && node --import tsx --test lib/staleRelativeTitle.test.ts && node --import tsx lib/readTime.test.ts && node --import tsx lib/indexnow.test.ts && node --import tsx lib/createArticleError.test.ts && node --import tsx lib/seoTitle.test.ts && node --import tsx lib/llmsDocument.test.ts && node --import tsx lib/llmsPriceGuides.test.ts && node --import tsx lib/priceHubs.test.ts && node --import tsx lib/relatedArticles.test.ts && node --import tsx lib/relatedCandidatePool.test.ts && node --import tsx lib/duplicateArticles.test.ts && node --import tsx lib/cityToday.test.ts && node --import tsx lib/hreflang.test.ts && node --import tsx lib/rehypeFigureGallery.test.ts && node --import tsx lib/instagramEmbed.test.ts && node --import tsx lib/priceHubsCameras.test.ts && node --import tsx lib/priceHubsPlans.test.ts && node --import tsx lib/latestStories.test.ts && node --import tsx lib/internalArticleLinks.test.ts && node --import tsx lib/pagination.test.ts && node --import tsx lib/purvanchal.test.ts && node --import tsx lib/purvanchalHub.test.ts && node --import tsx lib/purvanchalToday.test.ts && node --import tsx lib/educationTopics.test.ts && node --import tsx lib/hubSeo.test.ts && node --import tsx lib/revalidate.test.ts && node --import tsx lib/civicUpdates.test.ts && node --import tsx --test lib/partnerRashifal.test.ts lib/partnerFestival.test.ts lib/partnerSponsored.test.ts lib/partnerDevDeepawali.test.ts && node --import tsx lib/clarity.test.ts && node --import tsx --test lib/listingPins.test.ts lib/listingTitle.test.ts && node --import tsx lib/letsNotPretend.test.ts && node --import tsx --test lib/guestAuthor.test.ts && node --import tsx --test lib/authorBylines.test.ts && node --import tsx lib/educationBrand.test.ts && node --import tsx lib/appCta.test.ts && node --import tsx lib/appMidSlot.test.ts && node --import tsx lib/appleAppArgument.test.ts && node --import tsx lib/jobsHub.test.ts && node --import tsx --test lib/featuredImage.test.ts && node --import tsx lib/homeTechAuto.test.ts && node --import tsx lib/legacyPriceList.test.ts && node --import tsx lib/appleAppSiteAssociation.test.ts && node --import tsx lib/topicHubs.test.ts && node --import tsx lib/hindiPage.test.ts && python3 tools/test_seo_pr_check.py",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "build:cloudflare": "node scripts/patch-workerd-exports.mjs && SKIP_PRISMA_DB_PUSH=1 SHARP_DISABLED=1 PRISMA_DRIVER=neon MEDIA_STORAGE=r2 opennextjs-cloudflare build",
+    "deploy:cloudflare": "node scripts/patch-workerd-exports.mjs && SKIP_PRISMA_DB_PUSH=1 SHARP_DISABLED=1 PRISMA_DRIVER=neon MEDIA_STORAGE=r2 opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "test": "node --import tsx lib/imageSize.test.ts && node --import tsx lib/publicPaths.test.ts && node --import tsx lib/categories.test.ts && node --import tsx --test lib/preferredSourceButton.test.ts && node --import tsx --test lib/isEvergreenGuide.test.ts && node --import tsx --test lib/staleRelativeTitle.test.ts && node --import tsx lib/readTime.test.ts && node --import tsx lib/indexnow.test.ts && node --import tsx lib/createArticleError.test.ts && node --import tsx lib/seoTitle.test.ts && node --import tsx lib/llmsDocument.test.ts && node --import tsx lib/llmsPriceGuides.test.ts && node --import tsx lib/priceHubs.test.ts && node --import tsx lib/relatedArticles.test.ts && node --import tsx lib/relatedCandidatePool.test.ts && node --import tsx lib/duplicateArticles.test.ts && node --import tsx lib/cityToday.test.ts && node --import tsx lib/hreflang.test.ts && node --import tsx lib/rehypeFigureGallery.test.ts && node --import tsx lib/instagramEmbed.test.ts && node --import tsx lib/priceHubsCameras.test.ts && node --import tsx lib/priceHubsPlans.test.ts && node --import tsx lib/latestStories.test.ts && node --import tsx lib/internalArticleLinks.test.ts && node --import tsx lib/pagination.test.ts && node --import tsx lib/purvanchal.test.ts && node --import tsx lib/purvanchalHub.test.ts && node --import tsx lib/purvanchalToday.test.ts && node --import tsx lib/educationTopics.test.ts && node --import tsx lib/hubSeo.test.ts && node --import tsx lib/revalidate.test.ts && node --import tsx lib/civicUpdates.test.ts && node --import tsx --test lib/partnerRashifal.test.ts lib/partnerFestival.test.ts lib/partnerSponsored.test.ts lib/partnerDevDeepawali.test.ts && node --import tsx lib/clarity.test.ts && node --import tsx --test lib/listingPins.test.ts lib/listingTitle.test.ts && node --import tsx lib/letsNotPretend.test.ts && node --import tsx --test lib/guestAuthor.test.ts && node --import tsx --test lib/authorBylines.test.ts && node --import tsx lib/educationBrand.test.ts && node --import tsx lib/appCta.test.ts && node --import tsx lib/appMidSlot.test.ts && node --import tsx lib/appleAppArgument.test.ts && node --import tsx lib/jobsHub.test.ts && node --import tsx --test lib/featuredImage.test.ts && node --import tsx lib/homeTechAuto.test.ts && node --import tsx lib/legacyPriceList.test.ts && node --import tsx lib/appleAppSiteAssociation.test.ts && node --import tsx lib/topicHubs.test.ts && node --import tsx lib/hindiPage.test.ts && python3 tools/test_seo_pr_check.py",
     "backfill:read-time": "tsx scripts/backfill-read-time.ts",
     "backfill:16x9": "tsx scripts/backfill-16x9.ts"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@next-auth/prisma-adapter": "^1.0.7",
+    "@opennextjs/cloudflare": "^1.15.1",
+    "@prisma/adapter-neon": "^6.19.0",
+    "@prisma/adapter-pg": "^6.19.0",
     "@prisma/client": "^6.19.0",
     "@tiptap/extension-color": "^3.26.1",
     "@tiptap/extension-link": "^3.26.1",
@@ -32,8 +40,9 @@
     "firebase": "^12.5.0",
     "formidable": "^3.5.4",
     "hls.js": "^1.6.17",
-    "next": "14.2.3",
+    "next": "^14.2.35",
     "next-auth": "^4.24.13",
+    "pg": "^8.23.1",
     "razorpay": "^2.9.6",
     "react": "^18",
     "react-dom": "^18",
@@ -45,20 +54,23 @@
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@tailwindcss/forms": "^0.5.10",
     "@tailwindcss/typography": "^0.5.19",
     "@types/bcryptjs": "^2.4.6",
     "@types/formidable": "^3.4.5",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.22",
     "eslint": "^8",
-    "eslint-config-next": "14.2.3",
+    "eslint-config-next": "^14.2.35",
     "postcss": "^8.5.6",
     "prisma": "^6.19.0",
     "tailwindcss": "^3.4.18",
     "tsx": "^4.20.6",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.59.2"
   }
 }

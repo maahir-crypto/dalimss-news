@@ -1,4 +1,4 @@
-import { waitUntil } from "@vercel/functions";
+import { scheduleWaitUntil } from "@/lib/waitUntil";
 import { getCategoriesByDbValue } from "@/lib/categories";
 import { sectionPath } from "@/lib/publicPaths";
 import { publicAuthorName } from "@/lib/guestAuthor";
@@ -31,6 +31,7 @@ export type IndexNowSkipReason =
 type IndexNowEnv = {
   INDEXNOW_ENABLED?: string;
   VERCEL_ENV?: string;
+  WORKERS_ENV?: string;
   INDEXNOW_KEY?: string;
 };
 
@@ -38,8 +39,13 @@ function currentIndexNowEnv(): IndexNowEnv {
   return {
     INDEXNOW_ENABLED: process.env.INDEXNOW_ENABLED,
     VERCEL_ENV: process.env.VERCEL_ENV,
+    WORKERS_ENV: process.env.WORKERS_ENV,
     INDEXNOW_KEY: process.env.INDEXNOW_KEY,
   };
+}
+
+function isProductionIndexNowEnv(env: IndexNowEnv): boolean {
+  return env.VERCEL_ENV === "production" || env.WORKERS_ENV === "production";
 }
 
 export type IndexNowStatus = {
@@ -99,7 +105,7 @@ export function indexNowSkipReason(
   urlCount: number
 ): IndexNowSkipReason | null {
   if (env.INDEXNOW_ENABLED !== "true") return "disabled";
-  if (env.VERCEL_ENV !== "production") return "not_production";
+  if (!isProductionIndexNowEnv(env)) return "not_production";
   if (!env.INDEXNOW_KEY) return "key_missing";
   if (urlCount === 0) return "no_urls";
   return null;
@@ -200,7 +206,7 @@ export async function getIndexNowStatus(
   const key = env.INDEXNOW_KEY || "";
   const status: IndexNowStatus = {
     enabled: env.INDEXNOW_ENABLED === "true",
-    isProduction: env.VERCEL_ENV === "production",
+    isProduction: isProductionIndexNowEnv(env),
     keyConfigured: key.length > 0,
   };
   if (!status.keyConfigured) return status;
@@ -229,5 +235,5 @@ export async function getIndexNowStatus(
  * floating promise is frozen when the serverless invocation ends.
  */
 export function notifyIndexNow(urls: string[]): void {
-  waitUntil(submitIndexNow(urls));
+  scheduleWaitUntil(submitIndexNow(urls));
 }

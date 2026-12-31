@@ -1,10 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { put } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { normalizeFeaturedImage } from "@/lib/featuredImage";
 import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
+import { putMedia, usesR2Media } from "@/lib/mediaStorage";
+import { handleR2ClientUpload } from "@/lib/r2ClientUpload";
 
 const EDITOR_EMAILS = new Set([
   "admin@dalimss.com",
@@ -47,6 +48,21 @@ export default async function handler(
     return res.status(403).json({ error: "Editors only" });
   }
   const editorId = session.user.id || null;
+
+  if (usesR2Media()) {
+    try {
+      await handleR2ClientUpload(req, res, {
+        pathnamePrefix: "dalimss-news/articles/",
+        maxBytes: 2 * 1024 * 1024 * 1024,
+      });
+    } catch (error) {
+      console.error("Article R2 upload failed:", error);
+      return res.status(400).json({
+        error: error instanceof Error ? error.message : "Unable to upload",
+      });
+    }
+    return;
+  }
 
   try {
     const jsonResponse = await handleUpload({
@@ -100,10 +116,10 @@ export default async function handler(
           ) {
             return;
           }
-          await put(blob.pathname, normalized.buffer, {
-            access: "public",
+          await putMedia(blob.pathname, normalized.buffer, {
             contentType: "image/jpeg",
             allowOverwrite: true,
+            cacheControlMaxAge: 31 * 24 * 60 * 60,
           });
         } catch (error) {
           console.error("Featured image normalisation after upload failed:", error);

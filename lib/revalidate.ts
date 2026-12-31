@@ -1,4 +1,3 @@
-import { dangerouslyDeleteByTag } from "@vercel/functions";
 import type { NextApiResponse } from "next";
 import { getCategoriesByDbValue } from "@/lib/categories";
 import {
@@ -158,6 +157,7 @@ async function revalidateListingHtml(
   await Promise.all(
     listingHtmlCacheTags(article).map(async (tag) => {
       try {
+        const { dangerouslyDeleteByTag } = await import("@vercel/functions");
         await dangerouslyDeleteByTag(tag);
       } catch (error) {
         console.error(`On-demand revalidate failed for ${tag}:`, error);
@@ -175,6 +175,7 @@ async function revalidateListingHtml(
  */
 async function revalidateCrawlerFiles(): Promise<void> {
   try {
+    const { dangerouslyDeleteByTag } = await import("@vercel/functions");
     await dangerouslyDeleteByTag(CRAWLER_FILES_CACHE_TAG);
   } catch (error) {
     console.error(

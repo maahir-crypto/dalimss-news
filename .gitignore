@@ -35,3 +35,6 @@ dist-ssr
 .vercel
 .env*.local
 .next
+.open-next
+.wrangler
+.dev.vars

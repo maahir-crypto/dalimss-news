@@ -24,7 +24,10 @@ function isImportableBlobUrl(value: unknown): value is string {
     const url = new URL(value);
     return (
       url.protocol === "https:" &&
-      url.hostname.endsWith(".public.blob.vercel-storage.com")
+      (url.hostname.endsWith(".public.blob.vercel-storage.com") ||
+        url.hostname === (process.env.MEDIA_PUBLIC_BASE_URL
+          ? new URL(process.env.MEDIA_PUBLIC_BASE_URL).hostname
+          : "media.dalimss.news"))
     );
   } catch {
     return false;
