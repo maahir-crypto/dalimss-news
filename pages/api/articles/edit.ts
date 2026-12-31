@@ -2,6 +2,7 @@ import { readTimeMinutes } from "@/lib/readTime";
 import { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
+import { hasPipelineBearer } from "@/lib/pipelineBearer";
 import prisma from "../../../lib/prisma";
 import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
 import { revalidateArticlePaths } from "@/lib/revalidate";
@@ -21,9 +22,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions);
+  // A valid PIPELINE_SECRET bearer token acts as an admin-equivalent caller
+  // (newsroom poster and desk scripts). Otherwise the session rules apply.
+  const bearerAdmin = hasPipelineBearer(req);
+  const session = bearerAdmin ? null : await getServerSession(req, res, authOptions);
 
-  if (!session) {
+  if (!bearerAdmin && !session) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
@@ -102,9 +106,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(404).json({ error: "Article not found" });
     }
 
-    const user = session.user as any;
-    if (article.authorId !== user.id && user.role !== "admin") {
-      return res.status(403).json({ error: "Forbidden: You do not own this article" });
+    if (!bearerAdmin) {
+      const user = session!.user as any;
+      if (article.authorId !== user.id && user.role !== "admin") {
+        return res.status(403).json({ error: "Forbidden: You do not own this article" });
+      }
     }
 
     const finalSlug = newSlug
