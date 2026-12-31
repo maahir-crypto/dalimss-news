@@ -40,6 +40,8 @@ const nextConfig = {
     // 1600x900, so 1920 is enough. imageSizes covers the fixed slots
     // the layout actually uses (nav, portraits, cards, related thumbs).
     // OG images and max-image-preview are untouched.
+    // Article images use 70; Next.js and SEO images default to 75.
+    qualities: [70, 75],
     minimumCacheTTL: 2678400,
     formats: ['image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -60,6 +62,10 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "media.dalimss.news",
+      },
+      {
+        protocol: "https",
+        hostname: "pub-22bd6b0188e047c2adbd9660cb723e75.r2.dev",
       },
     ],
   },
