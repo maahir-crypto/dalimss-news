@@ -16,10 +16,13 @@ const nextConfig = {
     // 31-day edge cache for optimized images. WebP only, so each
     // photo is not also encoded as AVIF. deviceSizes drops 2048 and
     // 3840; layout slots are 768px or smaller and featured images are
-    // 1600x900, so 1920 is enough. OG images and max-image-preview are untouched.
+    // 1600x900, so 1920 is enough. imageSizes covers the fixed slots
+    // the layout actually uses (nav, portraits, cards, related thumbs).
+    // OG images and max-image-preview are untouched.
     minimumCacheTTL: 2678400,
     formats: ['image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [32, 64, 96, 128, 160, 256, 384],
     remotePatterns: [
       {
         protocol: "https",
@@ -756,6 +759,105 @@ const nextConfig = {
           {
             key: 'Cache-Control',
             value: 'public, s-maxage=3600, stale-while-revalidate=86400'
+          }
+        ]
+      },
+      {
+        source: '/_next/static/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        source: '/uploads/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        source: '/ott-media/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        source: '/newsroom-portraits/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/brand/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/preferred-source/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/favorites/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/logo.png',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/logo-square.png',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/favicon.ico',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
+          }
+        ]
+      },
+      {
+        source: '/favicon.png',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=2592000'
           }
         ]
       },
