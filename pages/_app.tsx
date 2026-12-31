@@ -1,7 +1,6 @@
 import "@/styles/globals.css";
 import Script from "next/script";
 import Head from "next/head";
-import { Analytics } from "@vercel/analytics/react";
 import type { AppProps } from "next/app";
 import { SessionProvider } from "next-auth/react";
 import Layout from "@/components/Layout";
@@ -91,8 +90,6 @@ export default function App({
     /^\/(articles|stories|ott)\/(new|.*\/edit)$/.test(router.pathname);
   const getLayout = Component.getLayout ?? ((page) => isEditorFlow ? page : <Layout>{page}</Layout>);
 
-  const isStory = router.pathname.startsWith('/stories/') && !router.pathname.includes('/edit') && !router.pathname.includes('/new');
-
   // NEXT_PUBLIC_VERCEL_ENV is inlined at build (see next.config.mjs). Do not
   // read VERCEL_ENV here: it is set on the server only and would disagree
   // with the client bundle.
@@ -129,7 +126,6 @@ export default function App({
           </Script>
         )}
         {getLayout(<Component {...pageProps} />)}
-        {!isStory && <Analytics />}
       </div>
     </SessionProvider>
   );
