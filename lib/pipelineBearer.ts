@@ -6,7 +6,7 @@ import type { NextApiRequest } from "next";
  *
  * When PIPELINE_SECRET is set and at least 32 characters long, a request that
  * sends "Authorization: Bearer <PIPELINE_SECRET>" is treated as an
- * admin-equivalent caller on the article create and article upload endpoints.
+ * admin-equivalent caller on the article create, article edit and article upload endpoints.
  * Anything else (missing header, wrong value, short or unset secret) returns
  * false, so the existing NextAuth session checks stay exactly as they were.
  */
