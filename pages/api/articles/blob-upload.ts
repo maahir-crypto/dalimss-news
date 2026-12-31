@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
+import { hasPipelineBearer } from "@/lib/pipelineBearer";
 import { normalizeFeaturedImage } from "@/lib/featuredImage";
 import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImageSize";
 import { putMedia, usesR2Media } from "@/lib/mediaStorage";
@@ -38,16 +39,20 @@ export default async function handler(
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions);
+  // A valid PIPELINE_SECRET bearer token acts as an admin-equivalent caller
+  // (newsroom poster and desk scripts). Otherwise the session rules apply.
+  const bearerAdmin = hasPipelineBearer(req);
+  const session = bearerAdmin ? null : await getServerSession(req, res, authOptions);
   const role = session?.user?.role;
   const email = session?.user?.email || "";
   const isAuthorized =
+    bearerAdmin ||
     role === "admin" || role === "editor" || EDITOR_EMAILS.has(email);
 
-  if (!session?.user || !isAuthorized) {
+  if (!bearerAdmin && (!session?.user || !isAuthorized)) {
     return res.status(403).json({ error: "Editors only" });
   }
-  const editorId = session.user.id || null;
+  const editorId = session?.user?.id || null;
 
   if (usesR2Media()) {
     try {

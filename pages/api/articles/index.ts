@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
+import { hasPipelineBearer } from "@/lib/pipelineBearer";
 
 import { getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
 import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
@@ -29,13 +30,16 @@ import { Prisma } from "@prisma/client";
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // ----------- CREATE ARTICLE (POST) -----------
   if (req.method === "POST") {
-    const session = await getServerSession(req, res, authOptions);
+    // A valid PIPELINE_SECRET bearer token acts as an admin-equivalent caller
+    // (newsroom poster and desk scripts). Otherwise the session rules apply.
+    const bearerAdmin = hasPipelineBearer(req);
+    const session = bearerAdmin ? null : await getServerSession(req, res, authOptions);
 
-    if (!session || !session.user) {
+    if (!bearerAdmin && (!session || !session.user)) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const { role, email } = session.user;
+    const { role, email } = session?.user ?? { role: "admin", email: "" };
     const isAdminCaller =
       role === "admin" ||
       email === "admin@dalimss.com" ||
@@ -161,7 +165,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           imageAltText: stripForMeta(imageAltText || "", 200),
           imageCaption: stripForMeta(imageCaption || "", 240),
           readTimeInMinutes: readTimeMinutes(content),
-          authorId: session.user.id ?? null,
+          authorId: session?.user?.id ?? null,
         },
       });
 
