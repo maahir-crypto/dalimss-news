@@ -12,7 +12,15 @@ export function isOptimizableImageSrc(src: string): boolean {
     const url = new URL(src);
     if (url.protocol !== "https:") return false;
     if (OPTIMIZABLE_HOSTS.has(url.hostname)) return true;
-    return url.hostname.endsWith(".public.blob.vercel-storage.com");
+    if (url.hostname.endsWith(".public.blob.vercel-storage.com")) return true;
+    const mediaHost = (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_MEDIA_PUBLIC_BASE_URL || process.env.MEDIA_PUBLIC_BASE_URL || "https://media.dalimss.news").hostname;
+      } catch {
+        return "media.dalimss.news";
+      }
+    })();
+    return url.hostname === mediaHost;
   } catch {
     return false;
   }

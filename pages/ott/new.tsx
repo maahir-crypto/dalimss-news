@@ -2,7 +2,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { useSession, signIn } from "next-auth/react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { upload as uploadBlob } from "@vercel/blob/client";
+import { uploadClientMedia as uploadBlob } from "@/lib/clientMediaUpload";
 import {
   ArrowLeftIcon,
   CheckCircleIcon,
@@ -335,7 +335,6 @@ export default function NewPodcastEpisode() {
           )}`,
           coverFile,
           {
-            access: "public",
             handleUploadUrl: "/api/podcasts/upload",
             clientPayload: JSON.stringify({ kind: "cover" }),
             contentType: coverFile.type,
@@ -392,7 +391,6 @@ export default function NewPodcastEpisode() {
             )}`,
             mediaFile,
             {
-              access: "public",
               handleUploadUrl: "/api/podcasts/upload",
               clientPayload: JSON.stringify({ kind: "episode" }),
               contentType: mediaFile.type,

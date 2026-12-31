@@ -1,5 +1,5 @@
-import { put } from "@vercel/blob";
-import sharp from "sharp";
+import { putMedia } from "@/lib/mediaStorage";
+import { readImageDimensions } from "@/lib/imageSize";
 import {
   FEATURED_IMAGE_HEIGHT,
   FEATURED_IMAGE_MIN_WIDTH,
@@ -7,6 +7,16 @@ import {
   featuredImageIsSixteenByNine,
   smallFeaturedImageWarning,
 } from "@/lib/featuredImageSize";
+
+async function loadSharp() {
+  if (process.env.SHARP_DISABLED === "1") return null;
+  try {
+    const mod = await import("sharp");
+    return mod.default;
+  } catch {
+    return null;
+  }
+}
 
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 const BAR_MAX_MEAN_BLACK = 22;
@@ -95,6 +105,9 @@ export async function detectLetterbox(
   const none = { top: 0, right: 0, bottom: 0, left: 0 };
   if (width < 2 || height < 2) return none;
 
+  const sharp = await loadSharp();
+  if (!sharp) return none;
+
   const { data, info } = await sharp(input)
     .greyscale()
     .raw()
@@ -124,6 +137,10 @@ export async function detectLetterbox(
 }
 
 async function encodeCover(input: Buffer): Promise<Buffer> {
+  const sharp = await loadSharp();
+  if (!sharp) {
+    throw new FeaturedImageError("Could not crop the featured image");
+  }
   const positions = ["attention", "entropy", "centre"] as const;
   let lastError: unknown;
   for (const position of positions) {
@@ -143,6 +160,10 @@ async function encodeCover(input: Buffer): Promise<Buffer> {
 }
 
 async function encodeResize(input: Buffer): Promise<Buffer> {
+  const sharp = await loadSharp();
+  if (!sharp) {
+    throw new FeaturedImageError("Could not crop the featured image");
+  }
   return sharp(input)
     .resize(FEATURED_IMAGE_WIDTH, FEATURED_IMAGE_HEIGHT, { fit: "fill" })
     .jpeg({ quality: 85, mozjpeg: true })
@@ -154,6 +175,33 @@ async function encodeResize(input: Buffer): Promise<Buffer> {
  * A source already within 1% of 16:9 is only resized. Nothing is padded.
  */
 export async function normalizeFeaturedImage(input: Buffer): Promise<NormalizedFeaturedImage> {
+  const sharp = await loadSharp();
+  if (!sharp) {
+    const size = readImageDimensions(input);
+    if (!size || size.width < 2 || size.height < 2) {
+      throw new FeaturedImageError("Could not read the featured image");
+    }
+    if (!featuredImageIsSixteenByNine(size.width, size.height)) {
+      throw new FeaturedImageError("Featured image must be 16:9");
+    }
+    const warnings: string[] = [];
+    if (size.width < FEATURED_IMAGE_MIN_WIDTH) {
+      warnings.push(smallFeaturedImageWarning(size.width));
+    }
+    return {
+      buffer: input,
+      width: size.width,
+      height: size.height,
+      sourceWidth: size.width,
+      sourceHeight: size.height,
+      contentWidth: size.width,
+      contentHeight: size.height,
+      trimmed: false,
+      resizedOnly: true,
+      warnings,
+    };
+  }
+
   let oriented: Buffer;
   try {
     oriented = await sharp(input, { failOn: "none", animated: false, pages: 1 })
@@ -290,17 +338,16 @@ export async function fetchImageBuffer(url: string): Promise<Buffer> {
 
 export async function uploadFeaturedImageBuffer(buffer: Buffer): Promise<string> {
   try {
-    const blob = await put(
+    const stored = await putMedia(
       `dalimss-news/articles/image/${Date.now()}-1600x900.jpg`,
       buffer,
       {
-        access: "public",
         contentType: "image/jpeg",
         addRandomSuffix: true,
         cacheControlMaxAge: 31 * 24 * 60 * 60,
       }
     );
-    return blob.url;
+    return stored.url;
   } catch {
     throw new FeaturedImageError("Could not store the featured image");
   }
@@ -457,6 +504,18 @@ export type FeaturedGeometry = {
 
 /** Used by the backfill script to decide whether a stored file needs a new crop. */
 export async function readFeaturedImageGeometry(input: Buffer): Promise<FeaturedGeometry> {
+  const sharp = await loadSharp();
+  if (!sharp) {
+    const size = readImageDimensions(input);
+    const width = size?.width || 0;
+    const height = size?.height || 0;
+    return {
+      width,
+      height,
+      sixteenByNine: featuredImageIsSixteenByNine(width, height),
+      letterboxed: false,
+    };
+  }
   const oriented = await sharp(input, { failOn: "none", animated: false, pages: 1 })
     .rotate()
     .flatten({ background: "#ffffff" })

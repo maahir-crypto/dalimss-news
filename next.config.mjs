@@ -1,6 +1,27 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverComponentsExternalPackages: [
+      "@prisma/client",
+      ".prisma/client",
+      "@prisma/adapter-neon",
+      "@prisma/adapter-pg",
+      "@neondatabase/serverless",
+      "pg",
+    ],
+  },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.externals = config.externals || [];
+      if (Array.isArray(config.externals)) {
+        config.externals.push("pg", "pg-native", "@prisma/adapter-pg", "@prisma/adapter-neon");
+      }
+    }
+    return config;
+  },
 
   // Vercel sets VERCEL_ENV at build (production, preview, or development)
   // and does not send it to the browser. Inline it so Clarity in
@@ -35,6 +56,10 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com", // Vercel Blob storage
+      },
+      {
+        protocol: "https",
+        hostname: "media.dalimss.news",
       },
     ],
   },
@@ -899,3 +924,6 @@ const nextConfig = {
 };
 
 export default nextConfig;
+
+// Lets `next dev` see Wrangler bindings. No-ops on a normal Vercel build.
+initOpenNextCloudflareForDev();

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {upload} from '@vercel/blob/client';
+import {uploadClientMedia as upload} from '@/lib/clientMediaUpload';
 import {useSession,signIn} from 'next-auth/react';
 import {CATEGORIES} from '@/lib/categories';
 export default function MobileAdmin(){
@@ -17,7 +17,7 @@ export default function MobileAdmin(){
     }finally{URL.revokeObjectURL(url);video.removeAttribute('src');video.load();}
    }
    const kind=field==='imageUrl'?'cover':field==='captionUrl'?'captions':'video';
-   const blob=await upload('dalimss-mobile/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),file,{access:'public',handleUploadUrl:'/api/mobile/upload',clientPayload:JSON.stringify({kind}),multipart:true});
+   const blob=await upload('dalimss-mobile/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),file,{handleUploadUrl:'/api/mobile/upload',clientPayload:JSON.stringify({kind}),multipart:true});
    setForm((previous:any)=>({...previous,[field]:blob.url}));setMessage('Upload complete. Save the content to publish it.');
   }catch(e){setMessage(String(e));}finally{setUploading(false);}
  }
