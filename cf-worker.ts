@@ -219,6 +219,13 @@ async function streamArticles(env: { DATABASE_URL?: string }, ctx: any, url: URL
 export default {
   async fetch(request: Request, env: { DATABASE_URL?: string }, ctx: any) {
     const url = new URL(request.url);
+    // OpenNext leaves the Next redirect destination "https://dalimss.news/:path*"
+    // unsubstituted when the www path is "/", so the homepage lands on a literal
+    // "/:path*". Handle the www to apex redirect here and keep path and query.
+    if (url.hostname === "www.dalimss.news") {
+      const dest = "https://dalimss.news" + url.pathname + url.search;
+      return Response.redirect(dest, 308);
+    }
     if (isUnpaginatedArticlesGet(request, url)) {
       return streamArticles(env, ctx, url);
     }
