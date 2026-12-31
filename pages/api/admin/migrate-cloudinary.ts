@@ -225,7 +225,11 @@ async function downloadAndReupload(sourceUrl: string, folder: string): Promise<s
     const blob = await put(
       `${folder}/${Date.now()}-1600x900.jpg`,
       normalized.buffer,
-      { access: "public", contentType: "image/jpeg" }
+      {
+        access: "public",
+        contentType: "image/jpeg",
+        cacheControlMaxAge: 31 * 24 * 60 * 60,
+      }
     );
     return blob.url;
   }
@@ -246,6 +250,7 @@ async function downloadAndReupload(sourceUrl: string, folder: string): Promise<s
   const blob = await put(filename, buffer, {
     access: "public",
     contentType,
+    cacheControlMaxAge: 31 * 24 * 60 * 60,
   });
 
   return blob.url;

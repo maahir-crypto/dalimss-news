@@ -104,6 +104,7 @@ export default async function handler(
             access: "public",
             contentType: "image/jpeg",
             allowOverwrite: true,
+            cacheControlMaxAge: 31 * 24 * 60 * 60,
           });
         } catch (error) {
           console.error("Featured image normalisation after upload failed:", error);

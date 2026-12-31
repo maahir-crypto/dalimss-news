@@ -65,6 +65,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const blob = await put(filename, fileBuffer, {
         access: "public",
         contentType: file.mimetype || undefined,
+        cacheControlMaxAge: 31 * 24 * 60 * 60,
       });
 
       console.log("✅ Admin upload success:", blob.url);
