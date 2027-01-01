@@ -6,6 +6,9 @@ export const FABA_FILMS_SERIES_URL =
 export const CGP_SPOTLIGHT_SERIES_URL =
   "https://www.cgpspotlight.com/series/let-s-not-pretend";
 
+export const JUST_VIBIN_MEDIA_SERIES_URL =
+  "https://justvibinmedia.lightcast.com/content/sc_60499_31155";
+
 export const LETS_NOT_PRETEND_VERSUS_EPISODES = [
   { number: 1, url: "https://versusmedia.com/episodes/1250393413" },
   { number: 2, url: "https://versusmedia.com/episodes/1252765188" },
@@ -69,6 +72,7 @@ export function letsNotPretendSeriesSameAs(
     ...existing,
     FABA_FILMS_SERIES_URL,
     CGP_SPOTLIGHT_SERIES_URL,
+    JUST_VIBIN_MEDIA_SERIES_URL,
   ]);
 }
 

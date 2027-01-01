@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   CGP_SPOTLIGHT_SERIES_URL,
   FABA_FILMS_SERIES_URL,
+  JUST_VIBIN_MEDIA_SERIES_URL,
   LETS_NOT_PRETEND_VERSUS_EPISODES,
   dedupeSameAs,
   isLetsNotPretendShow,
@@ -18,6 +19,7 @@ assert.equal(isLetsNotPretendShow("Dalimss News OTT"), false);
 assert.deepEqual(letsNotPretendSeriesSameAs(), [
   FABA_FILMS_SERIES_URL,
   CGP_SPOTLIGHT_SERIES_URL,
+  JUST_VIBIN_MEDIA_SERIES_URL,
 ]);
 assert.deepEqual(
   letsNotPretendSeriesSameAs([
@@ -25,7 +27,7 @@ assert.deepEqual(
     FABA_FILMS_SERIES_URL,
     CGP_SPOTLIGHT_SERIES_URL,
   ]),
-  [CGP_SPOTLIGHT_SERIES_URL, FABA_FILMS_SERIES_URL]
+  [CGP_SPOTLIGHT_SERIES_URL, FABA_FILMS_SERIES_URL, JUST_VIBIN_MEDIA_SERIES_URL]
 );
 assert.deepEqual(dedupeSameAs(["https://example.com", "https://example.com"]), [
   "https://example.com",
@@ -145,6 +147,11 @@ assert.match(indexSource, /Where to watch/);
 assert.match(indexSource, /Watch episodes on VersusMedia/);
 assert.match(indexSource, /FABA_FILMS_SERIES_URL/);
 assert.match(indexSource, /CGP_SPOTLIGHT_SERIES_URL/);
+assert.match(indexSource, /href=\{JUST_VIBIN_MEDIA_SERIES_URL\}/);
+assert.equal(
+  JUST_VIBIN_MEDIA_SERIES_URL,
+  "https://justvibinmedia.lightcast.com/content/sc_60499_31155"
+);
 assert.match(indexSource, /LETS_NOT_PRETEND_VERSUS_EPISODES/);
 assert.match(indexSource, /letsNotPretendSeriesSameAs\(\)/);
 assert.doesNotMatch(indexSource, /nofollow|sponsored/);
