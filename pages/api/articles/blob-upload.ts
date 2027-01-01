@@ -8,6 +8,15 @@ import { FEATURED_IMAGE_HEIGHT, FEATURED_IMAGE_WIDTH } from "@/lib/featuredImage
 import { putMedia, usesR2Media } from "@/lib/mediaStorage";
 import { handleR2ClientUpload } from "@/lib/r2ClientUpload";
 
+// 1 Jan 2027: on Cloudflare the default Next body parser consumed the multipart
+// body, so readFormData saw an empty stream ("No initial boundary string").
+// Read the raw stream instead, as pages/api/articles/upload.ts already does.
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 const EDITOR_EMAILS = new Set([
   "admin@dalimss.com",
   "sushantgaurav@dalimss.com",
