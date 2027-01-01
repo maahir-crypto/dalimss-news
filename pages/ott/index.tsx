@@ -15,6 +15,7 @@ import { SITE_URL } from "@/lib/seo";
 import {
   CGP_SPOTLIGHT_SERIES_URL,
   FABA_FILMS_SERIES_URL,
+  JUST_VIBIN_MEDIA_SERIES_URL,
   LETS_NOT_PRETEND_SHOW,
   LETS_NOT_PRETEND_VERSUS_EPISODES,
   isLetsNotPretendShow,
@@ -287,6 +288,16 @@ export default function PodcastIndex({ episodes }: PodcastIndexProps) {
                   className="underline decoration-white/30 underline-offset-4 transition hover:text-[#ff6a5e]"
                 >
                   CGP Spotlight
+                </a>
+              </li>
+              <li>
+                <a
+                  href={JUST_VIBIN_MEDIA_SERIES_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-white/30 underline-offset-4 transition hover:text-[#ff6a5e]"
+                >
+                  Just Vibin&apos; Media (Weekly airings)
                 </a>
               </li>
             </ul>
