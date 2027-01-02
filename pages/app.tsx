@@ -16,15 +16,20 @@ import {
 } from "@/lib/appCta";
 import { APP_QR_PATH, APP_QR_SIZE } from "@/lib/appQrSvg";
 
-const pageTitle = `Dalimss News app: Varanasi and Gurugram news | ${SITE_NAME}`;
+const pageTitle = "Dalimss News App: Hyperlocal News in 60 Words";
 const pageDescription =
-  "Dalimss News app, a Varanasi news app, Gurugram news app and local news app India. Local jobs app, Banaras Bhaukal Run and Gurgaon HR 26 Run.";
+  "Download the free Dalimss News app for 60-word hyperlocal news with sources across Varanasi, Gurugram and 700+ Indian districts in Hindi and English. Ranked No. 29 on India's App Store News chart and No. 77 on Google Play.";
 
 const APP_PAGE_FAQS = [
   {
     question: "Is the Dalimss News app a Varanasi news app and Gurugram news app?",
     answer:
-      "Yes. The Dalimss News app is a local news app India readers can use for Varanasi and Gurugram updates in 60 words, with sources.",
+      "Yes. The Dalimss News app is a local news app India readers can use for Varanasi, Gurugram and 700+ district updates in 60 words, with sources in English and Hindi.",
+  },
+  {
+    question: "Is the Dalimss News app free on Android and iPhone?",
+    answer:
+      "Yes. Dalimss News is free to install on Android via Google Play and on iPhone and iPad via the Apple App Store, and also works in any browser at app.dalimss.news. It reached No. 29 on India's App Store News chart on 1 January 2027 and No. 77 in News & Magazines on Google Play on 30 December 2026.",
   },
   {
     question: "Does the Dalimss News app include a local jobs app?",
@@ -39,7 +44,7 @@ const APP_PAGE_FAQS = [
 ];
 
 const APP_PAGE_LINK = {
-  medium: "footer",
+  medium: "inline",
   campaign: "india",
   content: "app_page",
   placement: "app_page",
@@ -70,13 +75,31 @@ export default function AppPage() {
         "@type": "MobileApplication",
         "@id": `${canonicalUrl}#app`,
         name: "Dalimss News",
+        alternateName: "Dalimss News App",
         description: pageDescription,
         url: canonicalUrl,
+        image: `${SITE_URL}/logo-square.png`,
         applicationCategory: "NewsApplication",
         operatingSystem: "ANDROID, IOS",
+        inLanguage: ["en-IN", "hi-IN"],
+        countriesSupported: "IN",
         installUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
         downloadUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
         sameAs: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL, APP_WEB_URL],
+        featureList: [
+          "60-word hyperlocal news with sources in English and Hindi",
+          "Coverage across 700+ Indian districts including Varanasi and Gurugram",
+          "Bilingual Local Jobs board with 150+ live listings",
+          "Original in-app 3D city games: Banaras Bhaukal Run and Gurgaon HR 26 Run",
+        ],
+        award: [
+          "No. 29 on India App Store News Chart (1 January 2027)",
+          "No. 77 in News & Magazines on Google Play India (30 December 2026)",
+        ],
+        softwareHelp: {
+          "@type": "CreativeWork",
+          url: `${SITE_URL}/contact`,
+        },
         offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
         publisher: { "@id": ORGANIZATION_ID },
       },
@@ -104,10 +127,11 @@ export default function AppPage() {
         <meta property="og:description" content={pageDescription} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={`${SITE_URL}/logo.png`} />
-        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@dalimss_news" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={`${SITE_URL}/logo.png`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
@@ -118,24 +142,79 @@ export default function AppPage() {
         <div className="container mx-auto px-4 max-w-3xl pt-10 pb-14">
           <Breadcrumbs items={[{ name: "App", href: "/app" }]} />
           <h1 className="mt-6 text-3xl md:text-4xl font-bold leading-tight text-gray-900">
-            Dalimss News app
+            Dalimss News App: Hyperlocal News in 60 Words
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-gray-800">
             The Dalimss News app is a Varanasi news app, a Gurugram news app and a
-            local news app India readers can use for 60-word updates, with sources.
-            Free for Android and iPhone.
+            local news app India readers can use for 60-word updates across 700+ districts,
+            with sources in English and Hindi. Free for Android and iPhone.
           </p>
           <p className="mt-3 text-base leading-relaxed text-gray-700">
-            The app is free to install from Google Play on Android and from the App Store on iPhone.
-            It peaked at No. 55 in India&apos;s App Store News top free chart.
+            Ranked <strong>No. 29 on India&apos;s App Store News chart</strong> on 1 January 2027
+            (Top 30) and <strong>No. 77 in News &amp; Magazines on Google Play India</strong> on
+            30 December 2026 (Top 100).{" "}
+            <Link
+              href="/articles/dalimss-news-app-app-store-news-chart-60-india"
+              className="font-semibold text-red-700 underline underline-offset-2"
+            >
+              Read the chart milestone report
+            </Link>
+            .
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+            <a
+              href={APP_PAGE_PLAY_URL}
+              rel="noopener"
+              className={STORE_BUTTON}
+              data-app-store="google-play"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
+                <path d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.7 2.2l-.1.1z" />
+                <path d="M16.1 15.6 13 12.5v-.2l3.1-3.1.1.1 3.7 2.1c1 .6 1 1.6 0 2.2l-3.8 2z" />
+                <path d="m16.2 15.5-3.2-3.2-9.4 9.4c.3.4.9.4 1.5.1l11.1-6.3" />
+                <path d="M16.2 8.5 5.1 2.2c-.6-.3-1.2-.3-1.5.1l9.4 9.4 3.2-3.2z" />
+              </svg>
+              <span>Get it on Google Play</span>
+            </a>
+            <a
+              href={APP_PAGE_STORE_URL}
+              rel="noopener"
+              className={STORE_BUTTON}
+              data-app-store="app-store"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
+                <path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.1 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.8-1.3z" />
+              </svg>
+              <span>Download on the App Store</span>
+            </a>
+            <a
+              href={appGetUrl("site_app")}
+              rel="noopener"
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-red-700 hover:text-red-800"
+            >
+              Open in App
+            </a>
+          </div>
 
           <h2 className="mt-8 text-xl font-bold text-gray-900">
             Varanasi news app and Gurugram news app
           </h2>
           <p className="mt-2 text-base leading-relaxed text-gray-700">
             Follow Varanasi, Gurugram and India news in 60-word updates, with the source named on
-            each story. City traffic, weather and civic alerts sit next to the day&apos;s reporting.
+            each story. City traffic, weather, power cut notices and civic alerts sit next to the
+            day&apos;s reporting.{" "}
+            <Link href="/varanasi-news" className="font-semibold text-red-700 underline underline-offset-2">
+              Varanasi News
+            </Link>
+            {" · "}
+            <Link href="/gurugram-news" className="font-semibold text-red-700 underline underline-offset-2">
+              Gurugram News
+            </Link>
+            {" · "}
+            <Link href="/purvanchal-news" className="font-semibold text-red-700 underline underline-offset-2">
+              Purvanchal Hindi News
+            </Link>
           </p>
 
           <h2 className="mt-8 text-xl font-bold text-gray-900">Local jobs app</h2>
@@ -179,46 +258,11 @@ export default function AppPage() {
             </a>
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
-            <a
-              href={appGetUrl("site_app")}
-              rel="noopener"
-              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-700 hover:text-red-800"
-            >
-              Open in App
-            </a>
-            <a
-              href={APP_PAGE_PLAY_URL}
-              rel="noopener"
-              className={STORE_BUTTON}
-              data-app-store="google-play"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
-                <path d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.7 2.2l-.1.1z" />
-                <path d="M16.1 15.6 13 12.5v-.2l3.1-3.1.1.1 3.7 2.1c1 .6 1 1.6 0 2.2l-3.8 2z" />
-                <path d="m16.2 15.5-3.2-3.2-9.4 9.4c.3.4.9.4 1.5.1l11.1-6.3" />
-                <path d="M16.2 8.5 5.1 2.2c-.6-.3-1.2-.3-1.5.1l9.4 9.4 3.2-3.2z" />
-              </svg>
-              <span>Get it on Google Play</span>
-            </a>
-            <a
-              href={APP_PAGE_STORE_URL}
-              rel="noopener"
-              className={STORE_BUTTON}
-              data-app-store="app-store"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
-                <path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.1 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.8-1.3z" />
-              </svg>
-              <span>Download on the App Store</span>
-            </a>
-          </div>
-
           {APP_QR_PATH && APP_QR_SIZE > 0 ? (
             <a
               href={APP_QR_GET_URL}
               rel="noopener"
-              className="mt-6 hidden w-fit flex-col items-center gap-1 md:flex"
+              className="mt-8 hidden w-fit flex-col items-center gap-1 md:flex"
               data-app-qr="site_qr"
             >
               <svg

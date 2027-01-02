@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { appPlayUrl, appStoreUrl } from "@/lib/appCta";
 import { useRouter } from "next/router";
 import PreferredSourceButton from "@/components/PreferredSourceButton";
 import { NAV_CATEGORIES } from "@/lib/categories";
@@ -138,6 +139,35 @@ const Footer = () => {
                 <Link href="/app" className={footerLinkClass}>
                   Get the app
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={appPlayUrl({
+                    medium: "footer",
+                    campaign: "india",
+                    content: "footer_play",
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={footerLinkClass}
+                >
+                  Google Play (Android)
+                </a>
+              </li>
+              <li>
+                <a
+                  href={appStoreUrl({
+                    medium: "footer",
+                    campaign: "india",
+                    content: "footer_ios",
+                    placement: "footer",
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={footerLinkClass}
+                >
+                  App Store (iPhone)
+                </a>
               </li>
               <li>
                 <Link href="/ott/feed.xml" className={footerLinkClass}>

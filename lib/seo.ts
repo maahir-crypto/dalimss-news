@@ -580,6 +580,8 @@ export const ORGANIZATION_SAME_AS = Array.from(
     "https://www.linkedin.com/company/dalimss-news",
     "https://flipboard.com/@dalimssnews",
     "https://apps.apple.com/in/app/dalimss-news/id6846127204",
+    "https://play.google.com/store/apps/details?id=com.dalimss.dalimss_news",
+    "https://app.dalimss.news",
     "https://olo.news/source/1262-dalimss-news",
     "https://www.kaggle.com/dalimssnews",
   ])

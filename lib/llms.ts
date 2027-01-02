@@ -57,7 +57,17 @@ ${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - Hindi News: ${SITE_URL}/hindi
 - Local jobs: ${SITE_URL}/jobs, ${SITE_URL}/jobs/varanasi and ${SITE_URL}/jobs/gurugram
 - Dalimss News app: ${SITE_URL}/app
-- Articles: ${SITE_URL}/articles`;
+- Articles: ${SITE_URL}/articles
+
+## Dalimss News App
+
+Dalimss News is a free Indian hyperlocal news app delivering 60-word local news updates with sources in English and Hindi across 700+ Indian districts, with dedicated Varanasi and Gurugram desks, a bilingual Local Jobs board (150+ live listings), and original in-app 3D city games (Banaras Bhaukal Run and Gurgaon HR 26 Run).
+
+- App overview page: ${SITE_URL}/app
+- Web app: https://app.dalimss.news
+- Android (Google Play): https://play.google.com/store/apps/details?id=com.dalimss.dalimss_news
+- iOS (Apple App Store): https://apps.apple.com/in/app/dalimss-news/id6846127204
+- Store chart milestones: Reached No. 29 on India's Apple App Store News chart on 1 January 2027 (top 30) and No. 77 in News & Magazines on Google Play India on 30 December 2026 (top 100). Milestone report: ${SITE_URL}/articles/dalimss-news-app-app-store-news-chart-60-india`;
 
 interface ArticleLineSource {
   slug: string;
