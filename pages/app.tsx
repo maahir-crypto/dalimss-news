@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 import {
-  APP_GAMES_URL,
   APP_HOME_DEEP_LINK,
   APP_JOBS_URL,
   APP_PLAY_LISTING_URL,
@@ -37,9 +36,9 @@ const APP_PAGE_FAQS = [
       "Yes. Local Jobs is the local jobs app inside Dalimss News, with a bilingual board of 150+ live listings across Varanasi and Gurugram.",
   },
   {
-    question: "Can I play Banaras Bhaukal Run and Gurgaon HR 26 Run in the app?",
+    question: "Which languages and places does the Dalimss News app cover?",
     answer:
-      "Yes. Banaras Bhaukal Run and Gurgaon HR 26 Run are original 3D city games that play inside the Dalimss News app with zero extra download.",
+      "The app offers short local news in Hindi and English. Readers can choose from more than 700 districts across India, and each news card names its source.",
   },
 ];
 
@@ -90,11 +89,7 @@ export default function AppPage() {
           "60-word hyperlocal news with sources in English and Hindi",
           "Coverage across 700+ Indian districts including Varanasi and Gurugram",
           "Bilingual Local Jobs board with 150+ live listings",
-          "Original in-app 3D city games: Banaras Bhaukal Run and Gurgaon HR 26 Run",
-        ],
-        award: [
-          "No. 29 on India App Store News Chart (1 January 2027)",
-          "No. 77 in News & Magazines on Google Play India (30 December 2026)",
+          "Power cut alerts, official notices and Dalimss videos",
         ],
         softwareHelp: {
           "@type": "CreativeWork",
@@ -240,22 +235,12 @@ export default function AppPage() {
           </p>
 
           <h2 className="mt-8 text-xl font-bold text-gray-900">
-            Banaras Bhaukal Run and Gurgaon HR 26 Run
+            Local alerts and news in Hindi and English
           </h2>
           <p className="mt-2 text-base leading-relaxed text-gray-700">
-            Two original, lightweight 3D city arcade drives play inside the app with zero extra
-            download: Banaras Bhaukal Run, with 11 Varanasi mohallas, UP 65 Auto and Scooty, and
-            on-foot mode; and Gurgaon HR 26 Run, with Golf Course Road, Rapid Metro, HR 26 SUV and
-            Sedan, and on-foot mode.
-          </p>
-          <p className="mt-3 text-base leading-relaxed text-gray-700">
-            <a
-              href={APP_GAMES_URL}
-              rel="noopener"
-              className="font-semibold text-red-700 underline underline-offset-2"
-            >
-              Open Games Hub
-            </a>
+            Choose your city or district to read short local news in Hindi or English.
+            The app also brings together power cut schedules, official notices, warnings
+            and Dalimss videos, with the source shown on every news card.
           </p>
 
           {APP_QR_PATH && APP_QR_SIZE > 0 ? (

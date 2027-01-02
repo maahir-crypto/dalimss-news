@@ -70,9 +70,9 @@ export function appleProviderToken(): string {
 }
 
 /**
- * App Store campaign link. Apple ignores utm_* query params, so when the
- * provider token is set every listing URL uses pt/ct/mt=8. Without the token
- * the bare listing URL is returned.
+ * App Store campaign link with UTM tags. Apple App Store Connect attributes
+ * campaigns through pt/ct/mt=8, which are also added when the provider token
+ * is set. No provider token is required for the listing to open.
  */
 export function appStoreUrl(opts: {
   medium: AppLinkMedium;
@@ -82,7 +82,13 @@ export function appStoreUrl(opts: {
   placement?: string;
 }): string {
   const token = appleProviderToken();
-  if (!token) return APP_STORE_LISTING_URL;
+  const utm = [
+    "utm_source=" + encodeURIComponent(opts.source ?? "website"),
+    "utm_medium=" + encodeURIComponent(opts.medium),
+    "utm_campaign=" + encodeURIComponent(opts.campaign + "_launch"),
+    "utm_content=" + encodeURIComponent(opts.content),
+  ].join("&");
+  if (!token) return `${APP_STORE_LISTING_URL}?${utm}`;
   const placement = (opts.placement || opts.content || "site").replace(
     /[^a-z0-9_]/gi,
     "_"
@@ -395,8 +401,8 @@ function financeCopy(lang: AppCtaLang): string {
 
 function gamesCopy(lang: AppCtaLang): string {
   return lang === "hi"
-    ? "60 शब्दों की खबरें पढ़ें और ऐप में Banaras Bhaukal Run या Gurgaon HR 26 Run खेलें।"
-    : "Read 60-word updates and play Banaras Bhaukal Run or Gurgaon HR 26 Run inside the Dalimss News app.";
+    ? "खेल और मनोरंजन की खबरें 60 शब्दों में Dalimss News ऐप पर पढ़ें।"
+    : "Read sports and entertainment news in 60 words in the Dalimss News app.";
 }
 
 function voicesCopy(lang: AppCtaLang): string {
@@ -490,7 +496,6 @@ export function appGetSectionFor(
     if (city === "gurgaon") return "site_gurgaon";
     return "site_civic";
   }
-  if (vertical === "games") return "site_games";
   if (vertical === "finance") return "site_finance";
   if (vertical === "voices") return "site_voices";
   if (city === "varanasi") return "site_varanasi";
@@ -502,7 +507,6 @@ export function appDeepLinkForStory(story: AppCtaStory): string {
   const vertical = appCtaVertical(story);
   const city = appCtaCity(story);
   if (vertical === "jobs") return appJobsDeepLink(city);
-  if (vertical === "games") return APP_GAMES_URL;
   if (vertical === "voices") return appSectionDeepLink("voices", story.slug);
   if (vertical === "education") return appSectionDeepLink("education");
   if (vertical === "technology") return appSectionDeepLink("technology");

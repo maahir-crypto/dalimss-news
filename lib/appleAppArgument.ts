@@ -1,5 +1,4 @@
 import {
-  APP_GAMES_URL,
   APP_HOME_DEEP_LINK,
   APP_STORE_ID,
   appCityDeepLink,
@@ -69,7 +68,6 @@ export function appleAppArgumentForStory(story: AppCtaStory): string {
   const city = appCtaCity(story);
   if (vertical === "jobs") return appJobsDeepLink(city);
   if (vertical === "voices") return appSectionDeepLink("voices", story.slug);
-  if (vertical === "games") return APP_GAMES_URL;
   if (vertical === "education") return appSectionDeepLink("education");
   if (vertical === "technology") return appSectionDeepLink("technology");
   if (vertical === "automotive") return appSectionDeepLink("automotive");

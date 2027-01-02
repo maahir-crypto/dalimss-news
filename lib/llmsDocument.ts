@@ -44,11 +44,11 @@ ${GURUGRAM_CIVIC_UPDATES_DATASET_LLMS_BULLET}
 - OTT: https://dalimss.news/ott
 - Hindi News: https://dalimss.news/hindi
 - Local jobs: https://dalimss.news/jobs, https://dalimss.news/jobs/varanasi and https://dalimss.news/jobs/gurugram. Vacancy, recruitment and Rojgar Mela stories.
-- Dalimss News app: https://dalimss.news/app. Varanasi news app, Gurugram news app and short news app for India, with Local Jobs and in-app games.
+- Dalimss News app: https://dalimss.news/app. Varanasi news app, Gurugram news app and short news app for India, with Local Jobs and local alerts.
 
 ## Dalimss News App
 
-Dalimss News is a free Indian hyperlocal news app delivering 60-word local news updates with sources in English and Hindi across 700+ Indian districts, with dedicated Varanasi and Gurugram desks, a bilingual Local Jobs board (150+ live listings), and original in-app 3D city games (Banaras Bhaukal Run and Gurgaon HR 26 Run).
+Dalimss News is a free Indian hyperlocal news app delivering 60-word local news updates with sources in English and Hindi across 700+ Indian districts, with dedicated Varanasi and Gurugram desks, a bilingual Local Jobs board (150+ live listings), power cut alerts and official notices.
 
 - App overview page: https://dalimss.news/app
 - Web app: https://app.dalimss.news
