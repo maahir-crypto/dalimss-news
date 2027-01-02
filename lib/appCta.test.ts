@@ -395,7 +395,7 @@ assert.equal(
   assert.ok(src.indexOf('appCtaSlot === "after-related"') > related);
 }
 
-// App Store link falls back to the bare listing until the provider token is set
+// App Store link carries UTM tags even before the Apple provider token is set
 assert.equal(
   appStoreUrl({
     medium: "inline",
@@ -403,11 +403,17 @@ assert.equal(
     content: "article_mid",
     source: "dalimss_news",
   }),
-  "https://apps.apple.com/in/app/dalimss-news/id6846127204"
+  "https://apps.apple.com/in/app/dalimss-news/id6846127204?utm_source=dalimss_news&utm_medium=inline&utm_campaign=varanasi_launch&utm_content=article_mid"
 );
-assert.equal(varanasi.iosHref, "https://apps.apple.com/in/app/dalimss-news/id6846127204");
-assert.ok(varanasi.iosHref.startsWith("https://apps.apple.com/"));
-assert.equal(varanasi.iosHref.includes("utm_"), false);
+{
+  const ios = new URL(varanasi.iosHref);
+  assert.equal(ios.origin + ios.pathname, "https://apps.apple.com/in/app/dalimss-news/id6846127204");
+  assert.equal(ios.searchParams.get("utm_source"), "dalimss_news");
+  assert.equal(ios.searchParams.get("utm_medium"), "inline");
+  assert.equal(ios.searchParams.get("utm_campaign"), "varanasi_launch");
+  assert.ok(ios.searchParams.get("utm_content"));
+  assert.equal(ios.searchParams.has("pt"), false);
+}
 assert.equal(purvanchal?.iosButton, "App Store से डाउनलोड करें");
 
 {
@@ -481,9 +487,8 @@ const games = appCtaForStory({
   language: "en",
 });
 assert.equal(games?.vertical, "games");
-assert.equal(games?.deepHref, "https://app.dalimss.news/app?tab=games");
-assert.ok(games?.text.includes("Banaras Bhaukal Run"));
-assert.ok(games?.text.includes("Gurgaon HR 26 Run"));
+assert.equal(games?.deepHref, "https://app.dalimss.news/app");
+assert.ok(games?.text.includes("60 words"));
 
 const finance = appCtaForStory({
   title: "How SIP and EMI calculators work",
@@ -594,8 +599,7 @@ for (const text of [
   const appPage = readFileSync(new URL("../pages/app.tsx", import.meta.url), "utf8");
   assert.ok(appPage.includes("MobileApplication"));
   assert.ok(appPage.includes("operatingSystem"));
-  assert.ok(appPage.includes("Banaras Bhaukal Run"));
-  assert.ok(appPage.includes("Gurgaon HR 26 Run"));
+  assert.equal(/games|Banaras Bhaukal Run|Gurgaon HR 26 Run/i.test(appPage), false);
   assert.ok(appPage.includes("150+ live listings"));
   for (const keyword of [
     "Dalimss News app",

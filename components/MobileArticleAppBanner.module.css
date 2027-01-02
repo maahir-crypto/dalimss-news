@@ -1,0 +1,80 @@
+.bar {
+  display: none;
+}
+
+@media (max-width: 767px) and (min-height: 420px) {
+  .bar {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    max-height: 12vh;
+    max-height: 12dvh;
+    box-sizing: border-box;
+    border: 1px solid #7f1d1d;
+    border-radius: 999px;
+    background: #991b1b;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+  }
+  .bar[hidden] {
+    display: none;
+  }
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link svg {
+  flex-shrink: 0;
+}
+
+.close {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.link:focus-visible,
+.close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

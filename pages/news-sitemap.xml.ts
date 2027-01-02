@@ -11,7 +11,7 @@ import {
   setCrawlerFileCache,
 } from "@/lib/publicCache";
 import { xmlEscape } from "@/lib/xml";
-import { SITE_URL, canonicalArticleSlug, toISOWithTZ } from "@/lib/seo";
+import { SITE_URL, absoluteImageUrl, canonicalArticleSlug, toISOWithTZ } from "@/lib/seo";
 import { validDate } from "@/lib/sitemapDates";
 
 const NewsSitemap = () => null;
@@ -39,6 +39,8 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
       category: true,
       createdAt: true,
       language: true,
+      mediaUrl: true,
+      mediaType: true,
     },
     orderBy: {
       createdAt: "desc",
@@ -48,7 +50,7 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
 
   const byLoc = new Map<
     string,
-    { loc: string; title: string; createdAt: Date; language: string; canonical: boolean }
+    { loc: string; title: string; createdAt: Date; language: string; canonical: boolean; image: string | null }
   >();
 
   for (const article of articles) {
@@ -69,6 +71,13 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
     if (publishedAt < twoDaysAgo || publishedAt > now) continue;
 
     const loc = `${SITE_URL}/articles/${slug}`;
+    let image: string | null = null;
+    if (article.mediaUrl && article.mediaType !== "video") {
+      const candidate = absoluteImageUrl(article.mediaUrl);
+      if (candidate.startsWith("https://") || candidate.startsWith("http://")) {
+        image = candidate;
+      }
+    }
     const existing = byLoc.get(loc);
     const canonical = article.slug === slug;
     if (existing && (existing.canonical || !canonical)) continue;
@@ -79,6 +88,7 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
       createdAt: publishedAt,
       language: article.language === "hi" ? "hi" : "en",
       canonical,
+      image,
     });
   }
 
@@ -94,14 +104,18 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
         </news:publication>
         <news:publication_date>${xmlEscape(toISOWithTZ(article.createdAt))}</news:publication_date>
         <news:title>${xmlEscape(article.title)}</news:title>
-      </news:news>
+      </news:news>${article.image ? `
+      <image:image>
+        <image:loc>${xmlEscape(article.image)}</image:loc>
+      </image:image>` : ""}
     </url>`
     )
     .join("");
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${urls}
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}
 </urlset>
 `;
 

@@ -171,8 +171,13 @@ export function ArticleJsonLd({
     ),
     description,
     image,
+    url,
     datePublished: toISOWithTZ(publishedAt),
-    dateModified: toISOWithTZ(modifiedAt),
+    dateModified: toISOWithTZ(
+      new Date(modifiedAt).getTime() < new Date(publishedAt).getTime()
+        ? publishedAt
+        : modifiedAt
+    ),
     inLanguage: article.language === "hi" ? "hi" : "en-IN",
     articleSection: article.category || "News",
     isAccessibleForFree: true,
@@ -193,6 +198,7 @@ export function ArticleJsonLd({
       "@type": "NewsMediaOrganization",
       "@id": ORGANIZATION_ID,
       name: SITE_NAME,
+      url: SITE_URL + "/",
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/logo-square.png`,

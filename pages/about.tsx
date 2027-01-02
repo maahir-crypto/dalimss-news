@@ -203,6 +203,15 @@ export default function AboutPage() {
               page.
             </p>
             <p>
+              The free{" "}
+              <Link href="/app" className="underline" data-hub-app-link="about">
+                Dalimss News app
+              </Link>{" "}
+              for Android and iPhone delivers local news in 60 words, in Hindi and
+              English, with the source on every news card. It reached No. 29 on
+              India&apos;s App Store News chart on 1 January 2027.
+            </p>
+            <p>
               Our aim is straightforward: to produce timely, credible and
               accessible journalism that keeps readers informed about the places
               in which they live, work and participate.

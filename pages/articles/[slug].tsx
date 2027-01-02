@@ -134,6 +134,8 @@ import {
 import { RelatedArticles } from "@/components/RelatedArticles";
 import AdSlot from "@/components/AdSlot";
 import AppInstallCta from "@/components/AppInstallCta";
+import MobileArticleAppBanner from "@/components/MobileArticleAppBanner";
+import { appPlayUrl as mobileBannerPlayUrl, appStoreUrl as mobileBannerStoreUrl, APP_UTM_SOURCE_STORY } from "@/lib/appCta";
 import { appCtaForStory, appCtaPlacement } from "@/lib/appCta";
 import { rehypeAppMidSlot } from "@/lib/appMidSlot";
 import {
@@ -940,6 +942,25 @@ const ArticlePage: React.FC<Props> = ({
         }
       />
       {appCta && appCtaSlot === "after-related" && <AppInstallCta cta={appCta} />}
+      {appCta && (
+        <MobileArticleAppBanner
+          key={article.slug}
+          lang={isHindi ? "hi" : "en"}
+          playHref={mobileBannerPlayUrl({
+            source: APP_UTM_SOURCE_STORY,
+            medium: "banner",
+            campaign: appCta.city === "generic" ? "india" : appCta.city,
+            content: "mobile_article_banner",
+          })}
+          iosHref={mobileBannerStoreUrl({
+            source: APP_UTM_SOURCE_STORY,
+            medium: "banner",
+            campaign: appCta.city === "generic" ? "india" : appCta.city,
+            content: "mobile_article_banner",
+            placement: "mobile_article_banner",
+          })}
+        />
+      )}
     </article>
     </>
   );

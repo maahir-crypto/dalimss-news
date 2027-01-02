@@ -186,6 +186,11 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
             {copy.intro}
           </p>
+          <p className="mt-2 text-sm">
+            <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="purvanchal">
+              Dalimss News के फ्री ऐप में पूर्वांचल की खबरें 60 शब्दों में पढ़ें
+            </Link>
+          </p>
           <HubUpdatedTime iso={latestIso} lang="hi" />
           <p className="mt-1 text-xs text-gray-400">
             {totalCount} खबर{totalCount === 1 ? "" : "ें"}

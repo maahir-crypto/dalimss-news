@@ -334,6 +334,17 @@ export default function TopicHubPage({
             >
               {appLink.label}
             </a>
+            {". "}
+            <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="topic">
+              Download the Dalimss News app for Android and iPhone
+            </Link>
+          </p>
+        )}
+        {!appLink && page === 1 && (
+          <p className="mb-8 border-t border-gray-200 pt-5 text-base text-gray-800">
+            <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="topic">
+              Read 60-word news in the free Dalimss News app
+            </Link>
           </p>
         )}
 

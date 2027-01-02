@@ -275,6 +275,13 @@ export default function CategoryPage({
           <p className="text-xs text-gray-400 mt-1">
             {totalCount} article{totalCount !== 1 ? "s" : ""} published
           </p>
+          {(educationHub || category.name === "Education" || category.name === "Technology" || category.name === "Automotive") && (
+            <p className="mt-2 text-sm">
+              <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="category">
+                Get short news updates in the free Dalimss News app
+              </Link>
+            </p>
+          )}
           <HubUpdatedTime iso={latestIso} className="text-xs text-gray-500 mt-1" />
         </div>
 
