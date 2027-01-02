@@ -312,6 +312,15 @@ export function trimTitleAtWordBoundary(value: string, maxLength = 60): string {
   return stripDanglingTitleWords(result, originalContinued).text;
 }
 
+/** Keep moderately long headlines intact in search titles, dropping only the brand. */
+export function articleDocumentTitle(title: string, includeBrand: boolean): string {
+  const text = title.replace(/\s+/g, " ").trim();
+  const branded = includeBrand ? text + " | " + SITE_NAME : text;
+  if (branded.length <= 60) return branded;
+  if (text.length <= 75) return text;
+  return trimTitleAtWordBoundary(text, 70);
+}
+
 function normalizeTitleForCompare(value: string): string {
   return decodeEntities(value)
     .replace(/[\u2018\u2019]/g, "'")
@@ -449,9 +458,22 @@ export function metaDescription(text: string, max = 155): string {
 
   const windowText = source.slice(0, max);
   const boundary = lastSentenceBoundary(windowText, devanagari);
-  const fragment =
-    boundary >= 80 ? windowText.slice(0, boundary) : cutAtLastWord(windowText);
-  return finishMetaDescription(fragment, devanagari);
+  if (boundary >= 80) {
+    return finishMetaDescription(windowText.slice(0, boundary), devanagari);
+  }
+  const fragment = cutAtLastWord(windowText);
+  const words = fragment.split(" ");
+  const dangling = new Set([
+    ...DANGLING_TITLE_WORDS, "an", "is", "are", "was", "were", "has", "have",
+    "had", "that", "which", "their", "but", "because", "if", "while", "as",
+    "its", "at", "का", "की", "के", "को", "में", "पर", "से", "और", "या", "ने",
+  ]);
+  while (words.length > 3) {
+    const last = words[words.length - 1].toLowerCase().replace(/[,;:]+$/, "");
+    if (!dangling.has(last)) break;
+    words.pop();
+  }
+  return finishMetaDescription(words.join(" "), devanagari);
 }
 
 /** Prefer an editor-written SEO description, then fall back to the body. */
@@ -465,7 +487,8 @@ export function articleMetaDescription(article: {
     explicit ||
     toPlainText(article.excerpt || "") ||
     toPlainText(article.content || "");
-  return metaDescription(source);
+  // Legacy datelines used a long dash between the city and the first sentence.
+  return metaDescription(source.replace(/^([A-Z][A-Z .'-]{1,30}?)\s+[\u2013\u2014]\s+/, "$1: "));
 }
 
 /** An edit counts only when updatedAt is more than two hours after publication. */

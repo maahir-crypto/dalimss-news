@@ -154,7 +154,7 @@ import {
   isNewsroomByline,
   articleBreadcrumbName,
   metaTitleIsTruncatedHeadline,
-  trimTitleAtWordBoundary,
+  articleDocumentTitle,
 } from "@/lib/seo";
 import { articleBreadcrumbCategory, getCategoriesByDbValue } from "@/lib/categories";
 import {
@@ -314,8 +314,9 @@ const ArticlePage: React.FC<Props> = ({
   // Only the document title is shortened. H1, og:title, and the headline stay full.
   const documentTitle = isEducationArticle
     ? educationDocumentTitle(rawMetaTitle ? seoTitle : plainTitle)
-    : trimTitleAtWordBoundary(
-        rawMetaTitle ? seoTitle : `${plainTitle} | Dalimss News`
+    : articleDocumentTitle(
+        rawMetaTitle ? seoTitle : plainTitle,
+        !rawMetaTitle
       );
   const readMinutes = article.content
     ? readTimeMinutes(article.content)
@@ -991,6 +992,55 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     article = await prisma.article.findFirst({
       where: whereClause,
     });
+
+    // Older articles without a category still link to stories on the same topic.
+    if (article && !article.category) {
+      const terms = relatedSearchTerms(article.title);
+      try {
+        const legacyLanguage = article.language === "hi"
+          ? { language: "hi" }
+          : { NOT: { language: "hi" } };
+        const relatedSelect = {
+          id: true, slug: true, title: true, mediaUrl: true, createdAt: true,
+          category: true, customAuthor: true, tags: true,
+        } as const;
+        const matching = terms.length
+          ? await prisma.article.findMany({
+              where: {
+                AND: [
+                  legacyLanguage,
+                  { OR: terms.map((term) => ({ title: { contains: term, mode: "insensitive" as const } })) },
+                ],
+                id: { not: article.id },
+              },
+              select: relatedSelect,
+              orderBy: { createdAt: "desc" },
+              take: 30,
+            })
+          : [];
+        let picked = rankRelatedStories(article, matching);
+        if (picked.length < 6) {
+          const recent = await prisma.article.findMany({
+            where: { AND: [legacyLanguage], id: { not: article.id } },
+            select: relatedSelect,
+            orderBy: { createdAt: "desc" },
+            take: 12,
+          });
+          picked = rankRelatedStories(article, picked.concat(recent));
+        }
+        relatedArticles = picked.map((item) => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          mediaUrl: item.mediaUrl,
+          createdAt: item.createdAt,
+          category: item.category,
+          customAuthor: item.customAuthor,
+        }));
+      } catch (err) {
+        console.error("Related stories for uncategorised article failed:", err);
+      }
+    }
 
     // Fetch related articles from the same category
     if (article && article.category) {

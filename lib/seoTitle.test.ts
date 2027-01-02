@@ -4,6 +4,9 @@ import { CATEGORIES } from "./categories";
 import {
   HUB_BREADCRUMB_LIST_NAMES,
   articleBreadcrumbName,
+  articleDocumentTitle,
+  articleMetaDescription,
+  metaDescription,
   breadcrumbListJsonLd,
   trimTitleAtWordBoundary,
 } from "./seo";
@@ -177,6 +180,19 @@ function assertWordBoundary(full: string): void {
   const education = CATEGORIES.find((item) => item.slug === "education");
   assert.ok(education?.intro?.includes("CBSE and UP Board"));
   assert.equal(education?.intro?.includes("\u2014"), false);
+}
+
+{
+  assert.equal(articleDocumentTitle("Varanasi traffic update", true), "Varanasi traffic update | Dalimss News");
+  const headline = "Two-Day Water Supply Disruption in Varanasi Ahead of New Year";
+  assert.equal(articleDocumentTitle(headline, true), headline);
+  const long = articleDocumentTitle("Varanasi residents receive a new drinking water supply schedule from the municipal department this winter", true);
+  assert.ok(long.length <= 70, long);
+  const desc = metaDescription("Residents of Varanasi are set to face a two-day disruption in drinking water supply as the Jal Kal Department undertakes major maintenance work at the Bhadaini Pump House.");
+  assert.ok(desc.length <= 155, desc);
+  assert.equal(/\b(at|the)\.$/.test(desc), false, desc);
+  assert.equal(metaDescription("Power cut in Sigra."), "Power cut in Sigra.");
+  assert.equal(articleMetaDescription({ content: "VARANASI " + String.fromCharCode(8212) + " A major power cut affected homes." }), "VARANASI: A major power cut affected homes.");
 }
 
 console.log("seoTitle.test.ts ok");
