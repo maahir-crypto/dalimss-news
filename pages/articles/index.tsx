@@ -68,15 +68,14 @@ export default function AllArticlesPage({
   const canonicalUrl = `${siteUrl}${listingPath("/articles", page)}`;
   const pageTitle =
     page > 1
-      ? `All Varanasi News Articles | Page ${page} | Dalimss News`
-      : "All Varanasi News Articles | सभी खबरें - Dalimss News";
+      ? `All News Articles | Page ${page} | Dalimss News`
+      : "All News Articles | Dalimss News";
 
   return (
     <>
       <Head>
         <title>{pageTitle}</title>
-        <meta name="description" content="Read all Varanasi news articles on Dalimss News. वाराणसी की ताजा खबरें और समाचार सिर्फ Dalimss News पर पढ़ें।" />
-        <meta name="keywords" content="Varanasi news articles, वाराणसी समाचार, latest news Varanasi, uttar pradesh news" />
+        <meta name="description" content="Browse all Dalimss News articles, including Varanasi and Gurugram news, education, technology, automotive and stories from across India." />
         <link rel="canonical" href={canonicalUrl} />
         {listingArchiveRobots(page) && (
           <meta name="robots" key="robots" content={listingArchiveRobots(page)!} />
@@ -94,17 +93,22 @@ export default function AllArticlesPage({
         {page < totalPages && (
           <link rel="next" href={`${siteUrl}/articles?page=${page + 1}`} />
         )}
-        <meta name="geo.region" content="IN-UP" />
-        <meta name="geo.placename" content="Varanasi, Uttar Pradesh" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Dalimss News" />
         <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content="वाराणसी की ताजा खबरें और समाचार सिर्य Dalimss News पर पड़ें।" />
+        <meta property="og:description" content="Browse all Dalimss News articles, including Varanasi and Gurugram news, education, technology, automotive and stories from across India." />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:locale" content="hi_IN" />
+        <meta property="og:locale" content="en_IN" />
       </Head>
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-0">
         
+        <header className="pt-8 mb-8">
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-gray-900">
+            {page > 1 ? `All News Articles, Page ${page}` : "All News Articles"}
+          </h1>
+          <p className="mt-2 max-w-3xl text-gray-600">Browse all Dalimss News articles, including Varanasi and Gurugram news, education, technology, automotive and stories from across India.</p>
+        </header>
+
         {/* HERO SECTION */}
         <section className="mb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -131,9 +135,9 @@ export default function AllArticlesPage({
                 )}
                 <div className="p-6 bg-white absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-20 text-white">
                   <Link href={articlePath(heroArticle.slug)}>
-                    <h1 className="text-3xl md:text-4xl font-serif font-bold leading-tight mb-2 hover:text-red-400 transition-colors">
+                    <h2 className="text-3xl md:text-4xl font-serif font-bold leading-tight mb-2 hover:text-red-400 transition-colors">
                       {heroTitle}
-                    </h1>
+                    </h2>
                   </Link>
                   <p className="hidden md:block text-gray-200 text-sm line-clamp-2 max-w-2xl">
                     {heroExcerpt}
