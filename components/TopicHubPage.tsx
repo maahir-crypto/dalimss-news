@@ -101,6 +101,25 @@ export default function TopicHubPage({
         }
       : {}),
     ...(latestUpdateIso ? { dateModified: latestUpdateIso } : {}),
+    ...(hub.place
+      ? {
+          spatialCoverage: {
+            "@type": "City",
+            name: hub.place.name,
+            ...(hub.place.alternateName?.length
+              ? { alternateName: hub.place.alternateName }
+              : {}),
+            ...(hub.place.containedIn
+              ? {
+                  containedInPlace: {
+                    "@type": "State",
+                    name: hub.place.containedIn,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
     publisher: {
       "@type": "NewsMediaOrganization",
       "@id": ORGANIZATION_ID,
@@ -111,6 +130,17 @@ export default function TopicHubPage({
         width: 512,
         height: 512,
       },
+      ...(hub.place
+        ? {
+            areaServed: {
+              "@type": "City",
+              name: hub.place.name,
+              ...(hub.place.alternateName?.length
+                ? { alternateName: hub.place.alternateName }
+                : {}),
+            },
+          }
+        : {}),
     },
   };
 

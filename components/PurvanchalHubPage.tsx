@@ -70,8 +70,28 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
     isPartOf: {
       "@id": WEBSITE_ID,
     },
+    spatialCoverage: district
+      ? {
+          "@type": "AdministrativeArea",
+          name: district.nameHi,
+          alternateName: [`${district.nameEn} district`, district.nameEn],
+          containedInPlace: { "@type": "State", name: "Uttar Pradesh" },
+        }
+      : {
+          "@type": "AdministrativeArea",
+          name: "पूर्वांचल",
+          alternateName: ["Purvanchal", "Eastern Uttar Pradesh", "पूर्वी उत्तर प्रदेश"],
+          containedInPlace: { "@type": "State", name: "Uttar Pradesh" },
+        },
     publisher: {
+      "@type": "NewsMediaOrganization",
       "@id": ORGANIZATION_ID,
+      name: SITE_NAME,
+      areaServed: {
+        "@type": "AdministrativeArea",
+        name: "पूर्वांचल",
+        alternateName: ["Purvanchal", "Eastern Uttar Pradesh", "पूर्वी उत्तर प्रदेश"],
+      },
     },
     about: district
       ? {
