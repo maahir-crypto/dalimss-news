@@ -47,8 +47,16 @@ const bhu = TOPIC_HUBS.bhu;
       slug: "campus-notes",
       category: "Education",
     }),
-    true
+    false
   );
+  assert.equal(articleMatchesTopicHub(bhu, { title: "IIT BHU announces new research programme" }), true);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["kashi-vishwanath"], { title: "Gurugram rail corridor opens" }), false);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["kashi-vishwanath"], { title: "Kashi Vishwanath darshan timings" }), true);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["varanasi-airport"], { title: "Airtel inflight roaming guide" }), false);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["varanasi-airport"], { title: "Varanasi flight diversions during fog" }), true);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["varanasi-infrastructure"], { title: "Gurugram road widening" }), false);
+  assert.equal(articleMatchesTopicHub(TOPIC_HUBS["varanasi-infrastructure"], { title: "Varanasi road widening" }), true);
+  assert.ok(JSON.stringify(topicHubArticleWhere(TOPIC_HUBS["varanasi-infrastructure"])).includes("Varanasi"));
   assert.deepEqual(
     topicHubPathsForArticle({
       language: "en",

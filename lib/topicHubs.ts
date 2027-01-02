@@ -47,6 +47,10 @@ export type TopicHubConfig = {
   canonicalPath: string;
   feedPath?: string;
   keywords: string[];
+  /** Generic terms that identify this topic only in Varanasi stories. */
+  localKeywords?: string[];
+  /** Topic hubs that should list only stories specifically about the topic. */
+  specificTopic?: boolean;
   backgroundLinks: { label: string; href: string }[];
   faqs: { question: string; answer: string }[];
 };
@@ -204,7 +208,8 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Latest Banaras Hindu University updates, admissions, campus notices, student issues, research, events and education reporting from Varanasi.",
     canonicalPath: "/bhu-news",
-    keywords: ["BHU", "Banaras Hindu University", "IIT BHU", "campus", "admission"],
+    specificTopic: true,
+    keywords: ["BHU", "Banaras Hindu University", "Benaras Hindu University", "बीएचयू"],
     backgroundLinks: [
       { label: "Education news", href: "/category/education" },
       { label: "Varanasi news", href: "/varanasi-news" },
@@ -234,7 +239,9 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Updates on roads, bridges, transport, airport connectivity, civic works, smart city projects and public infrastructure in Varanasi and Eastern Uttar Pradesh.",
     canonicalPath: "/varanasi-infrastructure",
-    keywords: ["Varanasi infrastructure", "road", "bridge", "metro", "transport", "smart city"],
+    specificTopic: true,
+    keywords: ["Varanasi infrastructure", "Varanasi Development Authority", "VDA"],
+    localKeywords: ["road", "bridge", "metro", "transport", "smart city", "flyover", "railway", "underpass"],
     backgroundLinks: [
       { label: "Varanasi news", href: "/varanasi-news" },
       { label: "Uttar Pradesh news", href: "/category/uttar-pradesh" },
@@ -265,7 +272,8 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Kashi Vishwanath Temple and corridor updates covering pilgrim facilities, administration, festivals, tourism, security and civic arrangements in Varanasi.",
     canonicalPath: "/kashi-vishwanath-news",
-    keywords: ["Kashi Vishwanath", "Vishwanath Temple", "corridor", "pilgrim", "temple"],
+    specificTopic: true,
+    keywords: ["Kashi Vishwanath", "Vishwanath Temple", "Vishwanath Dham", "Vishwanath corridor", "Vishwanath mandir", "काशी विश्वनाथ"],
     backgroundLinks: [
       { label: "Varanasi news", href: "/varanasi-news" },
       { label: "Culture coverage", href: "/category/entertainment" },
@@ -295,7 +303,9 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Lal Bahadur Shastri International Airport updates, flight changes, expansion plans, passenger advisories and airport connectivity reports.",
     canonicalPath: "/varanasi-airport-news",
-    keywords: ["Varanasi Airport", "Lal Bahadur Shastri Airport", "flight", "airport expansion"],
+    specificTopic: true,
+    keywords: ["Varanasi Airport", "Lal Bahadur Shastri Airport", "Lal Bahadur Shastri International Airport", "Babatpur Airport"],
+    localKeywords: ["airport", "flight", "airline"],
     backgroundLinks: [
       { label: "Varanasi infrastructure", href: "/varanasi-infrastructure" },
       { label: "Varanasi news", href: "/varanasi-news" },
@@ -358,6 +368,13 @@ function topicHubHaystack(article: TopicHubMatchArticle): string {
     .toLowerCase();
 }
 
+const TOPIC_LOCATION_KEYWORDS = ["Varanasi", "Banaras", "Kashi", "Babatpur", "वाराणसी", "बनारस"];
+
+function matchesTopicKeyword(haystack: string, keyword: string): boolean {
+  const value = keyword.toLowerCase();
+  return haystack.includes(value);
+}
+
 /** True when a lightweight field contains one of the hub keywords. */
 export function articleMatchesTopicHub(
   hub: TopicHubConfig,
@@ -366,8 +383,11 @@ export function articleMatchesTopicHub(
   if (article.language === "hi") return false;
   const haystack = topicHubHaystack(article);
   if (!haystack) return false;
-  return hub.keywords.some((keyword) =>
-    haystack.includes(keyword.toLowerCase())
+  if (hub.keywords.some((keyword) => matchesTopicKeyword(haystack, keyword))) return true;
+  if (!hub.localKeywords?.length) return false;
+  return (
+    TOPIC_LOCATION_KEYWORDS.some((keyword) => matchesTopicKeyword(haystack, keyword)) &&
+    hub.localKeywords.some((keyword) => matchesTopicKeyword(haystack, keyword))
   );
 }
 
@@ -388,15 +408,39 @@ export function topicHubKeywordWhere(keyword: string) {
 }
 
 export function topicHubArticleWhere(hub: TopicHubConfig) {
+  const keywords = hub.keywords.flatMap((keyword) => topicHubKeywordWhere(keyword));
+  const local = hub.localKeywords?.length
+    ? [{
+        AND: [
+          { OR: TOPIC_LOCATION_KEYWORDS.flatMap((keyword) => topicHubKeywordWhere(keyword)) },
+          { OR: hub.localKeywords.flatMap((keyword) => topicHubKeywordWhere(keyword)) },
+        ],
+      }]
+    : [];
   return {
     AND: [
       { NOT: { language: "hi" } },
       { slug: listingSlugNotIn() },
-      {
-        OR: hub.keywords.flatMap((keyword) => topicHubKeywordWhere(keyword)),
-      },
+      ...(local.length
+        ? [{ OR: [...keywords, ...local] }]
+        : [{ OR: keywords }]),
     ],
   };
+}
+
+/** Contextual links only when the headline itself names the local topic. */
+export function localTopicLinksForHeadline(article: TopicHubMatchArticle): { href: string; label: string }[] {
+  if (article.language === "hi" || !article.title) return [];
+  const title = article.title.toLowerCase();
+  return Object.values(TOPIC_HUBS)
+    .filter((hub) => {
+      if (!hub.specificTopic || !articleMatchesTopicHub(hub, article)) return false;
+      if (hub.keywords.some((keyword) => matchesTopicKeyword(title, keyword))) return true;
+      const local = TOPIC_LOCATION_KEYWORDS.some((keyword) => title.includes(keyword.toLowerCase()));
+      return local && Boolean(hub.localKeywords?.some((keyword) => title.includes(keyword.toLowerCase())));
+    })
+    .slice(0, 2)
+    .map((hub) => ({ href: hub.canonicalPath, label: hub.title }));
 }
 
 /**
@@ -485,18 +529,20 @@ export function makeTopicHubServerSideProps(
           },
         }),
         prisma.article.findMany({
-          where: {
-            AND: [
-              { NOT: { language: "hi" } },
-              { slug: listingSlugNotIn() },
-              {
-                OR: hub.keywords.flatMap((keyword) => [
-                  { category: { contains: keyword, mode: "insensitive" as const } },
-                  { slug: { contains: keyword.replace(/\s+/g, "-"), mode: "insensitive" as const } },
-                ]),
+          where: hub.specificTopic
+            ? articleWhere
+            : {
+                AND: [
+                  { NOT: { language: "hi" } },
+                  { slug: listingSlugNotIn() },
+                  {
+                    OR: hub.keywords.flatMap((keyword) => [
+                      { category: { contains: keyword, mode: "insensitive" as const } },
+                      { slug: { contains: keyword.replace(/\s+/g, "-"), mode: "insensitive" as const } },
+                    ]),
+                  },
+                ],
               },
-            ],
-          },
           select: { slug: true, title: true, createdAt: true },
           orderBy: [{ createdAt: "desc" }, { slug: "asc" }],
           take: 12,

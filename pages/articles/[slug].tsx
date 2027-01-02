@@ -110,6 +110,7 @@ interface Props {
    */
   cityHubLink?: { href: string; label: string } | null;
   educationTopicLinks?: { href: string; label: string }[];
+  localTopicLinks?: { href: string; label: string }[];
   /**
    * Civic tracker link for a Varanasi story in a civic group.
    * Chosen in getStaticProps so the anchor is in the first HTML.
@@ -198,6 +199,7 @@ const ArticlePage: React.FC<Props> = ({
   cityHubLink = null,
   civicUpdatesLink = null,
   educationTopicLinks = [],
+  localTopicLinks = [],
 }) => {
   const { data: session } = useSession();
   
@@ -950,6 +952,21 @@ const ArticlePage: React.FC<Props> = ({
         </nav>
       )}
 
+      {localTopicLinks.length > 0 && (
+        <nav aria-label={isHindi ? "संबंधित स्थानीय समाचार" : "Related local topics"} className="mt-8 text-sm leading-7 text-gray-700">
+          <span className="mr-2 font-semibold">{isHindi ? "ज़िले की और खबरें:" : "More local coverage:"}</span>
+          {localTopicLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="mr-3 inline-block font-semibold text-red-700 underline underline-offset-2"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )}
+
       {/* RELATED ARTICLES */}
       <RelatedArticles
         articles={relatedArticles}
@@ -1263,6 +1280,26 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     }
   }
 
+  let localTopicLinks: { href: string; label: string }[] = [];
+  try {
+    if (article.language === "hi") {
+      const districts = await import("@/lib/purvanchal");
+      const matched = districts.purvanchalDistrictsForArticle(article);
+      matched.sort((a, b) =>
+        Number(article!.slug.startsWith(b + "-")) - Number(article!.slug.startsWith(a + "-"))
+      );
+      localTopicLinks = matched.slice(0, 2).flatMap((slug) => {
+        const district = districts.PURVANCHAL_DISTRICTS.find((item) => item.slug === slug);
+        return district ? [{ href: "/purvanchal-news/" + slug, label: district.nameHi + " समाचार" }] : [];
+      });
+    } else {
+      const topics = await import("@/lib/topicHubs");
+      localTopicLinks = topics.localTopicLinksForHeadline(article);
+    }
+  } catch (err) {
+    console.error("Local topic links failed:", err);
+  }
+
   const cityAnchors = articleCityAnchors(article);
 
   return {
@@ -1295,6 +1332,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       bodyContent,
       translationArticles,
       educationTopicLinks,
+      localTopicLinks,
       cityHubLink: cityAnchors.hub,
       civicUpdatesLink: cityAnchors.civic,
     },
