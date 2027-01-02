@@ -112,11 +112,12 @@ function withoutEmEnDashes(value: string): string {
   return value.replace(/\u2014/g, "-").replace(/\u2013/g, "-");
 }
 
-function joinLlmsTxt(latestLines: string[], priceGuideMarkdown: string): string {
+function joinLlmsTxt(latestLines: string[], priceGuideMarkdown: string, deskStories: string): string {
   const latest = ["## Latest articles", "", ...latestLines].join("\n");
   return [
     LLMS_TXT_MAIN.trimEnd(),
     LLMS_CITY_COVERAGE.trimEnd(),
+    ...(deskStories.trim() ? [deskStories.trim()] : []),
     priceGuideMarkdown.trimEnd(),
     LLMS_HOW_TO_CITE.trimEnd(),
     latest.trimEnd(),
@@ -145,9 +146,10 @@ function capLlmsTxt(body: string): string {
 
 export function buildLlmsTxt(
   latestLines: string[],
-  priceGuideMarkdown: string
+  priceGuideMarkdown: string,
+  deskStories = ""
 ): string {
   return capLlmsTxt(
-    withoutEmEnDashes(joinLlmsTxt(latestLines, priceGuideMarkdown))
+    withoutEmEnDashes(joinLlmsTxt(latestLines, priceGuideMarkdown, deskStories))
   );
 }
