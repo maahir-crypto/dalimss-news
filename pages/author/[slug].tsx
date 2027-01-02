@@ -11,6 +11,7 @@ import {
   SITE_URL,
   SITE_NAME,
   ORGANIZATION_ID,
+  metaDescription,
   authorSlug,
   canonicalAuthorName,
   authorNameVariants,
@@ -124,7 +125,7 @@ export default function AuthorPage({
   const newsroomLine = hindiPage
     ? `${authorName} के नाम से छपी खबरें ${SITE_NAME} न्यूज़रूम की ओर से हैं.`
     : `${authorName} covers stories from the ${SITE_NAME} newsroom.`;
-  const pageDescription = newsroom
+  const fullPageDescription = newsroom
     ? `${newsroomLine} ${
         hindiPage
           ? "हर लेख में रिपोर्टिंग का आधार, स्रोत और अपडेट का समय दिया गया है."
@@ -137,6 +138,8 @@ export default function AuthorPage({
       : `Read all ${totalCount} article${
           totalCount !== 1 ? "s" : ""
         } by ${authorName} on ${SITE_NAME}.`);
+
+  const pageDescription = metaDescription(fullPageDescription);
 
   const personSchema = {
     "@type": "Person",
