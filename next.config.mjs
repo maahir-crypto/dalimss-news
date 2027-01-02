@@ -79,6 +79,46 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/rss",
+        destination: "/feed.xml",
+        permanent: true,
+      },
+      {
+        source: "/rss.xml",
+        destination: "/feed.xml",
+        permanent: true,
+      },
+      {
+        source: "/feed",
+        destination: "/feed.xml",
+        permanent: true,
+      },
+      {
+        source: "/sitemap",
+        destination: "/sitemap.xml",
+        permanent: true,
+      },
+      {
+        source: "/sitemap_index.xml",
+        destination: "/sitemap.xml",
+        permanent: true,
+      },
+      {
+        source: "/apps",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/download",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/download-app",
+        destination: "/app",
+        permanent: true,
+      },
+      {
         source: "/corrections",
         destination: "/corrections-policy",
         permanent: true,

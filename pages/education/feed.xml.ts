@@ -10,6 +10,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     description:
       "Latest verified education, admissions, exams and campus news from Dalimss News.",
     selfPath: "/education/feed.xml",
+    channelPath: "/category/education",
   });
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");

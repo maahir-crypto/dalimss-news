@@ -10,6 +10,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     description:
       "Latest verified Gurugram and Gurgaon news from Dalimss News.",
     selfPath: "/gurugram/feed.xml",
+    channelPath: "/gurugram-news",
   });
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
