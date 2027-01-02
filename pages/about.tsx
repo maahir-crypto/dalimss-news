@@ -132,6 +132,8 @@ export default function AboutPage() {
         <meta name="twitter:site" content="@dalimss_news" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
+        <meta property="og:image" content={SITE_URL + "/logo.png"} />
+        <meta name="twitter:image" content={SITE_URL + "/logo.png"} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

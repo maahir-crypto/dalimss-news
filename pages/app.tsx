@@ -17,7 +17,25 @@ import { APP_QR_PATH, APP_QR_SIZE } from "@/lib/appQrSvg";
 
 const pageTitle = "Dalimss News App: Hyperlocal News in 60 Words";
 const pageDescription =
-  "Download the free Dalimss News app for 60-word hyperlocal news with sources across Varanasi, Gurugram and 700+ Indian districts in Hindi and English. Ranked No. 29 on India's App Store News chart and No. 77 on Google Play.";
+  "Download the free Dalimss News app for 60-word local news in Hindi and English from Varanasi, Gurugram and 700+ Indian districts."
+
+const APP_SCREENS = [
+  {
+    path: "/app-screens/en-01-city-news.webp",
+    alt: "Dalimss News app showing a local news short from Varanasi",
+    caption: "Local news in 60 words",
+  },
+  {
+    path: "/app-screens/en-04-sources.webp",
+    alt: "Dalimss News app showing the source link on a news short",
+    caption: "A source link on each news short",
+  },
+  {
+    path: "/app-screens/en-07-language.webp",
+    alt: "Dalimss News app showing the same story in English and Hindi",
+    caption: "Read in Hindi or English",
+  },
+];
 
 const APP_PAGE_FAQS = [
   {
@@ -40,6 +58,16 @@ const APP_PAGE_FAQS = [
     answer:
       "The app offers short local news in Hindi and English. Readers can choose from more than 700 districts across India, and each news card names its source.",
   },
+  {
+    question: "Do I need an account to read news in the Dalimss News app?",
+    answer:
+      "No. Choose Hindi or English and select your city or use your location to start reading. You can sign in with Google or Apple if you want to save reactions or get alerts.",
+  },
+  {
+    question: "Where do the news shorts in the Dalimss News app come from?",
+    answer:
+      "News shorts are based on official sources, such as district administrations, power and water utilities, municipal bodies, police and development authorities, together with Dalimss News reporting. Each short links to the full story or the original notice.",
+  }
 ];
 
 const APP_PAGE_LINK = {
@@ -82,6 +110,7 @@ export default function AppPage() {
         operatingSystem: "ANDROID, IOS",
         inLanguage: ["en-IN", "hi-IN"],
         countriesSupported: "IN",
+        screenshot: APP_SCREENS.map((screen) => SITE_URL + screen.path),
         installUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
         downloadUrl: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL],
         sameAs: [APP_PLAY_LISTING_URL, APP_STORE_LISTING_URL, APP_WEB_URL],
@@ -90,6 +119,8 @@ export default function AppPage() {
           "Coverage across 700+ Indian districts including Varanasi and Gurugram",
           "Bilingual Local Jobs board with 150+ live listings",
           "Power cut alerts, official notices and Dalimss videos",
+          "Weather, air quality and mandi price updates where data is available",
+          "Save stories to read later and share stories on WhatsApp",
         ],
         softwareHelp: {
           "@type": "CreativeWork",
@@ -121,12 +152,12 @@ export default function AppPage() {
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={`${SITE_URL}/logo.png`} />
+        <meta property="og:image" content={`${SITE_URL}/app-screens/dalimss-news-app-share.jpg`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@dalimss_news" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content={`${SITE_URL}/logo.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/app-screens/dalimss-news-app-share.jpg`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
@@ -192,6 +223,29 @@ export default function AppPage() {
             </a>
           </div>
 
+          <section aria-labelledby="app-screens-heading" className="mt-8" data-app-screens="true">
+            <h2 id="app-screens-heading" className="text-xl font-bold text-gray-900">
+              See the Dalimss News app
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {APP_SCREENS.map((screen, index) => (
+                <figure key={screen.path} className={`m-0 ${index === 2 ? "hidden sm:block" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={screen.path}
+                    alt={screen.alt}
+                    width={432}
+                    height={768}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full rounded-lg"
+                  />
+                  <figcaption className="mt-1 text-center text-xs text-gray-600">{screen.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
           <h2 className="mt-8 text-xl font-bold text-gray-900">
             Varanasi news app and Gurugram news app
           </h2>
@@ -210,6 +264,18 @@ export default function AppPage() {
             <Link href="/purvanchal-news" className="font-semibold text-red-700 underline underline-offset-2">
               Purvanchal Hindi News
             </Link>
+          </p>
+
+          <h2 className="mt-8 text-xl font-bold text-gray-900">How to start reading</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-6 text-base leading-relaxed text-gray-700">
+            <li>Install the free app from Google Play or the App Store, or open the web app.</li>
+            <li>Choose Hindi or English.</li>
+            <li>Choose your city or use your location.</li>
+            <li>Swipe through the day&apos;s local news, save stories for later or share them on WhatsApp.</li>
+          </ol>
+          <p className="mt-3 text-base leading-relaxed text-gray-700">
+            Depending on your district, the app also shows weather, air quality and mandi price
+            updates. Dalimss News videos matched to your city play inside the app.
           </p>
 
           <h2 className="mt-8 text-xl font-bold text-gray-900">Local jobs app</h2>
