@@ -1,3 +1,5 @@
+import { PURVANCHAL_DISTRICTS } from "@/lib/purvanchal";
+import HubAppDownloads from "@/components/HubAppDownloads";
 import { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -191,6 +193,22 @@ export default function HindiSectionPage({
             nav: "पृष्ठ",
           }}
         />
+
+        {page === 1 && (
+          <>
+            <nav aria-label="पूर्वांचल के जिले" className="mt-8 border-t border-gray-200 pt-5">
+              <h2 className="mb-3 font-serif text-xl font-bold text-gray-900">पूर्वांचल के जिलों की खबरें</h2>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-red-700">
+                {PURVANCHAL_DISTRICTS.map((district) => (
+                  <Link key={district.slug} href={"/purvanchal-news/" + district.slug}>
+                    {district.nameHi} समाचार
+                  </Link>
+                ))}
+              </div>
+            </nav>
+            <HubAppDownloads city="purvanchal" lang="hi" placement="hindi" />
+          </>
+        )}
       </div>
     </>
   );

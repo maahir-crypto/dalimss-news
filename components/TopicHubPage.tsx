@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import LatestStories from "@/components/LatestStories";
 import { ListingPager } from "@/components/ListingPager";
 import Head from "next/head";
@@ -355,7 +356,7 @@ export default function TopicHubPage({
         />
 
         {appLink && page === 1 && (
-          <p className="mb-8 border-t border-gray-200 pt-5 text-base text-gray-800">
+          <p className="mt-8 text-base text-gray-800">
             {appLink.text}{" "}
             <a
               href={appLink.href}
@@ -364,18 +365,14 @@ export default function TopicHubPage({
             >
               {appLink.label}
             </a>
-            {". "}
-            <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="topic">
-              Download the Dalimss News app for Android and iPhone
-            </Link>
+            {"."}
           </p>
         )}
-        {!appLink && page === 1 && (
-          <p className="mb-8 border-t border-gray-200 pt-5 text-base text-gray-800">
-            <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="topic">
-              Read 60-word news in the free Dalimss News app
-            </Link>
-          </p>
+        {page === 1 && (
+          <HubAppDownloads
+            city={hub.slug === "gurugram" ? "gurgaon" : hub.slug === "varanasi" || hub.specificTopic ? "varanasi" : "generic"}
+            placement={hub.slug}
+          />
         )}
 
         <section className="border-t border-gray-200 pt-8">

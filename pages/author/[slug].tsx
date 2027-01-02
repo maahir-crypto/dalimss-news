@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import { GetServerSideProps } from "next";
 import { setPublicPageCache } from "@/lib/publicCache";
 import Head from "next/head";
@@ -533,6 +534,8 @@ export default function AuthorPage({
                 : undefined
             }
           />
+
+          <HubAppDownloads lang={hindiPage ? "hi" : "en"} placement="author" />
         </section>
       </div>
     </>

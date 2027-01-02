@@ -389,6 +389,14 @@ export default function HomePage({
               >
                 Gurugram (Gurgaon) news today
               </Link>
+              <Link
+                href="/purvanchal-news"
+                hrefLang="hi"
+                lang="hi"
+                className="font-semibold text-red-700 hover:text-red-800"
+              >
+                पूर्वांचल समाचार
+              </Link>
             </nav>
           )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

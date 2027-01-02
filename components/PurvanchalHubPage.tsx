@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import Head from "next/head";
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
@@ -280,6 +281,8 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             nav: "पृष्ठ",
           }}
         />
+
+        {page === 1 && <HubAppDownloads city="purvanchal" lang="hi" placement={district ? "purvanchal_" + district.slug : "purvanchal"} districtName={district?.nameHi} />}
 
         {showFaq ? (
           <section className="mt-10 border-t border-gray-200 pt-8">
