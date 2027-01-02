@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { loadCivicUpdates } from "@/lib/civicUpdatesData";
@@ -172,6 +173,8 @@ export default function VaranasiCivicUpdatesPage({
             ))}
           </div>
         )}
+
+        <HubAppDownloads city="varanasi" placement="varanasi_civic" />
 
         <section
           aria-labelledby="civic-method"

@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { loadGurugramCivicUpdates } from "@/lib/civicUpdatesData";
@@ -170,6 +171,8 @@ export default function GurugramCivicUpdatesPage({
             ))}
           </div>
         )}
+
+        <HubAppDownloads city="gurgaon" placement="gurgaon_civic" />
 
         <section
           aria-labelledby="civic-cite"

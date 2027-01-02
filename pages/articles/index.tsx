@@ -1,3 +1,4 @@
+import HubAppDownloads from "@/components/HubAppDownloads";
 import { GetServerSideProps } from "next";
 import { setPublicPageCache } from "@/lib/publicCache";
 import Head from "next/head";
@@ -191,6 +192,8 @@ export default function AllArticlesPage({
         </section>
 
         <Pagination page={page} totalPages={totalPages} pathname="/articles" />
+
+        <HubAppDownloads placement="all_articles" />
 
       </div>
     </>

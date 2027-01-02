@@ -147,6 +147,16 @@ const nextConfig = {
       // the request query, so ?page=N is preserved. Trailing slashes follow
       // the same default strip as the other permanent redirects.
       {
+        source: "/purvanchal",
+        destination: "/purvanchal-news",
+        permanent: true,
+      },
+      {
+        source: "/banaras-news",
+        destination: "/varanasi-news",
+        permanent: true,
+      },
+      {
         source: "/category/purvanchal",
         destination: "/purvanchal-news",
         permanent: true,

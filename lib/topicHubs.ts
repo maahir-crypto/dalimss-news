@@ -96,6 +96,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
       { label: "Varanasi civic updates tracker", href: "/varanasi-news/civic-updates" },
       { label: "BHU news hub", href: "/bhu-news" },
       { label: "Kashi Vishwanath news", href: "/kashi-vishwanath-news" },
+      { label: "Varanasi airport news", href: "/varanasi-airport-news" },
       { label: "Varanasi infrastructure", href: "/varanasi-infrastructure" },
       { label: "Stories by Saurav Yadav", href: "/author/saurav-yadav" },
       { label: "Purvanchal news in Hindi", href: "/purvanchal-news" },
@@ -163,6 +164,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     backgroundLinks: [
       { label: "Gurugram civic updates tracker", href: "/gurugram-news/civic-updates" },
       { label: "Gurugram University exams and results", href: "/education/gurugram-university" },
+      { label: "Gurugram jobs", href: "/jobs/gurugram" },
       { label: "Stories by Ajay Verma", href: "/author/ajay-verma" },
       { label: "Business coverage", href: "/category/business" },
       { label: "India headlines", href: "/category/india" },
