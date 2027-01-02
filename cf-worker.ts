@@ -5,7 +5,7 @@
 import nextWorker from "./.open-next/worker.js";
 import { neon } from "@neondatabase/serverless";
 import { excludedListingSlugs } from "./lib/listingExclusions";
-import { getCategoryBySlug, getCategoryByDbValue } from "./lib/categories";
+import { categoryValueWhere, getCategoryBySlug, getCategoryByDbValue } from "./lib/categories";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -49,9 +49,15 @@ function buildWhere(url: URL): { sql: string; params: unknown[] } {
     const matched = getCategoryBySlug(String(category)) || getCategoryByDbValue(String(category));
     if (matched) {
       const parts: string[] = [];
-      for (const val of matched.dbValues) {
-        params.push(likePattern(val));
-        parts.push(`category ILIKE $${params.length} ESCAPE '\\'`);
+      for (const { category: condition } of categoryValueWhere(matched.dbValues)) {
+        const value = condition.equals ?? condition.contains ?? condition.startsWith ?? condition.endsWith ?? "";
+        const wrapped = likePattern(value);
+        const escaped = wrapped.slice(1, -1);
+        const pattern = condition.equals !== undefined
+          ? escaped
+          : (condition.startsWith !== undefined ? "" : "%") + escaped + (condition.endsWith !== undefined ? "" : "%");
+        params.push(pattern);
+        parts.push("category ILIKE $" + params.length + " ESCAPE '\\'");
       }
       clauses.push("(" + parts.join(" OR ") + ")");
     } else {

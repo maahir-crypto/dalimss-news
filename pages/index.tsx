@@ -41,9 +41,9 @@ interface Props {
   searchQuery: string;
 }
 
-const HOME_TITLE = "Dalimss News | Varanasi, Gurugram, Tech and Auto News";
+const HOME_TITLE = "Dalimss News | Varanasi, Gurugram, Education and Tech News";
 const HOME_DESCRIPTION =
-  "Dalimss News covers Varanasi, Gurugram and Delhi-NCR, plus technology and automotive news, phone and car price guides, and major stories from across India.";
+  "Dalimss News covers Varanasi, Gurugram and Delhi-NCR, plus education, technology and automotive news, and major stories from across India.";
 const SITE_URL = "https://dalimss.news";
 const HOME_APP_LINK = {
   medium: "banner",
@@ -470,6 +470,16 @@ export default function HomePage({
                   />
                 ))}
               </div>
+              {section.key === "education" && (
+                <nav aria-label="Education topics" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-red-700">
+                  <Link href="/education/cbse">CBSE news</Link>
+                  <Link href="/education/up-board">UP Board news</Link>
+                  <Link href="/education/neet">NEET news</Link>
+                  <Link href="/education/jee">JEE news</Link>
+                  <Link href="/education/results">Exam results</Link>
+                  <Link href="/education/scholarships">Scholarships</Link>
+                </nav>
+              )}
             </section>
           ))}
 

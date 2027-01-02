@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 import { hasPipelineBearer } from "@/lib/pipelineBearer";
 
-import { getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
+import { categoryValueWhere, getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
 import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { createUniqueArticleSlug } from "@/lib/articleSlugs";
@@ -195,9 +195,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (category) {
     const matchedCategory = getCategoryBySlug(String(category)) || getCategoryByDbValue(String(category));
     if (matchedCategory) {
-      where.OR = matchedCategory.dbValues.map((val) => ({
-        category: { contains: val, mode: "insensitive" as const },
-      }));
+      where.OR = categoryValueWhere(matchedCategory.dbValues);
     } else {
       where.category = {
         contains: String(category),

@@ -213,6 +213,58 @@ export const CATEGORIES: Category[] = [
 /**
  * Find a category by its URL slug
  */
+
+/** Short category abbreviations must match a whole category word. */
+export function isShortCategoryValue(value: string): boolean {
+  const v = value.toLowerCase();
+  return v === "ai" || v === "up";
+}
+
+const CATEGORY_DELIMITERS = [",", " ", "/"];
+
+type CategoryCondition = {
+  category: {
+    equals?: string;
+    contains?: string;
+    startsWith?: string;
+    endsWith?: string;
+    mode: "insensitive";
+  };
+};
+
+export function categoryValueWhere(values: readonly string[]): CategoryCondition[] {
+  const out: CategoryCondition[] = [];
+  const shortSeen = new Set<string>();
+  const add = (condition: { equals?: string; contains?: string; startsWith?: string; endsWith?: string }) => {
+    out.push({ category: { ...condition, mode: "insensitive" } });
+  };
+  for (const value of values) {
+    if (!isShortCategoryValue(value)) {
+      add({ contains: value });
+      continue;
+    }
+    if (shortSeen.has(value.toLowerCase())) continue;
+    shortSeen.add(value.toLowerCase());
+    add({ equals: value });
+    for (const left of CATEGORY_DELIMITERS) {
+      add({ startsWith: value + left });
+      add({ endsWith: left + value });
+      for (const right of CATEGORY_DELIMITERS) add({ contains: left + value + right });
+    }
+  }
+  return out;
+}
+
+export function categoryTextMatches(category: string | null | undefined, values: readonly string[]): boolean {
+  const text = (category || "").toLowerCase();
+  const pattern = new RegExp("[^a-z]+");
+  const tokens = text.split(pattern);
+  return values.some((value) => {
+    const v = value.toLowerCase();
+    return isShortCategoryValue(v) ? tokens.indexOf(v) !== -1 : text.includes(v);
+  });
+}
+
 export function getCategoryBySlug(slug: string): Category | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
 }
