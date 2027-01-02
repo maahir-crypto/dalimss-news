@@ -10,6 +10,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     description:
       "Lifestyle from Gurugram and across India: restaurants and cafes, fitness and wellness, shopping, events and everyday city guides.",
     selfPath: "/lifestyle/feed.xml",
+    channelPath: "/category/lifestyle",
   });
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");

@@ -10,6 +10,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     description:
       "World news: global stories with an India angle, from Dalimss News.",
     selfPath: "/world/feed.xml",
+    channelPath: "/category/world",
   });
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
