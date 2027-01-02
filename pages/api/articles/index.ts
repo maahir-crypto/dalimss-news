@@ -7,6 +7,7 @@ import { hasPipelineBearer } from "@/lib/pipelineBearer";
 
 import { categoryValueWhere, getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
 import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
+import { notifyWebSub } from "@/lib/websub";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { createUniqueArticleSlug } from "@/lib/articleSlugs";
 import { findRepeatArticle } from "@/lib/findRepeatArticle";
@@ -171,6 +172,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       try {
         notifyIndexNow(indexNowUrlsForArticle(article));
+        notifyWebSub(article);
         await revalidateArticlePaths(res, article);
       } catch (postCreateError) {
         // The row is already committed. IndexNow and cache refresh must not
