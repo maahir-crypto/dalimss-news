@@ -296,6 +296,13 @@ export default function HomePage({
     ethicsPolicy: `${siteUrl}/editorial-policy`,
     correctionsPolicy: `${siteUrl}/corrections-policy`,
     ownershipFundingInfo: `${siteUrl}/ownership`,
+    masthead: `${siteUrl}/masthead`,
+    actionableFeedbackPolicy: `${siteUrl}/corrections-policy`,
+    founder: {
+      "@type": "Person",
+      name: "Maahir Madhok",
+      url: `${siteUrl}/author/maahir-madhok`,
+    },
     parentOrganization: {
       "@type": "Organization",
       name: "PAMF Digimedia Private Limited",
