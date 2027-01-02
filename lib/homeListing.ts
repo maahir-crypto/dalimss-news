@@ -1,5 +1,5 @@
 import { hindiArticleWhere, englishArticleWhere } from "@/lib/articleLanguage";
-import { getCategoryBySlug } from "@/lib/categories";
+import { categoryValueWhere, getCategoryBySlug } from "@/lib/categories";
 import { listingSlugNotIn } from "@/lib/listingExclusions";
 import { applyListingPins } from "@/lib/listingPins";
 import { cleanHubListingTitle } from "@/lib/listingTitle";
@@ -102,11 +102,7 @@ function hubKeywordWhere(hubSlug: "varanasi" | "gurugram"): Prisma.ArticleWhereI
 function categoryWhere(categorySlug: string): Prisma.ArticleWhereInput {
   const category = getCategoryBySlug(categorySlug);
   if (!category) return { id: -1 };
-  return {
-    OR: category.dbValues.map((val) => ({
-      category: { contains: val, mode: "insensitive" as const },
-    })),
-  };
+  return { OR: categoryValueWhere(category.dbValues) };
 }
 
 function toArticle(
@@ -197,6 +193,14 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
     ],
   };
 
+  const educationWhere: Prisma.ArticleWhereInput = {
+    AND: [
+      englishArticleWhere,
+      { slug: listingSlugNotIn() },
+      categoryWhere("education"),
+    ],
+  };
+
   const hindiWhere: Prisma.ArticleWhereInput = {
     AND: [hindiArticleWhere, { slug: listingSlugNotIn() }],
   };
@@ -204,6 +208,7 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
   const [
     localRows,
     techAutoRows,
+    educationRows,
     hindiRows,
     worldRows,
     latestRows,
@@ -220,6 +225,15 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: SECTION_SIZE * 6,
       select: articleSelect,
+    }),
+    prisma.article.findMany({
+      where: educationWhere,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: SECTION_SIZE,
+      select: articleSelect,
+    }).catch((err) => {
+      console.error("Homepage education stories failed:", err);
+      return [] as Prisma.ArticleGetPayload<{ select: typeof articleSelect }>[];
     }),
     prisma.article.findMany({
       where: hindiWhere,
@@ -260,6 +274,12 @@ export async function loadHomePage(searchQuery: string): Promise<HomePageProps> 
     .map((row) => toArticle(row));
 
   const sections: HomeSection[] = [
+    {
+      key: "education",
+      title: "Education News",
+      href: "/category/education",
+      articles: educationRows.map((row) => toArticle(row)),
+    },
     {
       key: "tech-auto",
       title: "Tech & Auto",

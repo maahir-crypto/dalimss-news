@@ -1,4 +1,4 @@
-import { Category } from "@/lib/categories";
+import { Category, categoryValueWhere } from "@/lib/categories";
 import { englishArticleWhere } from "@/lib/articleLanguage";
 import { listingSlugNotIn } from "@/lib/listingExclusions";
 import {
@@ -20,12 +20,7 @@ export function categoryArticleWhere(
       englishArticleWhere,
       { slug: listingSlugNotIn() },
       {
-        OR: category.dbValues.map((val) => ({
-          category: {
-            contains: val,
-            mode: "insensitive" as const,
-          },
-        })),
+        OR: categoryValueWhere(category.dbValues),
       },
     ],
   };

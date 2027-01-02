@@ -3,7 +3,7 @@ import {
   englishArticleWhere,
   hindiArticleWhere,
 } from "@/lib/articleLanguage";
-import { getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
+import { categoryValueWhere, getCategoryBySlug, getCategoryByDbValue } from "@/lib/categories";
 import {
   SITE_NAME,
   SITE_URL,
@@ -66,9 +66,7 @@ export async function buildRssFeed(options?: {
     options?.language === "hi" ? hindiArticleWhere : englishArticleWhere;
   const categoryWhere = category
     ? {
-        OR: category.dbValues.map((value) => ({
-          category: { contains: value, mode: "insensitive" as const },
-        })),
+        OR: categoryValueWhere(category.dbValues),
       }
     : undefined;
 

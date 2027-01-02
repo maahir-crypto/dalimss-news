@@ -10,7 +10,7 @@ import {
 import { EDUCATION_TOPICS, educationTopicIsIndexable, matchesEducationTopic } from "@/lib/educationTopics";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
-import { CATEGORIES, getCategoriesByDbValue } from "@/lib/categories";
+import { CATEGORIES, categoryTextMatches, getCategoriesByDbValue } from "@/lib/categories";
 import { CATEGORY_HUB_PATHS } from "@/lib/publicPaths";
 import {
   authorNameVariants,
@@ -458,10 +458,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const categoryUrls: UrlEntry[] = CATEGORIES.filter((category) =>
     !CATEGORY_HUB_PATHS[category.slug] &&
     englishArticles.some((article) => {
-      const haystack = (article.category || "").toLowerCase();
-      return category.dbValues.some((value) =>
-        haystack.includes(value.toLowerCase())
-      );
+      return categoryTextMatches(article.category, category.dbValues);
     })
   ).map((category) => ({
     loc: absoluteUrl(`/category/${category.slug}`),
