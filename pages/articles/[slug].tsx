@@ -8,6 +8,7 @@ import prisma from "../../lib/prisma";
 import * as RMarkdownModule from "react-markdown";
 import * as rRawModule from "rehype-raw";
 import { rehypeAdSlots } from "@/lib/rehypeAdSlots";
+import { articleLinkRel } from "@/lib/articleLinkRel";
 import { rehypeFigureGallery } from "@/lib/rehypeFigureGallery";
 import { rehypeInstagramEmbed } from "@/lib/rehypeInstagramEmbed";
 import { parseInstagramPermalink } from "@/lib/instagramEmbed";
@@ -761,7 +762,7 @@ const ArticlePage: React.FC<Props> = ({
               // Auto-linked lone YouTube URLs still become iframes.
               // Instagram standalone URLs are rewritten to <instagram-embed> by rehype;
               // inline Instagram links stay as ordinary anchors.
-              a: ({ href, children }: any) => {
+              a: ({ href, rel, children }: any) => {
                 const text = href || "";
                 const ytMatch = text
                   .trim()
@@ -786,7 +787,7 @@ const ArticlePage: React.FC<Props> = ({
                   <a
                     href={href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel={articleLinkRel(rel)}
                     className="text-blue-700 underline underline-offset-2 decoration-1 hover:decoration-2"
                   >
                     {children}
