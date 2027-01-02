@@ -109,6 +109,7 @@ interface Props {
    * Civic Gurugram and Varanasi stories use the "news today" label here.
    */
   cityHubLink?: { href: string; label: string } | null;
+  educationTopicLinks?: { href: string; label: string }[];
   /**
    * Civic tracker link for a Varanasi story in a civic group.
    * Chosen in getStaticProps so the anchor is in the first HTML.
@@ -196,6 +197,7 @@ const ArticlePage: React.FC<Props> = ({
   translationArticles = null,
   cityHubLink = null,
   civicUpdatesLink = null,
+  educationTopicLinks = [],
 }) => {
   const { data: session } = useSession();
   
@@ -933,6 +935,21 @@ const ArticlePage: React.FC<Props> = ({
 
       {appCta && appCtaSlot === "before-related" && <AppInstallCta cta={appCta} />}
 
+      {educationTopicLinks.length > 0 && (
+        <nav aria-label="Related education topics" className="mt-8 text-sm leading-7 text-gray-700">
+          <span className="mr-2 font-semibold">More on this education topic:</span>
+          {educationTopicLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="mr-3 inline-block font-semibold text-red-700 underline underline-offset-2"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )}
+
       {/* RELATED ARTICLES */}
       <RelatedArticles
         articles={relatedArticles}
@@ -1225,6 +1242,27 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
 
   const bodyContent: string | null = null;
 
+  let educationTopicLinks: { href: string; label: string }[] = [];
+  if (
+    article.language !== "hi" &&
+    String(article.category || "").split(",").some((c) => c.trim().toLowerCase() === "education")
+  ) {
+    try {
+      const topics = await import("@/lib/educationTopics");
+      const candidates = topics.EDUCATION_TOPICS.filter((topic) => topics.matchesEducationTopic(topic, article!));
+      if (candidates.length) {
+        const hub = await import("@/lib/educationTopicHub");
+        const counts = topics.educationTopicCounts(await hub.loadEducationTopicRows());
+        educationTopicLinks = candidates
+          .filter((topic) => topics.educationTopicIsIndexable(counts[topic.slug] || 0))
+          .slice(0, 3)
+          .map((topic) => ({ href: "/education/" + topic.slug, label: topic.name + " news" }));
+      }
+    } catch (err) {
+      console.error("Education topic links failed:", err);
+    }
+  }
+
   const cityAnchors = articleCityAnchors(article);
 
   return {
@@ -1256,6 +1294,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       authorRecord,
       bodyContent,
       translationArticles,
+      educationTopicLinks,
       cityHubLink: cityAnchors.hub,
       civicUpdatesLink: cityAnchors.civic,
     },

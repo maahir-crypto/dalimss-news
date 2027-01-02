@@ -36,7 +36,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Board Exam News: CBSE, UP Board and State Boards",
     seoTitle: "Board Exam News 2027: Date Sheets, Admit Cards, Results | Dalimss Education",
     description:
-      "Board exam news for 2027 from Dalimss News Education: CBSE, UP Board and state board date sheets, practicals, admit cards, attendance rules and results from official circulars.",
+      "Board exam news for 2027: CBSE, UP Board and state board date sheets, practicals, admit cards and results.",
     intro:
       "Board exam news, newest first: date sheets, practical exam windows, admit cards, attendance and eligibility rules, and results for CBSE, UP Board and other state boards. Every story links the board circular or notice it is based on.",
     tokens: ["board exam", "board-exam", "date sheet", "date-sheet", "datesheet", "cbse", "up board", "up-board", "upmsp", "cisce", "icse"],
@@ -48,7 +48,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "CBSE News: Circulars, Date Sheet, Admit Card and Results",
     seoTitle: "CBSE News Today: Circulars, Date Sheet, Results | Dalimss Education",
     description:
-      "CBSE news from Dalimss News Education: board circulars, Class 10 and 12 date sheets, practicals, admit cards, affiliation and results, each linked to the official CBSE notice.",
+      "CBSE news: circulars, Class 10 and 12 date sheets, practical exams, admit cards, affiliation updates and results.",
     intro:
       "CBSE news, newest first: Class 10 and Class 12 circulars, date sheets, practical exams, admit cards, attendance rules, affiliation updates and results, written from official CBSE notices.",
     tokens: ["cbse"],
@@ -60,7 +60,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "UP Board News: UPMSP Exams, Admit Card and Results",
     seoTitle: "UP Board News 2027: UPMSP Exams, Admit Card, Result | Dalimss Education",
     description:
-      "UP Board (UPMSP) news from Dalimss News Education: High School and Intermediate exam dates, practicals, admit cards, registration and results from official notices.",
+      "UP Board (UPMSP) news: High School and Intermediate exam dates, practicals, admit cards, registration and results.",
     intro:
       "UP Board news, newest first: Uttar Pradesh Madhyamik Shiksha Parishad (UPMSP) High School and Intermediate exam dates, practicals, admit cards, registration and results, written from official board notices.",
     tokens: ["up board", "up-board", "upmsp", "madhyamik shiksha parishad"],
@@ -72,7 +72,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "NEET News: NEET UG and PG Counselling, Admit Card, Results",
     seoTitle: "NEET News: UG and PG Counselling, Admit Card, Result | Dalimss Education",
     description:
-      "NEET news from Dalimss News Education: NEET UG and NEET PG registration, admit cards, counselling rounds, stray vacancy rounds and results from NTA, MCC and state notices.",
+      "NEET UG and NEET PG news on registration, admit cards, counselling rounds, stray vacancies and results.",
     intro:
       "NEET news, newest first: NEET UG and NEET PG registration, admit cards, MCC and state counselling rounds, stray vacancy rounds and results, written from NTA, MCC and state counselling notices.",
     tokens: ["neet"],
@@ -84,7 +84,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "JEE News: JEE Main and Advanced Dates, Admit Card, Results",
     seoTitle: "JEE Main and Advanced News: Dates, Admit Card, Result | Dalimss Education",
     description:
-      "JEE news from Dalimss News Education: JEE Main and JEE Advanced registration, exam dates, admit cards, answer keys, results and JoSAA counselling from official notices.",
+      "JEE Main and JEE Advanced news: registration, exam dates, admit cards, answer keys, results and JoSAA counselling.",
     intro:
       "JEE news, newest first: JEE Main and JEE Advanced registration, exam dates, admit cards, answer keys, results and JoSAA counselling, written from NTA and IIT notices.",
     tokens: ["jee"],
@@ -96,7 +96,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "CUET News: CUET UG and PG Registration, Admit Card, Results",
     seoTitle: "CUET News: UG and PG Registration, Admit Card, Result | Dalimss Education",
     description:
-      "CUET news from Dalimss News Education: CUET UG and CUET PG registration, exam city slips, admit cards, answer keys, results and university admissions from official notices.",
+      "CUET UG and CUET PG news: registration, exam city slips, admit cards, answer keys, results and university admissions.",
     intro:
       "CUET news, newest first: CUET UG and CUET PG registration, city slips, admit cards, answer keys, results and the university admissions that use them, written from NTA and university notices.",
     tokens: ["cuet"],
@@ -108,7 +108,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "UGC NET News: Admit Card, Exam City Slip, Dates and Result",
     seoTitle: "UGC NET News: Admit Card, City Slip, Exam Dates, Result | Dalimss Education",
     description:
-      "UGC NET news from Dalimss News Education: application, exam city slip, admit card, exam schedule, answer key and result updates from official NTA notices.",
+      "UGC NET news from NTA notices: applications, exam city slips, admit cards, exam schedules, answer keys and results.",
     intro:
       "UGC NET news, newest first: application windows, exam city intimation slips, admit cards, the subject-wise exam schedule, answer keys and results, written from official NTA notices with the link to the NTA page.",
     tokens: ["ugc net", "ugc-net"],
@@ -118,9 +118,9 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     slug: "scholarships",
     name: "Scholarships",
     h1: "Scholarship News: NSP, State and University Scholarships",
-    seoTitle: "Scholarship News 2026: NSP and State Scholarships, Last Dates | Dalimss Education",
+    seoTitle: "Scholarship News: NSP and State Scholarships, Last Dates | Dalimss Education",
     description:
-      "Scholarship news from Dalimss News Education: National Scholarship Portal (NSP), state and university scholarships, eligibility, last dates and how to apply from official notices.",
+      "Scholarship news: National Scholarship Portal (NSP), state and university scholarships, eligibility, deadlines and how to apply.",
     intro:
       "Scholarship news, newest first: National Scholarship Portal (NSP), state and university scholarships, eligibility, last dates and application steps, written from official portals and notices.",
     tokens: ["scholarship"],
@@ -132,7 +132,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Admit Card News: Exam Admit Cards and Hall Tickets",
     seoTitle: "Admit Card News: Exam Hall Tickets and Download Steps | Dalimss Education",
     description:
-      "Admit card news from Dalimss News Education: release dates, download steps and exam-day rules for national, state and university exams, from official notices.",
+      "Exam admit card news: release dates, download steps and exam-day rules for national, state and university exams.",
     intro:
       "Admit card news, newest first: release dates, download steps and exam-day rules for national, state, board and university exams, written from the official exam notice with the link to download.",
     tokens: ["admit card", "admit-card", "hall ticket", "hall-ticket"],
@@ -144,7 +144,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Gurugram University News: Date Sheet, Admit Card and Results",
     seoTitle: "Gurugram University News: Date Sheet, Admit Card, Result | Dalimss Education",
     description:
-      "Gurugram University news from Dalimss News: exam date sheets, paper changes, admit cards, re-evaluation results, admissions and recruitment notices, each linked to the official university notice.",
+      "Gurugram University news: exam date sheets, paper changes, admit cards, re-evaluation results, admissions and recruitment.",
     intro:
       "Gurugram University news, newest first: semester exam date sheets and paper changes, reappear forms, admit cards, re-evaluation results, admissions and recruitment notices, written by our Gurugram desk from notices on the official university website.",
     tokens: ["gurugram university", "gurugram-university", "gurgaon university"],
@@ -156,7 +156,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Exam Result News: Board, Entrance and University Results",
     seoTitle: "Exam Results 2027: Board, NEET, JEE and University Results | Dalimss Education",
     description:
-      "Exam result news for 2027 from Dalimss News Education: CBSE, UP Board, NEET, JEE, CUET, university and recruitment results, each linked to the official result notice.",
+      "Exam results in 2027: CBSE, UP Board, NEET, JEE, CUET, university and recruitment results from official notices.",
     intro:
       "Exam result news, newest first: board, entrance, university and recruitment results, scorecards and counselling cut-offs, written from the official result notice with the link to check.",
     tokens: ["result", "results", "scorecard", "score card"],
@@ -168,7 +168,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Admission News: School, College and University Admissions",
     seoTitle: "Admission News 2027: School, College and University Admissions | Dalimss Education",
     description:
-      "Admission news for 2027 from Dalimss News Education: school, college, university and entrance admissions, eligibility, last dates and counselling from official notices.",
+      "Admission news for 2027: school, college, university and entrance admissions, with eligibility, deadlines and counselling.",
     intro:
       "Admission news, newest first: school, college, university and entrance admissions, eligibility, last dates and counselling rounds, written from official admission notices.",
     tokens: ["admission", "admissions"],
@@ -180,7 +180,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "Haryana Board News: BSEH Exams, Admit Card and Results",
     seoTitle: "Haryana Board News 2027: BSEH Exams, Admit Card, Result | Dalimss Education",
     description:
-      "Haryana Board (BSEH) news from Dalimss News Education: Class 10 and 12 exam dates, practicals, admit cards, registration and results from official BSEH notices.",
+      "Haryana Board (BSEH) news: Class 10 and 12 exam dates, practicals, admit cards, registration and results.",
     intro:
       "Haryana Board news, newest first: Board of School Education Haryana (BSEH) Class 10 and Class 12 exam dates, practicals, admit cards, registration and results, written from official board notices.",
     tokens: ["haryana board", "haryana-board", "bseh", "hbse", "board of school education haryana"],
@@ -192,7 +192,7 @@ export const EDUCATION_TOPICS: EducationTopic[] = [
     h1: "School Holiday News: Closures, Vacation and Timing Orders",
     seoTitle: "School Holiday News: Closures, Vacation and Timing Orders | Dalimss Education",
     description:
-      "School holiday news from Dalimss News Education: district closure orders, winter and summer vacation dates, and revised school timings from official notices.",
+      "School holiday news: district closure orders, winter and summer vacation dates, and revised school timings.",
     intro:
       "School holiday news, newest first: district closure orders, winter and summer vacation dates, and revised school timings, written from the official order with the date it applies.",
     tokens: [
