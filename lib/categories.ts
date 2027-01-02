@@ -35,6 +35,7 @@ export const CATEGORIES: Category[] = [
     nameHi: "उत्तर प्रदेश",
     description:
       "Uttar Pradesh news: state politics, infrastructure, law and order, education, weather and more from across UP.",
+    intro: "This archive brings together reporting filed under Uttar Pradesh, including education, public notices, transport and local developments, with the newest stories first.",
     dbValues: [
       "Uttar Pradesh",
       "UP",
@@ -132,7 +133,7 @@ export const CATEGORIES: Category[] = [
     description:
       "Latest education news today from India: CBSE and UP Board updates, exam dates, results, admissions, scholarships, and school and university notices.",
     intro:
-      "Dalimss News covers education news for students, parents and schools in India, with a focus on CBSE and UP Board exam dates, results, admit cards, admissions and official circulars, plus university and school notices from Varanasi, Purvanchal and Gurugram. This page lists the newest education stories first.",
+      "Dalimss News covers education news for students, parents and schools in India, with a focus on CBSE and UP Board exam dates, results, admit cards, admissions and official circulars, plus university and school notices from Varanasi, Purvanchal and Gurugram. Use the topic selections to find applications, exam schedules and school notices. Check the board, academic session and deadline in the full report before acting; older notices remain accessible through the archive.",
     dbValues: ["Education", "education"],
     priority: 0.8,
   },

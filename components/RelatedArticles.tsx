@@ -24,6 +24,7 @@ interface RelatedArticlesProps {
   heading?: string;
   itemLang?: string;
   moreLink?: { href: string; label: string } | null;
+  hubLinks?: { href: string; label: string }[];
 }
 
 export function RelatedArticles({
@@ -31,9 +32,13 @@ export function RelatedArticles({
   heading = "Related Stories",
   itemLang,
   moreLink,
+  hubLinks = [],
 }: RelatedArticlesProps) {
   const stories = articles || [];
-  if (stories.length === 0 && !moreLink) return null;
+  const links = [...(moreLink ? [moreLink] : []), ...hubLinks].filter(
+    (link, index, all) => all.findIndex((item) => item.href === link.href) === index
+  );
+  if (stories.length === 0 && !links.length) return null;
 
   return (
     <section className="mt-12 border-t border-gray-200 pt-8">
@@ -42,15 +47,16 @@ export function RelatedArticles({
           {heading}
         </h2>
       )}
-      {moreLink && (
-        <p className={stories.length > 0 ? "mb-4 text-sm" : "text-sm"}>
-          <Link
-            href={moreLink.href}
-            className="font-semibold text-red-700 hover:text-red-800"
-          >
-            {moreLink.label}
-          </Link>
-        </p>
+      {links.length > 0 && (
+        <nav aria-label={itemLang === "hi" ? "और खबरें पढ़ें" : "Explore more coverage"}>
+          {links.map((link) => (
+            <p key={link.href} className={stories.length > 0 ? "mb-4 text-sm" : "text-sm"}>
+              <Link href={link.href} className="font-semibold text-red-700 hover:text-red-800">
+                {link.label}
+              </Link>
+            </p>
+          ))}
+        </nav>
       )}
       {stories.length > 0 && (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">

@@ -1,3 +1,4 @@
+import HubReadingGuide from "@/components/HubReadingGuide";
 import { GetServerSideProps } from "next";
 import HubUpdatedTime from "@/components/HubUpdatedTime";
 import { latestArticleIso } from "@/lib/hubSeo";
@@ -273,13 +274,21 @@ export default function CategoryPage({
             {category.intro || category.description}
           </p>
           <p className="text-xs text-gray-400 mt-1">
-            {totalCount} article{totalCount !== 1 ? "s" : ""} published
+            {`${totalCount} ${totalCount === 1 ? "article" : "articles"} published`}
           </p>
           {(educationHub || category.name === "Education" || category.name === "Technology" || category.name === "Automotive") && (
             <p className="mt-2 text-sm">
               <Link href="/app" className="font-semibold text-red-700 underline underline-offset-2" data-hub-app-link="category">
                 Get short news updates in the free Dalimss News app
               </Link>
+            </p>
+          )}
+          {category.slug === "uttar-pradesh" && (
+            <p className="mt-3 text-sm text-gray-700">
+              Browse city and district coverage: {" "}
+              <Link href="/varanasi-news" className="font-semibold text-red-700 underline">Varanasi news in English</Link>
+              {" · "}
+              <Link href="/purvanchal-news" lang="hi" className="font-semibold text-red-700 underline">पूर्वांचल के जिलों की खबरें</Link>
             </p>
           )}
           <HubUpdatedTime iso={latestIso} className="text-xs text-gray-500 mt-1" />
@@ -324,6 +333,8 @@ export default function CategoryPage({
             </div>
           </nav>
         ) : null}
+
+        {showEducationExtras && <HubReadingGuide hub="education" articles={articles} />}
 
         {articleList.length === 0 ? (
           <div className="text-center py-20">

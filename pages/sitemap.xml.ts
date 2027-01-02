@@ -334,7 +334,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     { path: "/how-we-use-ai", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/ownership", priority: "0.5", freq: "monthly", lastmod: null },
     { path: "/contact", priority: "0.5", freq: "monthly", lastmod: null },
-    { path: "/app", priority: "0.8", freq: "weekly", lastmod: new Date("2027-01-02T00:00:00+05:30") },
+    { path: "/app", priority: "0.8", freq: "hourly", lastmod: newestArticle },
     { path: JOBS_PATH, priority: "0.8", freq: "hourly", lastmod: jobsLastMod },
     { path: JOBS_VARANASI_PATH, priority: "0.8", freq: "hourly", lastmod: jobsVaranasiLastMod },
     { path: JOBS_GURUGRAM_PATH, priority: "0.8", freq: "hourly", lastmod: jobsGurugramLastMod },

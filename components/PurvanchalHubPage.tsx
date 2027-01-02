@@ -1,3 +1,4 @@
+import HubReadingGuide from "@/components/HubReadingGuide";
 import HubAppDownloads from "@/components/HubAppDownloads";
 import Head from "next/head";
 import Link from "next/link";
@@ -214,7 +215,7 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
           </p>
           <HubUpdatedTime iso={latestIso} lang="hi" />
           <p className="mt-1 text-xs text-gray-400">
-            {totalCount} खबर{totalCount === 1 ? "" : "ें"}
+            {`${totalCount} ${totalCount === 1 ? "खबर" : "खबरें"}`}
           </p>
         </header>
 
@@ -240,6 +241,8 @@ export default function PurvanchalHubPage({ districtSlug, articles, page, totalP
             </ol>
           </section>
         ) : null}
+
+        {!district && page === 1 && <HubReadingGuide hub="purvanchal" articles={articles} />}
 
         <nav aria-label="समाचार अनुभाग" className="mb-5 flex flex-wrap gap-4 text-red-700">
           <Link href="/hindi">हिंदी समाचार</Link>
