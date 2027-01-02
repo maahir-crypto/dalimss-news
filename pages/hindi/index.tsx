@@ -27,7 +27,7 @@ import {
 import { decodeEntities } from "@/lib/decodeEntities";
 import HubUpdatedTime from "@/components/HubUpdatedTime";
 import { latestArticleIso } from "@/lib/hubSeo";
-import { setPublicPageCache } from "@/lib/publicCache";
+import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { Article } from "@/types";
 
 interface Props {
@@ -39,7 +39,7 @@ interface Props {
 }
 
 const PAGE_DESCRIPTION =
-  "Dalimss News पर पूर्वांचल और पूर्वी उत्तर प्रदेश की ताजा हिंदी खबरें पढ़ें: नागरिक मुद्दे, शिक्षा, मौसम और स्थानीय घटनाओं की रिपोर्ट।";
+  "Dalimss News की सभी हिंदी खबरों का संग्रह: पूर्वांचल और पूर्वी उत्तर प्रदेश समेत शिक्षा, नागरिक मुद्दों और अन्य विषयों की रिपोर्ट, नई खबरें पहले।";
 
 export default function HindiSectionPage({
   articles,
@@ -151,14 +151,14 @@ export default function HindiSectionPage({
             </Link>
           </div>
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
-            पूर्वांचल और पूर्वी उत्तर प्रदेश की ताजा हिंदी खबरें.
+            यह सभी हिंदी खबरों का संग्रह है, जिसमें पूर्वांचल और पूर्वी उत्तर प्रदेश के साथ अन्य विषयों की रिपोर्ट भी मिलती हैं। सभी खबरें प्रकाशन के क्रम में नीचे पढ़ें। जिले और विषय के अनुसार स्थानीय सूचनाएं खोजने के लिए पूर्वांचल समाचार पृष्ठ खोलें।
           </p>
           <nav aria-label="स्थानीय समाचार" className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-red-700">
             <Link href="/purvanchal-news">पूर्वांचल समाचार</Link>
             <Link href="/varanasi-news">वाराणसी समाचार</Link>
           </nav>
           <p className="mt-1 text-xs text-gray-400">
-            {totalCount} खबर{totalCount === 1 ? "" : "ें"}
+            {`${totalCount} ${totalCount === 1 ? "खबर" : "खबरें"}`}
           </p>
           <HubUpdatedTime iso={latestIso} lang="hi" />
         </header>
@@ -270,7 +270,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
       language: article.language,
     }));
 
-    setPublicPageCache(context.req, context.res);
+    setPublicPageCache(context.req, context.res, listingHtmlCacheTag("/hindi"));
     return {
       props: {
         articles,

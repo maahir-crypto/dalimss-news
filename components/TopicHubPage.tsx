@@ -1,3 +1,4 @@
+import HubReadingGuide from "@/components/HubReadingGuide";
 import HubAppDownloads from "@/components/HubAppDownloads";
 import LatestStories from "@/components/LatestStories";
 import { ListingPager } from "@/components/ListingPager";
@@ -283,6 +284,10 @@ export default function TopicHubPage({
         {hubPageShowsLeadRail(page) ? (
           <LatestStories stories={latestArticles} />
         ) : null}
+
+        {page === 1 && (hub.slug === "varanasi" || hub.slug === "gurugram") && (
+          <HubReadingGuide hub={hub.slug} articles={articles} />
+        )}
 
         {articles.length === 0 ? (
           <section className="py-16 text-center">

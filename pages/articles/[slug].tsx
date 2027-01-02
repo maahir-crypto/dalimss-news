@@ -159,6 +159,7 @@ import {
   articleDocumentTitle,
 } from "@/lib/seo";
 import { articleBreadcrumbCategory, getCategoriesByDbValue } from "@/lib/categories";
+import { articleDistrictBreadcrumb, articleHubLinks } from "@/lib/articleHubLinks";
 import {
   DNE_NAME,
   articleShareImage,
@@ -307,6 +308,7 @@ const ArticlePage: React.FC<Props> = ({
   const plainTitle = resolveStaleRelativeTitle(rawTitle, publishedAt);
   const plainAlt = decodeEntities(article.imageAltText || article.title);
   const breadcrumbTitle = articleBreadcrumbName(article.metaTitle, plainTitle);
+  const districtBreadcrumb = articleDistrictBreadcrumb(article);
   const rawMetaTitle = article.metaTitle
     ? resolveStaleRelativeTitle(decodeEntities(article.metaTitle), publishedAt)
     : null;
@@ -450,10 +452,11 @@ const ArticlePage: React.FC<Props> = ({
             ? [{ name: DNE_NAME, href: sectionPath("education") }]
             : breadcrumbCategory
               ? [{
-                  name: educationKickerLabel(breadcrumbCategory, isHindi),
+                  name: breadcrumbCategory.slug === "purvanchal" ? "पूर्वांचल समाचार" : educationKickerLabel(breadcrumbCategory, isHindi),
                   href: sectionPath(breadcrumbCategory.slug),
                 }]
               : []),
+          ...(districtBreadcrumb && !isEducationArticle && breadcrumbCategory?.slug === "purvanchal" ? [districtBreadcrumb] : []),
           { name: breadcrumbTitle, href: articlePath(article.slug) },
         ]}
       />
@@ -970,6 +973,7 @@ const ArticlePage: React.FC<Props> = ({
       {/* RELATED ARTICLES */}
       <RelatedArticles
         articles={relatedArticles}
+        hubLinks={articleHubLinks(article)}
         heading={isHindi ? "संबंधित खबरें" : "Related Stories"}
         itemLang={isHindi ? "hi" : undefined}
         moreLink={

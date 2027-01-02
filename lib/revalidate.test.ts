@@ -54,7 +54,7 @@ const article = {
     title: "Varanasi",
   };
   assert.deepEqual(articleRevalidatePaths(hindi), ["/articles/hindi-story"]);
-  assert.deepEqual(listingHtmlCacheTags(hindi), []);
+  assert.deepEqual(listingHtmlCacheTags(hindi), ["listing-hindi"]);
 }
 
 {
@@ -76,7 +76,7 @@ const article = {
     title: "वाराणसी में स्कूल की छुट्टी",
     category: "Varanasi",
   });
-  assert.deepEqual(hindiCivic, ["listing-varanasi-news-civic-updates"]);
+  assert.deepEqual(hindiCivic, ["listing-hindi", "listing-varanasi-news-civic-updates"]);
 }
 
 {
@@ -98,7 +98,7 @@ console.log("revalidate.test.ts ok");
   const tags = listingHtmlCacheTags({
     slug: "gorakhpur-school-notice", category: "India, PURVANCHAL", language: "hi", tags: "Sant Kabir Nagar",
   });
-  assert.deepEqual(tags, ["listing-purvanchal-news", "listing-purvanchal-news-gorakhpur", "listing-purvanchal-news-sant-kabir-nagar"]);
+  assert.deepEqual(tags, ["listing-hindi", "listing-purvanchal-news", "listing-purvanchal-news-gorakhpur", "listing-purvanchal-news-sant-kabir-nagar"]);
   assert.deepEqual(listingHtmlCacheTags({ slug: "gorakhpur-notice", category: "Purvanchal", language: "en" }).filter((tag) => tag.startsWith("listing-purvanchal-news")), []);
 }
 
@@ -155,7 +155,7 @@ console.log("revalidate.test.ts ok");
     title: "DHBVN power cut in Gurugram sectors",
     category: "Gurugram",
   });
-  assert.deepEqual(hindiPower, ["listing-gurugram-news-civic-updates"]);
+  assert.deepEqual(hindiPower, ["listing-hindi", "listing-gurugram-news-civic-updates"]);
 }
 
 {

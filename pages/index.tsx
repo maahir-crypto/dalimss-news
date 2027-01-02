@@ -397,6 +397,8 @@ export default function HomePage({
               >
                 पूर्वांचल समाचार
               </Link>
+              <Link href="/category/education" className="font-semibold text-red-700 hover:text-red-800">Education notices and exams</Link>
+              <Link href="/app" className="font-semibold text-red-700 hover:text-red-800">Get the news app</Link>
             </nav>
           )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

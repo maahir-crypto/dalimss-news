@@ -49,7 +49,7 @@ export type ArticleRevalidateInput = {
  *
  * Category archives and topic hubs are getServerSideProps so ?page=N can
  * render on the server. res.revalidate throws for those. Publish drops their
- * listing HTML cache tag instead. /articles, /hindi, /author/[slug], and
+ * listing HTML cache tag instead, including /app and /hindi. /articles, /author/[slug], and
  * /authors stay on the one-hour s-maxage window and are not tagged here.
  *
  * /llms.txt, /llms-full.txt, and /news-sitemap.xml are getServerSideProps too,
@@ -99,12 +99,14 @@ function purvanchalListingPaths(article: PurvanchalArticle): string[] {
 /** Cache tags for the category archives and topic hubs this article appears on. */
 export function listingHtmlCacheTags(article: ArticleRevalidateInput): string[] {
   const paths = [
+    article.language === "hi" ? "/hindi" : "/app",
     ...purvanchalListingPaths(article),
     ...paginatedListingPaths(article),
     ...civicListingPaths(article),
     ...jobsPathsForArticle(article),
   ];
   if (article.previous) {
+    paths.push(article.previous.language === "hi" ? "/hindi" : "/app");
     paths.push(...purvanchalListingPaths({ ...article.previous, slug: article.previousSlug || article.slug }));
     paths.push(...paginatedListingPaths(article.previous));
     paths.push(

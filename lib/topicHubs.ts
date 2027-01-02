@@ -10,6 +10,7 @@ import { cleanHubListingTitle } from "@/lib/listingTitle";
 import { GetServerSideProps } from "next";
 import prisma from "@/lib/prisma";
 import { Article } from "@/types";
+import type { Prisma } from "@prisma/client";
 import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
 import { toListingArticle } from "@/lib/listingArticle";
 import {
@@ -84,7 +85,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Varanasi news today in English from Dalimss News: traffic diversions, school orders, BHU, police, civic works, ghats and temples in Banaras.",
     intro:
-      "Varanasi news today in English, newest first: Dalimss News Varanasi reports traffic diversions and VIP movement, school closures and DM orders, BHU and university notices, police and court updates, Nagar Nigam and VDA works, power cuts, the ghats, Kashi Vishwanath Dham and tourism in Banaras. Stories are filed from our Sigra newsroom under the Saurav Yadav and Dalimss News Desk bylines, each linked to the official notice it is based on.",
+      "Read Varanasi news in English, from BHU and school notices to ghat visits, temple arrangements, transport and civic works in Banaras. Start with the latest reports, use the topic selections to plan a visit or find a campus notice, and open the civic tracker for dated public service updates. Older reports remain available through the archive links.",
     introLink: {
       label: "Varanasi civic updates tracker",
       href: "/varanasi-news/civic-updates",
@@ -153,7 +154,7 @@ export const TOPIC_HUBS: Record<string, TopicHubConfig> = {
     description:
       "Gurugram (Gurgaon) news today from Dalimss News: MCG, GMDA, traffic, police, courts, power cuts, AQI, Metro and property orders, updated through the day.",
     intro:
-      "Gurugram news today, newest first: Dalimss News reports MCG and GMDA decisions, traffic advisories, police and court orders, DHBVN power cuts, air quality, Metro and RRTS updates and HRERA property orders from official notices. Gurgaon, the city's former name, is covered here too. Stories are filed by our Gurugram desk under the Ajay Verma and Dalimss News Desk bylines.",
+      "Follow Gurugram and Gurgaon reports in one place: sector and neighbourhood developments, local businesses, transport, schools, policing and public service notices. Use the selections below to find a nearby update, or open the civic tracker for MCG, GMDA, traffic and utility notices. Each report carries its publication date so you can check whether it applies to your plans.",
     introLink: {
       label: "Gurugram civic updates tracker",
       href: "/gurugram-news/civic-updates",
@@ -432,7 +433,7 @@ export function articleMatchesTopicHub(
  * Prisma OR clauses for one hub keyword. Title, slug, excerpt
  * (metaDescription), tags, focusKeyword, and category only.
  */
-export function topicHubKeywordWhere(keyword: string) {
+export function topicHubKeywordWhere(keyword: string): Prisma.ArticleWhereInput[] {
   const slugKeyword = keyword.replace(/\s+/g, "-");
   return [
     { title: { contains: keyword, mode: "insensitive" as const } },
@@ -488,8 +489,8 @@ function specificTopicKeywordWhere(keyword: string): TopicCondition[] {
   return result;
 }
 
-export function topicHubArticleWhere(hub: TopicHubConfig) {
-  const keywordWhere = (keyword: string) =>
+export function topicHubArticleWhere(hub: TopicHubConfig): Prisma.ArticleWhereInput {
+  const keywordWhere = (keyword: string): Prisma.ArticleWhereInput[] =>
     hub.specificTopic ? specificTopicKeywordWhere(keyword) : topicHubKeywordWhere(keyword);
   const keywords = hub.keywords.flatMap((keyword) => keywordWhere(keyword));
   const local = hub.localKeywords?.length
@@ -582,15 +583,7 @@ export function makeTopicHubServerSideProps(
       // without leaving holes, then trim back to the page size.
       const fetchTake = page === 1 ? take + 8 : take;
       const requestedAt = new Date();
-      const cityTodayRowsPromise = hub.cityTodayName
-        ? prisma.article.findMany({
-            where: articleWhere,
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            take: hub.cityTodayLimit ?? CITY_TODAY_STORY_LIMIT,
-            select: { slug: true, title: true, createdAt: true },
-          })
-        : Promise.resolve([]);
-      const [articles, latestRows, newest, cityTodayRows] = await Promise.all([
+      const [articles, latestRows, newest] = await Promise.all([
         prisma.article.findMany({
           where: articleWhere,
           // Publication order: do not let a re-edit of an old festival guide
@@ -609,6 +602,7 @@ export function makeTopicHubServerSideProps(
             category: true,
             customAuthor: true,
             createdAt: true,
+            updatedAt: true,
           },
         }),
         prisma.article.findMany({
@@ -630,21 +624,23 @@ export function makeTopicHubServerSideProps(
           orderBy: [{ createdAt: "desc" }, { slug: "asc" }],
           take: 12,
         }),
-        prisma.article.findFirst({
+        page > 1 ? prisma.article.findFirst({
           where: articleWhere,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           select: { createdAt: true, updatedAt: true },
-        }),
-        cityTodayRowsPromise,
+        }) : Promise.resolve(null),
       ]);
 
-      const cityToday = hub.cityTodayName
+      const newestArticle = page === 1 ? articles[0] : newest;
+
+      // Page 1 already has the newest unpinned rows. Reuse them for the rail.
+      const cityToday = page === 1 && hub.cityTodayName
         ? buildCityTodayBlock({
             cityName: hub.cityTodayName,
             now: requestedAt,
             limit: hub.cityTodayLimit ?? CITY_TODAY_STORY_LIMIT,
             dated: Boolean(hub.cityTodayDated),
-            stories: cityTodayRows.map((row) => ({
+            stories: articles.map((row) => ({
               slug: row.slug,
               title: cleanHubListingTitle(row.title),
               publishedAt: row.createdAt,
@@ -669,8 +665,8 @@ export function makeTopicHubServerSideProps(
           hub,
           articles: serializedArticles,
           latestUpdate:
-            newest?.updatedAt.toISOString() ||
-            newest?.createdAt.toISOString() ||
+            newestArticle?.updatedAt?.toISOString() ||
+            newestArticle?.createdAt?.toISOString() ||
             null,
           latestArticles: latestStories(latestRows).map(({ slug, title }) => ({
             slug,

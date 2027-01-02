@@ -1,5 +1,12 @@
 import Head from "next/head";
+import type { GetServerSideProps } from "next";
 import Link from "next/link";
+import { loadAppLatestStories, type AppLatestStory } from "@/lib/appLatestStories";
+import { listingHtmlCacheTag, setPublicPageCache } from "@/lib/publicCache";
+import HubUpdatedTime from "@/components/HubUpdatedTime";
+import { latestArticleIso } from "@/lib/hubSeo";
+import { articlePath } from "@/lib/publicPaths";
+import { decodeEntities } from "@/lib/decodeEntities";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 import {
@@ -83,7 +90,9 @@ const APP_PAGE_STORE_URL = appStoreUrl(APP_PAGE_LINK);
 const STORE_BUTTON =
   "inline-flex min-h-[44px] items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold leading-tight text-white !no-underline hover:bg-gray-800";
 
-export default function AppPage() {
+type Props = { latestStories: AppLatestStory[] };
+
+export default function AppPage({ latestStories }: Props) {
   const canonicalUrl = `${SITE_URL}/app`;
   const pageSchema = {
     "@context": "https://schema.org",
@@ -171,9 +180,10 @@ export default function AppPage() {
             Dalimss News App: Hyperlocal News in 60 Words
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-gray-800">
-            The Dalimss News app is a Varanasi news app, a Gurugram news app and a
-            local news app India readers can use for 60-word updates across 700+ districts,
-            with sources in English and Hindi. Free for Android and iPhone.
+            Read local news in 60-word updates with the source named on each story.
+            The free Dalimss News app covers Varanasi, Gurugram and districts across India
+            in Hindi and English, on Android and iPhone. Choose a city to start reading,
+            or explore the full website reports below before installing.
           </p>
           <p className="mt-3 text-base leading-relaxed text-gray-700">
             Ranked <strong>No. 29 on India&apos;s App Store News chart</strong> on 1 January 2027
@@ -278,6 +288,26 @@ export default function AppPage() {
             updates. Dalimss News videos matched to your city play inside the app.
           </p>
 
+          {latestStories.length > 0 && (
+            <section aria-labelledby="app-latest-heading" className="mt-8 border-t border-gray-200 pt-6">
+              <h2 id="app-latest-heading" className="text-xl font-bold text-gray-900">Latest reports from Dalimss News</h2>
+              <p className="mt-2 text-sm text-gray-700">
+                Open a full Dalimss News report on the website below. For a local reading list, choose Varanasi, Gurugram or the Hindi district coverage linked above.
+              </p>
+              <HubUpdatedTime iso={latestArticleIso(latestStories)} />
+              <ul className="mt-4 space-y-3">
+                {latestStories.map((story) => (
+                  <li key={story.slug}>
+                    <Link href={articlePath(story.slug)} className="font-semibold text-red-700 underline underline-offset-2">
+                      {decodeEntities(story.title)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm"><Link href="/category/education" className="font-semibold text-red-700 underline">Browse education notices and exam news</Link></p>
+            </section>
+          )}
+
           <h2 className="mt-8 text-xl font-bold text-gray-900">Local jobs app</h2>
           <p className="mt-2 text-base leading-relaxed text-gray-700">
             Local Jobs is a bilingual English and Hindi hyperlocal jobs board inside the app, with
@@ -356,3 +386,15 @@ export default function AppPage() {
     </>
   );
 }
+
+export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
+  try {
+    const latestStories = await loadAppLatestStories();
+    setPublicPageCache(context.req, context.res, listingHtmlCacheTag("/app"));
+    return { props: { latestStories } };
+  } catch {
+    console.error("Unable to load latest app stories.");
+    context.res.setHeader("Cache-Control", "private, no-store");
+    return { props: { latestStories: [] } };
+  }
+};
