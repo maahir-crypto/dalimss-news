@@ -148,6 +148,15 @@ function listingEntries(
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const recentImageRows = prisma.article.findMany({
+      select: { slug: true, mediaUrl: true, mediaType: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 1500,
+    }).catch((err) => {
+      console.error("Sitemap images failed:", err);
+      return [] as { slug: string; mediaUrl: string | null; mediaType: string | null }[];
+    });
+
   const [articles, stories, podcastEpisodes, civicUpdates, gurugramCivicUpdates, purvanchalArticles] = await Promise.all([
     prisma.article.findMany({
       select: {
@@ -236,21 +245,12 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 
   // Include lead images for recent articles without loading media for the entire archive.
   const recentImages = new Map<string, string>();
-  try {
-    const rows = await prisma.article.findMany({
-      select: { slug: true, mediaUrl: true, mediaType: true },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 1500,
-    });
-    for (const row of rows) {
-      if (!row.mediaUrl || row.mediaType === "video") continue;
-      const image = absoluteImageUrl(row.mediaUrl);
-      if (image.startsWith("https://") || image.startsWith("http://")) {
-        recentImages.set(row.slug, image);
-      }
+  for (const row of await recentImageRows) {
+    if (!row.mediaUrl || row.mediaType === "video") continue;
+    const image = absoluteImageUrl(row.mediaUrl);
+    if (image.startsWith("https://") || image.startsWith("http://")) {
+      recentImages.set(row.slug, image);
     }
-  } catch (err) {
-    console.error("Sitemap images failed:", err);
   }
 
   const articleUrls = new Map<string, UrlEntry & { canonical: boolean }>();

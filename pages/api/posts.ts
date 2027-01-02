@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 import { Prisma } from "@prisma/client";
 import { indexNowUrlsForArticle, notifyIndexNow } from "@/lib/indexnow";
+import { notifyWebSub } from "@/lib/websub";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { findRepeatArticle } from "@/lib/findRepeatArticle";
 import {
@@ -174,6 +175,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     notifyIndexNow(indexNowUrlsForArticle(article));
     await revalidateArticlePaths(res, article);
+    notifyWebSub(article);
 
     return res.status(200).json({
       success: true,
