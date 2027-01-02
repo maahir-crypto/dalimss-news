@@ -86,7 +86,7 @@ const ContactPage: React.FC = () => {
       "@type": "ContactPoint",
       contactType: "editorial",
       email: "editor@dalimss.news",
-      telephone: "+91-6392752976",
+      telephone: "+91-9519451993",
       availableLanguage: ORGANIZATION_LANGUAGES,
     },
     sameAs: ORGANIZATION_SAME_AS,
@@ -130,16 +130,24 @@ const ContactPage: React.FC = () => {
   return (
     <>
       <Head>
-        <title>Contact Editorial Desk | Dalimss News</title>
+        <title>Contact Dalimss News | Editorial Desk in Varanasi</title>
         <link rel="canonical" href={`${SITE_URL}/contact`} />
         <meta
           name="description"
-          content="Contact Dalimss News - Get in touch with us for news tips, feedback, advertising inquiries, or corrections. We're here to help!"
+          content="Contact Dalimss News in Varanasi for news tips, corrections, advertising enquiries or app support by email or phone."
         />
-        <meta property="og:title" content="Contact Editorial Desk | Dalimss News" />
+        <meta property="og:title" content="Contact Dalimss News | Editorial Desk in Varanasi" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Dalimss News" />
+        <meta property="og:url" content={`${SITE_URL}/contact`} />
+        <meta property="og:image" content={`${SITE_URL}/logo.png`} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Contact Dalimss News | Editorial Desk in Varanasi" />
+        <meta name="twitter:description" content="Contact Dalimss News in Varanasi for news tips, corrections, advertising enquiries or app support by email or phone." />
+        <meta name="twitter:image" content={`${SITE_URL}/logo.png`} />
         <meta
           property="og:description"
-          content="Contact Dalimss News - Get in touch with us for news tips, feedback, and inquiries."
+          content="Contact Dalimss News in Varanasi for news tips, corrections, advertising enquiries or app support by email or phone."
         />
         <script
           type="application/ld+json"
