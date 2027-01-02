@@ -371,10 +371,39 @@ function topicHubHaystack(article: TopicHubMatchArticle): string {
 }
 
 const TOPIC_LOCATION_KEYWORDS = ["Varanasi", "Banaras", "Kashi", "Babatpur", "वाराणसी", "बनारस"];
+const LEFT_BOUNDARIES = [" ", ",", "-", "(", '"', "/", ":"];
+const RIGHT_BOUNDARIES = [" ", ",", "-", ")", '"', ".", ":", ";", "'", "’", "?", "!"];
 
-function matchesTopicKeyword(haystack: string, keyword: string): boolean {
+function isTopicAcronym(keyword: string): boolean {
   const value = keyword.toLowerCase();
-  return haystack.includes(value);
+  return value === "bhu" || value === "vda";
+}
+
+function containsAcronym(text: string, keyword: string): boolean {
+  const value = keyword.toLowerCase();
+  const lower = text.toLowerCase();
+  if (lower === value) return true;
+  let index = lower.indexOf(value);
+  while (index !== -1) {
+    const left = index === 0 || LEFT_BOUNDARIES.indexOf(lower.charAt(index - 1)) !== -1;
+    const next = index + value.length;
+    const right = next === lower.length || RIGHT_BOUNDARIES.indexOf(lower.charAt(next)) !== -1;
+    if (left && right) return true;
+    index = lower.indexOf(value, index + 1);
+  }
+  return false;
+}
+
+function specificTopicFields(article: TopicHubMatchArticle): string[] {
+  return [article.title, article.excerpt, article.metaDescription, article.metaKeywords, article.tags, article.focusKeyword]
+    .filter((part): part is string => Boolean(part && part.trim()));
+}
+
+function specificTopicContains(fields: string[], keyword: string): boolean {
+  const value = keyword.toLowerCase();
+  return fields.some((field) => isTopicAcronym(keyword)
+    ? containsAcronym(field, keyword)
+    : field.toLowerCase().includes(value));
 }
 
 /** True when a lightweight field contains one of the hub keywords. */
@@ -383,14 +412,20 @@ export function articleMatchesTopicHub(
   article: TopicHubMatchArticle
 ): boolean {
   if (article.language === "hi") return false;
+  if (hub.specificTopic) {
+    // Current editorial fields only: some legacy URLs describe an earlier story.
+    const fields = specificTopicFields(article);
+    if (!fields.length) return false;
+    if (hub.keywords.some((keyword) => specificTopicContains(fields, keyword))) return true;
+    if (!hub.localKeywords?.length) return false;
+    return (
+      TOPIC_LOCATION_KEYWORDS.some((keyword) => specificTopicContains(fields, keyword)) &&
+      hub.localKeywords.some((keyword) => specificTopicContains(fields, keyword))
+    );
+  }
   const haystack = topicHubHaystack(article);
   if (!haystack) return false;
-  if (hub.keywords.some((keyword) => matchesTopicKeyword(haystack, keyword))) return true;
-  if (!hub.localKeywords?.length) return false;
-  return (
-    TOPIC_LOCATION_KEYWORDS.some((keyword) => matchesTopicKeyword(haystack, keyword)) &&
-    hub.localKeywords.some((keyword) => matchesTopicKeyword(haystack, keyword))
-  );
+  return hub.keywords.some((keyword) => haystack.includes(keyword.toLowerCase()));
 }
 
 /**
@@ -409,13 +444,59 @@ export function topicHubKeywordWhere(keyword: string) {
   ];
 }
 
+type TopicFilter = {
+  contains?: string;
+  equals?: string;
+  startsWith?: string;
+  endsWith?: string;
+  mode: "insensitive";
+};
+type SpecificTopicField = "title" | "metaDescription" | "tags" | "focusKeyword";
+type TopicCondition = {
+  [key in SpecificTopicField]?: TopicFilter;
+} & {
+  AND?: TopicCondition[];
+  OR?: TopicCondition[];
+};
+
+function specificTopicKeywordWhere(keyword: string): TopicCondition[] {
+  const fields: SpecificTopicField[] = ["title", "metaDescription", "tags", "focusKeyword"];
+  const result: TopicCondition[] = [];
+  for (const field of fields) {
+    const filter = (f: Omit<TopicFilter, "mode">): TopicCondition => ({
+      [field]: { ...f, mode: "insensitive" as const },
+    });
+    if (!isTopicAcronym(keyword)) {
+      result.push(filter({ contains: keyword }));
+      continue;
+    }
+    result.push({
+      AND: [
+        { OR: [
+          filter({ equals: keyword }),
+          filter({ startsWith: keyword }),
+          ...LEFT_BOUNDARIES.map((d) => filter({ contains: d + keyword })),
+        ] },
+        { OR: [
+          filter({ equals: keyword }),
+          filter({ endsWith: keyword }),
+          ...RIGHT_BOUNDARIES.map((d) => filter({ contains: keyword + d })),
+        ] },
+      ],
+    });
+  }
+  return result;
+}
+
 export function topicHubArticleWhere(hub: TopicHubConfig) {
-  const keywords = hub.keywords.flatMap((keyword) => topicHubKeywordWhere(keyword));
+  const keywordWhere = (keyword: string) =>
+    hub.specificTopic ? specificTopicKeywordWhere(keyword) : topicHubKeywordWhere(keyword);
+  const keywords = hub.keywords.flatMap((keyword) => keywordWhere(keyword));
   const local = hub.localKeywords?.length
     ? [{
         AND: [
-          { OR: TOPIC_LOCATION_KEYWORDS.flatMap((keyword) => topicHubKeywordWhere(keyword)) },
-          { OR: hub.localKeywords.flatMap((keyword) => topicHubKeywordWhere(keyword)) },
+          { OR: TOPIC_LOCATION_KEYWORDS.flatMap((keyword) => keywordWhere(keyword)) },
+          { OR: (hub.localKeywords || []).flatMap((keyword) => keywordWhere(keyword)) },
         ],
       }]
     : [];
@@ -437,7 +518,7 @@ export function localTopicLinksForHeadline(article: TopicHubMatchArticle): { hre
   return Object.values(TOPIC_HUBS)
     .filter((hub) => {
       if (!hub.specificTopic || !articleMatchesTopicHub(hub, article)) return false;
-      if (hub.keywords.some((keyword) => matchesTopicKeyword(title, keyword))) return true;
+      if (hub.keywords.some((keyword) => specificTopicContains([title], keyword))) return true;
       const local = TOPIC_LOCATION_KEYWORDS.some((keyword) => title.includes(keyword.toLowerCase()));
       return local && Boolean(hub.localKeywords?.some((keyword) => title.includes(keyword.toLowerCase())));
     })

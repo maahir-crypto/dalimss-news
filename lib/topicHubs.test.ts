@@ -106,4 +106,17 @@ const bhu = TOPIC_HUBS.bhu;
   );
 }
 
+assert.equal(articleMatchesTopicHub(bhu, {
+  title: "Ramnagar land notice",
+  tags: "bhumi-adhigrahan-varanasi",
+}), false);
+assert.equal(articleMatchesTopicHub(bhu, { title: "Kashiraj Vibhuti Narayan Singh anniversary" }), false);
+assert.equal(articleMatchesTopicHub(bhu, { title: "Varanasi Lanka: IIT (BHU) raises fees" }), true);
+assert.equal(articleMatchesTopicHub(bhu, { title: "BHU's new hostel opens" }), true);
+assert.equal(articleMatchesTopicHub(TOPIC_HUBS["varanasi-airport"], {
+  title: "Angelina Jolie visits Kaal Bhairav Temple",
+  slug: "angelina-jolie-varanasi-airport-eyewitnesses-december-10",
+  metaDescription: "Angelina Jolie visited Kaal Bhairav Temple in Varanasi.",
+}), false);
+
 console.log("topicHubs.test.ts ok");
