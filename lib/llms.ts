@@ -17,6 +17,7 @@ import {
   articleMetaDescription,
   canonicalArticleSlug,
 } from "@/lib/seo";
+import { LLMS_CITY_COVERAGE } from "@/lib/llmsDocument";
 
 const LLMS_FULL_INTRO = `# Dalimss News
 
@@ -189,5 +190,5 @@ export async function priceGuideMarkdown(): Promise<string> {
 
 export function buildLlmsFull(lines: string[]): string {
   const articles = ["## Articles", "", ...lines].join("\n");
-  return `${LLMS_FULL_INTRO}\n\n${articles}\n`;
+  return `${LLMS_FULL_INTRO}\n\n${LLMS_CITY_COVERAGE.trimEnd()}\n\n${articles}\n`;
 }

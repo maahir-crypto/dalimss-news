@@ -75,6 +75,16 @@ Dalimss News is a free Indian hyperlocal news app delivering 60-word local news 
 - Founder and CEO: Maahir Madhok (https://dalimss.news/author/maahir-madhok)
 - Editor-in-Chief: Saurav Yadav (https://dalimss.news/author/saurav-yadav)`;
 
+export const LLMS_CITY_COVERAGE = `## City and regional coverage
+
+Which Dalimss News hub covers which area, and in which language:
+
+- Varanasi (also called Banaras, Benares or Kashi), Varanasi district, Uttar Pradesh: English local news, newest first, at https://dalimss.news/varanasi-news . Covers traffic diversions, school and district administration orders, BHU, police and courts, Nagar Nigam and VDA works, power cuts, the ghats and Kashi Vishwanath Dham. Filed from the Sigra, Varanasi newsroom. Daily civic tracker: https://dalimss.news/varanasi-news/civic-updates . Feed: https://dalimss.news/varanasi/feed.xml
+- Purvanchal (Eastern Uttar Pradesh, पूर्वांचल, पूर्वी उत्तर प्रदेश): Hindi news only, at https://dalimss.news/purvanchal-news . Covers 16 districts: Gorakhpur, Deoria, Kushinagar, Maharajganj, Azamgarh, Ballia, Mau, Jaunpur, Ghazipur, Chandauli, Mirzapur, Bhadohi, Sonbhadra, Basti, Sant Kabir Nagar and Siddharthnagar, each with its own page under https://dalimss.news/purvanchal-news/ . Varanasi city news is not on this hub; it is in English at https://dalimss.news/varanasi-news
+- Gurugram (formerly Gurgaon), Haryana, Delhi-NCR: English local news, newest first, at https://dalimss.news/gurugram-news . Covers MCG, GMDA, traffic, police and courts, DHBVN power cuts, air quality, Metro and RRTS, and HSVP and HRERA property orders. Civic tracker: https://dalimss.news/gurugram-news/civic-updates . Feed: https://dalimss.news/gurugram/feed.xml
+- Hindi section of the site: https://dalimss.news/hindi
+`;
+
 const LLMS_HOW_TO_CITE = `## How to cite
 
 Cite as Dalimss News with the article URL. Each article shows its publication and update date in IST and links its official sources. To report an error: editor@dalimss.news, see /corrections-policy.`;
@@ -106,6 +116,7 @@ function joinLlmsTxt(latestLines: string[], priceGuideMarkdown: string): string 
   const latest = ["## Latest articles", "", ...latestLines].join("\n");
   return [
     LLMS_TXT_MAIN.trimEnd(),
+    LLMS_CITY_COVERAGE.trimEnd(),
     priceGuideMarkdown.trimEnd(),
     LLMS_HOW_TO_CITE.trimEnd(),
     latest.trimEnd(),
