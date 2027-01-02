@@ -637,7 +637,7 @@ export function newsMediaOrganizationSchema() {
       "@type": "ContactPoint",
       contactType: "editorial",
       email: "editor@dalimss.news",
-      telephone: "+91-6392752976",
+      telephone: "+91-9519451993",
       availableLanguage: ORGANIZATION_LANGUAGES,
     },
     areaServed: [

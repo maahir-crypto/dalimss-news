@@ -93,7 +93,7 @@ const CorrectionsPolicyPage: React.FC = () => {
               </div>
               <div className="bg-gray-800 rounded-xl px-6 py-4 hover:bg-gray-700 transition-colors">
                 <p className="text-sm text-gray-400 mb-1">Phone</p>
-                <p className="font-semibold text-white">+91 63927 52976</p>
+                <p className="font-semibold text-white">+91 95194 51993</p>
               </div>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">

@@ -82,7 +82,7 @@ assert.equal(org.address.addressLocality, "Varanasi");
 assert.equal(org.address.addressRegion, "Uttar Pradesh");
 assert.equal(org.address.postalCode, "221002");
 assert.equal(org.address.addressCountry, "IN");
-assert.equal(org.contactPoint.telephone, "+91-6392752976");
+assert.equal(org.contactPoint.telephone, "+91-9519451993");
 assert.equal(org.contactPoint.email, "editor@dalimss.news");
 assert.ok(org.sameAs.includes("https://www.instagram.com/dalimss.news.banaras/"));
 assert.ok(org.sameAs.includes("https://www.youtube.com/@dalimss_news"));

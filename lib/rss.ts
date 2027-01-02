@@ -147,6 +147,8 @@ export async function buildRssFeed(options?: {
     <language>${feedLanguage}</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}${selfPath}" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <atom:link href="https://pubsubhubbub.superfeedr.com/" rel="hub" />
     <image>
       <url>${SITE_URL}/logo-square.png</url>
       <title>${xmlEscape(SITE_NAME)}</title>
