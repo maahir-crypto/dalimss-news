@@ -13,6 +13,7 @@ import prisma from "@/lib/prisma";
 import { CATEGORIES, categoryTextMatches, getCategoriesByDbValue } from "@/lib/categories";
 import { CATEGORY_HUB_PATHS } from "@/lib/publicPaths";
 import {
+  absoluteImageUrl,
   authorNameVariants,
   authorSlug,
   canonicalArticleSlug,
@@ -72,6 +73,7 @@ type UrlEntry = {
   lastmod: Date | null;
   changefreq: string;
   priority: string;
+  images?: string[];
 };
 
 function slugToName(slug: string): string {
@@ -114,9 +116,12 @@ function renderUrl(entry: UrlEntry): string {
   const lastmod = entry.lastmod
     ? `\n        <lastmod>${xmlEscape(entry.lastmod.toISOString())}</lastmod>`
     : "";
+  const images = (entry.images || [])
+    .map((image) => `<image:image><image:loc>${xmlEscape(image)}</image:loc></image:image>`)
+    .join("");
   return `
       <url>
-        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}
+        <loc>${xmlEscape(entry.loc)}</loc>${lastmod}${images}
       </url>`;
 }
 
@@ -229,6 +234,25 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     lastmod: contentLastMod(article, bulkUpdatedAt),
   }));
 
+  // Include lead images for recent articles without loading media for the entire archive.
+  const recentImages = new Map<string, string>();
+  try {
+    const rows = await prisma.article.findMany({
+      select: { slug: true, mediaUrl: true, mediaType: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 1500,
+    });
+    for (const row of rows) {
+      if (!row.mediaUrl || row.mediaType === "video") continue;
+      const image = absoluteImageUrl(row.mediaUrl);
+      if (image.startsWith("https://") || image.startsWith("http://")) {
+        recentImages.set(row.slug, image);
+      }
+    }
+  } catch (err) {
+    console.error("Sitemap images failed:", err);
+  }
+
   const articleUrls = new Map<string, UrlEntry & { canonical: boolean }>();
   for (const article of preparedArticles) {
     const slug = canonicalArticleSlug(article.slug);
@@ -239,12 +263,14 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     const existing = articleUrls.get(loc);
     if (existing?.canonical) continue;
     if (existing && !canonical) continue;
+    const image = recentImages.get(article.slug);
     articleUrls.set(loc, {
       loc,
       lastmod: article.lastmod,
       changefreq: "daily",
       priority: "0.8",
       canonical,
+      ...(image ? { images: [image] } : {}),
     });
   }
 
@@ -536,14 +562,25 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     ...storyUrls,
     ...episodeUrls,
     ...Array.from(articleUrls.values()).map(
-      ({ loc, lastmod, changefreq, priority }) => ({
+      ({ loc, lastmod, changefreq, priority, images }) => ({
         loc,
         lastmod,
         changefreq,
         priority,
+        ...(images ? { images } : {}),
       })
     ),
   ];
+
+  for (const entry of entries) {
+    if (entry.loc === BASE_URL + "/app") {
+      entry.images = [
+        BASE_URL + "/app-screens/en-01-city-news.webp",
+        BASE_URL + "/app-screens/en-04-sources.webp",
+        BASE_URL + "/app-screens/en-07-language.webp",
+      ];
+    }
+  }
 
   const seen = new Set<string>();
   const uniqueEntries = entries.filter((entry) => {
@@ -553,7 +590,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   });
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${uniqueEntries
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${uniqueEntries
     .map(renderUrl)
     .join("")}
 </urlset>
