@@ -131,6 +131,7 @@ import {
   articlePath,
   sectionPath,
 } from "@/lib/publicPaths";
+import { rankRelatedStories, relatedSearchTerms, specificRelatedCategories } from "@/lib/relatedStoryRanking";
 import { RelatedArticles } from "@/components/RelatedArticles";
 import AdSlot from "@/components/AdSlot";
 import AppInstallCta from "@/components/AppInstallCta";
@@ -1006,32 +1007,85 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
         take: 5,
       });
       latestArticles = latestStories(latestRows, article.slug).map(({ slug, title }) => ({ slug, title }));
-      relatedArticles = await prisma.article.findMany({
-        where: {
-          AND: [
-            {
-              OR: categoryList.map((cat) => ({
-                category: { contains: cat, mode: "insensitive" as const },
-              })),
-            },
-            article.language === "hi"
-              ? { language: "hi" }
-              : { NOT: { language: "hi" } },
-          ],
-          id: { not: article.id },
-        },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          mediaUrl: true,
-          createdAt: true,
-          category: true,
-          customAuthor: true,
-        },
-        orderBy: { createdAt: "desc" },
-        take: 6,
+      const relatedSelect = {
+        id: true,
+        slug: true,
+        title: true,
+        mediaUrl: true,
+        createdAt: true,
+        category: true,
+        customAuthor: true,
+        tags: true,
+      } as const;
+      const relatedLanguage = article.language === "hi"
+        ? { language: "hi" }
+        : { NOT: { language: "hi" } };
+      const categoryFilter = (categories: string[]) => ({
+        OR: categories.map((cat) => ({
+          category: { contains: cat, mode: "insensitive" as const },
+        })),
       });
+      const searchTerms = relatedSearchTerms(article.title);
+      const [recentRelated, matchingRelated] = await Promise.all([
+        prisma.article.findMany({
+          where: {
+            AND: [categoryFilter(specificRelatedCategories(article.category)), relatedLanguage],
+            id: { not: article.id },
+          },
+          select: relatedSelect,
+          orderBy: { createdAt: "desc" },
+          take: 60,
+        }),
+        searchTerms.length
+          ? prisma.article.findMany({
+              where: {
+                AND: [
+                  categoryFilter(categoryList),
+                  relatedLanguage,
+                  {
+                    OR: searchTerms.map((term) => ({
+                      title: { contains: term, mode: "insensitive" as const },
+                    })),
+                  },
+                ],
+                id: { not: article.id },
+              },
+              select: relatedSelect,
+              orderBy: { createdAt: "desc" },
+              take: 30,
+            }).catch((err) => {
+              console.error("Related topic query failed:", err);
+              return [];
+            })
+          : Promise.resolve([]),
+      ]);
+      const relatedPool = recentRelated.concat(matchingRelated);
+      const rankedRelated = rankRelatedStories(article, relatedPool);
+      if (rankedRelated.length < 6) {
+        const fallbackRelated = await prisma.article.findMany({
+          where: {
+            AND: [categoryFilter(categoryList), relatedLanguage],
+            id: { not: article.id },
+          },
+          select: relatedSelect,
+          orderBy: { createdAt: "desc" },
+          take: 12,
+        });
+        rankedRelated.push(...rankRelatedStories(
+          article,
+          fallbackRelated.filter((item) => !rankedRelated.some((picked) => picked.id === item.id)),
+          6 - rankedRelated.length
+        ));
+      }
+      relatedArticles = rankedRelated.map((item) => ({
+        id: item.id,
+        slug: item.slug,
+        title: item.title,
+        mediaUrl: item.mediaUrl,
+        createdAt: item.createdAt,
+        category: item.category,
+        customAuthor: item.customAuthor,
+      }));
     }
   } catch (err) {
     console.error("DB ERROR:", err);
